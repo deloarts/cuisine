@@ -166,6 +166,12 @@ class SqlAlchemyEquipmentRepository:
         )
         return {e.seed_key: e for e in await self._entities(list(rows.all())) if e.seed_key}
 
+    async def adopt_seed_key(self, equipment_id: int, key: str) -> None:
+        """Marks an existing equipment item as the row of a seed key."""
+        await self._db.execute(
+            update(EquipmentModel).where(EquipmentModel.id == equipment_id).values(seed_key=key)
+        )
+
     async def recipe_ids_using(self, equipment_id: int) -> list[int]:
         rows = await self._db.scalars(
             select(RecipeStepModel.recipe_id)

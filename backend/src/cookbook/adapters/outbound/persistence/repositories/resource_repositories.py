@@ -176,6 +176,12 @@ class SqlAlchemyUnitRepository:
         await self._db.flush()
         return (await self._entities([row]))[0]
 
+    async def adopt_seed_key(self, unit_id: int, key: str) -> None:
+        """Marks an existing unit as the row of a seed key."""
+        await self._db.execute(
+            update(UnitModel).where(UnitModel.id == unit_id).values(seed_key=key)
+        )
+
     async def delete(self, unit: Unit) -> None:
         row = await self._db.get(UnitModel, unit.id)
         if row is not None:
@@ -260,6 +266,14 @@ class SqlAlchemyIngredientCategoryRepository:
         await self._db.flush()
         return (await self._entities([row]))[0]
 
+    async def adopt_seed_key(self, category_id: int, key: str) -> None:
+        """Marks an existing category as the row of a seed key."""
+        await self._db.execute(
+            update(IngredientCategoryModel)
+            .where(IngredientCategoryModel.id == category_id)
+            .values(seed_key=key)
+        )
+
     async def delete(self, category: IngredientCategory) -> None:
         row = await self._db.get(IngredientCategoryModel, category.id)
         if row is not None:
@@ -319,6 +333,10 @@ class SqlAlchemyTagRepository:
         )
         await self._db.flush()
         return (await self._entities([row]))[0]
+
+    async def adopt_seed_key(self, tag_id: int, key: str) -> None:
+        """Marks an existing tag as the row of a seed key."""
+        await self._db.execute(update(TagModel).where(TagModel.id == tag_id).values(seed_key=key))
 
     async def delete(self, tag: Tag) -> None:
         row = await self._db.get(TagModel, tag.id)
@@ -383,6 +401,14 @@ class SqlAlchemyIngredientFamilyRepository:
         )
         await self._db.flush()
         return (await self._entities([row]))[0]
+
+    async def adopt_seed_key(self, family_id: int, key: str) -> None:
+        """Marks an existing family as the row of a seed key."""
+        await self._db.execute(
+            update(IngredientFamilyModel)
+            .where(IngredientFamilyModel.id == family_id)
+            .values(seed_key=key)
+        )
 
     async def delete(self, family: IngredientFamily) -> None:
         row = await self._db.get(IngredientFamilyModel, family.id)

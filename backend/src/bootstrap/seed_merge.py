@@ -17,6 +17,12 @@ A field is a name such as `names.de-AT`, `aliases.en-GB`, `category`,
 `nutrition.kcal`, `extended.iron_mg`, `conversions`, `allergens`,
 `diet_markers`, `season_months`, `to_base`, `kind`, `color`, `icon` or
 `basic`; its value is plain JSON, so bases compare after a round trip.
+
+A draft the seed adopted (an ingredient or equipment item an agent or an
+import created under a seed name) is promoted (`promote`): nobody reviewed
+it yet, so it takes the seed's values and becomes an active base entry with
+the seed's values as its base. The draft keeps its id and public id, so
+everything that names it keeps working.
 """
 
 from collections.abc import Awaitable
@@ -65,6 +71,9 @@ from src.cookbook.domain.services.names import name_key
 from src.cookbook.domain.value_objects.enums import Allergen
 from src.cookbook.domain.value_objects.enums import DietMarker
 from src.cookbook.domain.value_objects.enums import EquipmentKind
+from src.cookbook.domain.value_objects.enums import EquipmentStatus
+from src.cookbook.domain.value_objects.enums import IngredientStatus
+from src.cookbook.domain.value_objects.enums import NutritionSource
 from src.cookbook.domain.value_objects.enums import TagKind
 from src.cookbook.domain.value_objects.nutrients import EXTENDED_KEYS
 from src.cookbook.domain.value_objects.nutrition import NUTRIENTS
@@ -72,9 +81,13 @@ from src.cookbook.domain.value_objects.nutrition import Nutrition
 from src.cookbook.domain.value_objects.texts import IngredientText
 from src.cookbook.domain.value_objects.texts import NameText
 from src.cookbook.domain.value_objects.texts import UnitText
+from src.platform.infrastructure.logging.logger import log
 from src.shared_kernel.domain.services.clock import now_utc
 
 Fields = dict[str, Any]
+
+# Base ingredients are written in British English first.
+INGREDIENT_LOCALE = "en-GB"
 
 # Health-relevant fields first in the overridden list.
 PRIORITY = ("allergens", "diet_markers")
@@ -86,6 +99,17 @@ def _sorted(values: list[str]) -> list[str]:
 
 def _num(value: Any) -> float | None:
     return float(value) if value is not None else None
+
+
+def nutrition_source_of(d: IngredientData) -> NutritionSource:
+    """The source the seed names for an ingredient's nutrition, manual when
+    it names none this version knows."""
+    known = {s.value for s in NutritionSource}
+    return (
+        NutritionSource(d.nutrition_source)
+        if d.nutrition_source in known
+        else NutritionSource.MANUAL
+    )
 
 
 @dataclass
@@ -434,9 +458,62 @@ class SeedMerge:
         for entry in await self._ingredients.catalogue_names(locale):
             if entry.kind == kind and entry.id == row.id:
                 continue
+            # An ingredient may share a name with its own family.
+            if kind == "ingredient" and entry.kind == "family" and entry.id == row.family_id:
+                continue
+            if kind == "family" and entry.kind == "ingredient" and entry.family_id == row.id:
+                continue
             if name_key(entry.name) in wanted:
                 return False
         return True
+
+    async def promote(self, kind: str, key: str) -> None:
+        """Turns the adopted draft of a seed key into the seed's entry: every
+        value the seed states replaces the draft's, except a name another
+        entry holds, the aliases join the seed's and the draft's, and the row
+        becomes active with the seed's values as its base. A value the seed
+        leaves empty keeps the draft's. The draft's own name needs no alias:
+        it matched one of the seed's names, plurals or aliases."""
+        spec = KINDS[kind]
+        data = self._data_of(kind)[key]
+        ctx = await self._context()
+        row = (await self._rows(kind, [key]))[key]
+        seed = spec.seed(data)
+        current = spec.current(row, ctx)
+        for field in sorted(seed):
+            value = seed[field]
+            if field.startswith("aliases.") or value is None or value == current.get(field):
+                continue
+            if await self._name_free(row, kind, field, value):
+                spec.apply(row, field, value, ctx)
+        seed_locales = {f.partition(".")[2] for f in seed if f.startswith("aliases.")}
+        for loc in sorted({*row.aliases, *seed_locales}):
+            field = f"aliases.{loc}"
+            text = row.translations.get(loc)
+            names = (text.name, getattr(text, "plural_name", "")) if text is not None else ()
+            taken = {name_key(n) for n in names if n}
+            kept: list[str] = []
+            for alias in [*seed.get(field, []), *row.aliases.get(loc, [])]:
+                if not alias.strip() or name_key(alias) in taken:
+                    continue
+                if await self._name_free(row, kind, field, [alias]):
+                    kept.append(alias.strip())
+                    taken.add(name_key(alias))
+            spec.apply(row, field, kept, ctx)
+        if isinstance(row, Ingredient):
+            row.status = IngredientStatus.ACTIVE
+            row.owner_id = None
+            row.original_locale = INGREDIENT_LOCALE
+            row.nutrition_source = nutrition_source_of(data)
+            row.usda_fdc_id = data.usda_fdc_id
+        else:
+            row.status = EquipmentStatus.ACTIVE
+        row.changed = now_utc()
+        await self._save(kind, row)
+        entry = (await self._bases(kind))[key]
+        entry.base = seed
+        await self._db.flush()
+        log.info("Promoted the draft %s %s to the base entry %s.", kind, row.public_id, key)
 
     async def merge(self) -> int:
         """Applies the seed's updates field by field; returns how many
