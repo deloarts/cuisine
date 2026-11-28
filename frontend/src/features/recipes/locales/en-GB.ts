@@ -44,7 +44,6 @@ export default {
       hint: "Guests only count if they allowed others to plan around their food restrictions. You see that a recipe doesn't suit someone, never who or why.",
       singleHint: 'With one guest, the flag tells you it is about them.',
       pageHint: 'Your dinner guest would rather not eat this. | At least one of your dinner guests would rather not eat this.',
-      suits: 'Your dinner guest is fine with this. | Your dinner guests are fine with this.',
     },
     subRecipes: {
       needs: 'Needs',
@@ -212,8 +211,8 @@ export default {
       notFound: 'This recipe does not exist or is not shared yet.',
       backToRecipes: 'Back to the recipes',
       season: 'In season',
-      seasonNow: 'In season now',
       seasonHint: 'The months in which every seasonal ingredient is in season in Austria.',
+      moreTags: '+{n} more',
     },
     print: {
       variation: 'Variation: {name}',
