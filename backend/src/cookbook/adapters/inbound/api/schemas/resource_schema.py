@@ -39,6 +39,7 @@ class UnitResponse(ResponseSchema):
     # Resolved for the viewer's language.
     name: str
     plural_name: str
+    # Empty when the unit has no short form; the name follows the amount then.
     abbreviation: str
     translations: dict[str, UnitTextSchema]
 

@@ -39,6 +39,23 @@ export function unitSearchText(unit: UnitResponse): string {
   return [unit.abbreviation, unit.name, unit.plural_name, unit.code].filter(Boolean).join(' ')
 }
 
+/** The names a unit reads by after an amount, in the reader's language. */
+export interface UnitNames {
+  name: string
+  plural_name: string
+  abbreviation: string
+}
+
+/**
+ * The unit as it reads after an amount: its abbreviation when it has a short
+ * form ("200 g"), otherwise the singular name for amounts up to 1 and
+ * without an amount ("½ Zehe"), and the plural name above ("2 Zehen").
+ */
+export function unitAfterAmount(unit: UnitNames, amount: number | null): string {
+  if (unit.abbreviation) return unit.abbreviation
+  return amount !== null && amount > 1 && unit.plural_name ? unit.plural_name : unit.name
+}
+
 /** The short label a selected unit shows in a narrow field. */
 export function unitShortLabel(unit: UnitResponse): string {
   return unit.abbreviation || unit.name

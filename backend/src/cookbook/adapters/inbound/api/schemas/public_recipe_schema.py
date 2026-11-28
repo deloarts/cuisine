@@ -24,6 +24,7 @@ class PublicUnit(ResponseSchema):
     kind: str
     name: str
     plural_name: str
+    # Empty when the unit has no short form; the name follows the amount then.
     abbreviation: str
 
 

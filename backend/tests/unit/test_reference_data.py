@@ -12,7 +12,9 @@ from src.bootstrap.reference_data import DATA
 from src.bootstrap.reference_data import LOCALES
 from src.bootstrap.reference_data import IngredientData
 from src.bootstrap.reference_data import ReferenceData
+from src.bootstrap.reference_data import UnitData
 from src.bootstrap.reference_data import load_reference_data
+from src.bootstrap.seed_merge import seed_fields
 from src.cookbook.domain.value_objects.enums import Allergen
 from src.cookbook.domain.value_objects.enums import DietMarker
 from src.cookbook.domain.value_objects.enums import TagKind
@@ -79,6 +81,18 @@ def test_units_categories_and_tags_are_well_formed(data: ReferenceData) -> None:
     for tag in data.tags:
         assert TagKind(tag.kind)
         assert set(tag.names) == set(LOCALES), tag.key
+
+
+def test_unit_abbreviations_are_real_short_forms(data: ReferenceData) -> None:
+    for unit in data.units:
+        for locale, (name, plural, abbreviation) in unit.names.items():
+            assert plural, (unit.key, locale)
+            assert abbreviation != name, (unit.key, locale)
+
+
+def test_a_seed_abbreviation_that_repeats_the_name_merges_as_empty() -> None:
+    unit = UnitData("clove", "count", None, {"de-AT": ("Zehe", "Zehen", "Zehe")})
+    assert seed_fields("unit", unit)["names.de-AT"] == ["Zehe", "Zehen", ""]
 
 
 def test_the_credit_names_the_source(data: ReferenceData) -> None:

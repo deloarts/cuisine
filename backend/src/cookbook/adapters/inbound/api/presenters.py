@@ -141,14 +141,15 @@ def unit_ref(unit: Unit, locale: str) -> UnitRef:
         _, text = resolve(unit.translations, locale, next(iter(sorted(unit.translations))))
         name, plural, abbreviation = text.name, text.plural_name, text.abbreviation
     else:
-        name = plural = abbreviation = unit.code
+        name = plural = unit.code
+        abbreviation = ""
     return UnitRef(
         id=unit.public_id,
         code=unit.code,
         kind=unit.kind.value,
         name=name,
         plural_name=plural or name,
-        abbreviation=abbreviation or unit.code,
+        abbreviation=abbreviation,
     )
 
 

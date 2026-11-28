@@ -31,6 +31,7 @@ from src.cookbook.domain.value_objects.nutrition import Nutrition
 from src.cookbook.domain.value_objects.texts import IngredientText
 from src.cookbook.domain.value_objects.texts import RecipeText
 from src.cookbook.domain.value_objects.texts import StepText
+from src.cookbook.domain.value_objects.texts import UnitText
 from src.platform.domain.exceptions import InvalidInputError
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
@@ -289,3 +290,10 @@ def test_a_handed_over_recipe_widens_only_to_the_using_recipes_readers() -> None
         private, [readers(2, V.PRIVATE)], new_owner_id=2, new_owner_household=set(), leaving_id=1
     )
     assert alone.visibility is V.PRIVATE
+
+
+def test_a_unit_abbreviation_that_repeats_the_name_is_empty() -> None:
+    assert UnitText("Zehe", "Zehen", "Zehe").abbreviation == ""
+    assert UnitText("Zehe", "Zehen", " Zehe ").abbreviation == ""
+    assert UnitText("Esslöffel", "Esslöffel", "EL").abbreviation == "EL"
+    assert UnitText("Stück", "Stück", "").abbreviation == ""

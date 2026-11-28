@@ -131,6 +131,7 @@ The rules of the cookbook: languages, permissions, what is derived from a recipe
 ## 4 ingredients and units
 
 1. A unit has a stable `code`, a kind and, for mass and volume, a factor to grams or millilitres. Count units (piece, clove, slice) weigh nothing by themselves.
+1a. Each language of a unit has a singular name, a plural name and an abbreviation. The abbreviation is optional and holds only a real short form (g, EL, Stk.); an abbreviation that repeats the singular name is stored as empty (`UnitText`), and the API never fills an empty one in. After an amount, a unit reads as its abbreviation when it has one, otherwise as the singular name for amounts up to 1 and the plural name above ("1 Zehe", "½ Zehe", "2 Zehen"), by `unitAfterAmount` in `frontend/src/shared/cookbook/units.ts`.
 2. Amount to grams (`quantity.to_grams`): the ingredient's own conversion for the unit wins (one egg is 55 g, one cup of flour what it weighs); then mass by factor; then volume by factor times the ingredient's density. Anything else cannot be weighed.
 3. Allergens are the 14 EU allergens (`Allergen`); a recipe's allergens are the union of its ingredients'.
 4. Diet markers (`DietMarker`: meat, poultry, pork, beef, fish, seafood, gelatin, dairy, eggs, honey, alcohol) say what an ingredient is or contains as far as diets care. An unmarked ingredient fits every diet, so markers matter as much as allergens. A draft ingredient fits none until a person activates it (`diet_rules.unconfirmed`), since an agent may have created it from a name alone.

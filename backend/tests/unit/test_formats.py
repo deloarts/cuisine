@@ -16,7 +16,9 @@ from uuid import uuid4
 import jsonschema
 import pytest
 
+from src.cookbook.application.services.catalogue_fields import unit_fields
 from src.cookbook.application.services.formats.catalogue_mapper import catalogue_document
+from src.cookbook.application.services.formats.catalogue_v1 import UnitEntryV1
 from src.cookbook.application.services.formats.codec import FormatError
 from src.cookbook.application.services.formats.codec import json_schema
 from src.cookbook.application.services.formats.codec import read
@@ -230,3 +232,13 @@ def test_a_catalogue_document_validates_and_reads_back_unchanged() -> None:
     assert apple["allergens"] == ["celery"] and apple["diet_markers"] == ["honey"]
     unit = next(iter(data["units"].values()))
     assert unit["abbreviations"] == {"de-AT": "g"} and unit["kind"] == "mass"
+
+
+def test_a_catalogue_abbreviation_that_repeats_the_name_compares_as_empty() -> None:
+    entry = UnitEntryV1(
+        code="clove",
+        names={"de-AT": "Zehe"},
+        plural_names={"de-AT": "Zehen"},
+        abbreviations={"de-AT": "Zehe"},
+    )
+    assert unit_fields(entry)["names.de-AT"] == ["Zehe", "Zehen", ""]

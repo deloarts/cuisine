@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import type { UnitResponse } from '@/shared/cookbook/types'
-import { gramsPerUnit, groupUnits, unitBase, unitSearchText, unitShortLabel } from '@/shared/cookbook/units'
+import {
+  gramsPerUnit,
+  groupUnits,
+  unitAfterAmount,
+  unitBase,
+  unitSearchText,
+  unitShortLabel,
+} from '@/shared/cookbook/units'
 
 function unit(code: string, kind: string, toBase: number | null, sortOrder: number, extra: Partial<UnitResponse> = {}): UnitResponse {
   return {
@@ -54,6 +61,26 @@ describe('labels and search', () => {
 
   it('finds a unit by abbreviation, names and code', () => {
     expect(unitSearchText(dag)).toBe('dag Decagram Decagrams dag')
+  })
+})
+
+describe('unitAfterAmount', () => {
+  const clove = { name: 'Zehe', plural_name: 'Zehen', abbreviation: '' }
+
+  it('uses a real short form whatever the amount', () => {
+    expect(unitAfterAmount({ name: 'Gramm', plural_name: 'Gramm', abbreviation: 'g' }, 200)).toBe('g')
+  })
+
+  it('uses the singular up to one and the plural above', () => {
+    expect(unitAfterAmount(clove, 0.5)).toBe('Zehe')
+    expect(unitAfterAmount(clove, 1)).toBe('Zehe')
+    expect(unitAfterAmount(clove, 1.5)).toBe('Zehen')
+    expect(unitAfterAmount(clove, 2)).toBe('Zehen')
+  })
+
+  it('uses the singular without an amount or without a plural', () => {
+    expect(unitAfterAmount(clove, null)).toBe('Zehe')
+    expect(unitAfterAmount({ ...clove, plural_name: '' }, 2)).toBe('Zehe')
   })
 })
 
