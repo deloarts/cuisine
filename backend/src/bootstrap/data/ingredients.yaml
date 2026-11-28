@@ -331,6 +331,22 @@
   fdc_dataset: foundation
   fdc_description: Tomatoes, grape, raw
   conversions: {piece: 10}
+- key: baby_plum_tomato
+  names:
+    en-GB: [baby plum tomato, baby plum tomatoes]
+    de-AT: [Dattelparadeiser, Dattelparadeiser]
+  category: vegetables
+  family: tomatoes
+  aliases:
+    en-GB: [grape tomato, grape tomatoes, date tomato, date tomatoes]
+    de-AT: [Datteltomate, Datteltomaten, Dattelcherrytomate, Dattelcherrytomaten]
+  allergens: []
+  diet_markers: []
+  season: [7, 8, 9, 10]
+  fdc_id: 321360
+  fdc_dataset: foundation
+  fdc_description: Tomatoes, grape, raw
+  conversions: {piece: 10}
 - key: cucumber
   names:
     en-GB: [cucumber, cucumbers]
@@ -4243,6 +4259,22 @@
   fdc_dataset: sr_legacy
   fdc_description: Cereals, oats, regular and quick, not fortified, dry
   density_g_per_ml: 0.34
+- key: spelt_flakes
+  names:
+    en-GB: [spelt flakes, spelt flakes]
+    de-AT: [Dinkelflocken, Dinkelflocken]
+  category: breakfast
+  aliases:
+    en-GB: [rolled spelt]
+    de-AT: []
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 169745
+  fdc_dataset: sr_legacy
+  fdc_description: Spelt, uncooked
+  density_g_per_ml: 0.34
+  proxy: true
+  source_note: "FDC has no spelt flakes; they are whole spelt grains steamed and rolled flat, so raw spelt grain has the same composition."
 - key: muesli
   names:
     en-GB: [muesli, muesli]
@@ -4839,6 +4871,19 @@
   proxy: true
   source_note: "FDC has no pancetta; unprepared cured bacon is the same cured pork belly, apart from the smoking."
   conversions: {slice: 10}
+- key: guanciale
+  names:
+    en-GB: [guanciale, guanciale]
+    de-AT: [Guanciale, Guanciale]
+  category: meat
+  family: pork
+  aliases:
+    en-GB: [cured pork cheek]
+    de-AT: [luftgetrocknete Schweinebacke]
+  allergens: []
+  diet_markers: [meat, pork]
+  nutrition: {kcal: 577, protein: 13.6, fat: 58.1, saturated_fat: 21.1, carbohydrates: 0.5, sugar: 0.5, fibre: 0.0, salt: 4.1}
+  source_note: "FDC has only fresh pork jowl, which lacks the salt of curing and the water lost in drying; values averaged from three guanciale labels (520 to 632 kcal), saturated fat at the share FDC gives for jowl fat."
 - key: mortadella
   names:
     en-GB: [mortadella, mortadella]
@@ -5416,6 +5461,23 @@
   fdc_dataset: sr_legacy
   fdc_description: Oil, canola
   density_g_per_ml: 0.92
+- key: vegetable_oil
+  names:
+    en-GB: [vegetable oil, vegetable oil]
+    de-AT: [Pflanzenöl, Pflanzenöl]
+  category: oils_sauces
+  family: oil
+  aliases:
+    en-GB: [cooking oil]
+    de-AT: [Speiseöl]
+  allergens: []
+  diet_markers: []
+  fdc_id: 172336
+  fdc_dataset: sr_legacy
+  fdc_description: Oil, canola
+  density_g_per_ml: 0.92
+  proxy: true
+  source_note: "A neutral oil that is mostly rapeseed oil in Austrian supermarkets, sometimes blended with sunflower oil; canola oil stands in, and every common vegetable oil is nearly pure fat with the same energy."
 - key: pumpkin_seed_oil
   names:
     en-GB: [pumpkin seed oil, pumpkin seed oil]
@@ -6072,6 +6134,22 @@
   fdc_dataset: sr_legacy
   fdc_description: Spices, pepper, red or cayenne
   density_g_per_ml: 0.4
+- key: chipotle
+  names:
+    en-GB: [chipotle, chipotles]
+    de-AT: [Chipotle, Chipotles]
+  category: spices
+  family: peppers
+  aliases:
+    en-GB: [chipotle chilli, chipotle pepper]
+    de-AT: [Chipotle-Chili, geräucherte Jalapeño]
+  allergens: []
+  diet_markers: []
+  fdc_id: 169396
+  fdc_dataset: sr_legacy
+  fdc_description: Peppers, ancho, dried
+  proxy: true
+  source_note: "FDC has no chipotle, the smoke-dried ripe jalapeño; dried ancho is another dried ripe Capsicum annuum pod in the same state."
 - key: cumin
   names:
     en-GB: [cumin, cumin]
@@ -6345,6 +6423,19 @@
   proxy: true
   source_note: "FDC has no generic stock cube; dry chicken bouillon is the closest."
   conversions: {piece: 10}
+- key: soup_seasoning
+  names:
+    en-GB: [dried soup vegetables, dried soup vegetables]
+    de-AT: [Suppengewürz, Suppengewürz]
+  category: spices
+  family: stock
+  aliases:
+    en-GB: [soup seasoning]
+    de-AT: [getrocknetes Suppengemüse, getrocknetes Suppengrün]
+  allergens: [celery]
+  diet_markers: []
+  nutrition: {kcal: 278, protein: 14.8, fat: 2.6, saturated_fat: null, carbohydrates: 63.5, sugar: 24.0, fibre: 29.5, salt: 1.25}
+  source_note: "FDC has no dried soup vegetables; values from a typical label of the dried mix of carrot, parsnip, leek, parsley, celery leaf and celeriac, onion and tomato, carbohydrates counted with the fibre as FDC does."
 - key: vegetable_stock
   names:
     en-GB: [vegetable stock, vegetable stock]
@@ -6885,8 +6976,23 @@
   category: canned
   family: tomatoes
   aliases:
-    en-GB: [whole peeled tomatoes]
-    de-AT: [geschälte Tomaten]
+    en-GB: [whole peeled tomatoes, pelati]
+    de-AT: [geschälte Tomaten, Pelati]
+  allergens: []
+  diet_markers: []
+  fdc_id: 170051
+  fdc_dataset: sr_legacy
+  fdc_description: Tomatoes, red, ripe, canned, packed in tomato juice
+  conversions: {can: 400}
+- key: san_marzano_tomatoes
+  names:
+    en-GB: [San Marzano tomatoes, San Marzano tomatoes]
+    de-AT: [San-Marzano-Paradeiser, San-Marzano-Paradeiser]
+  category: canned
+  family: tomatoes
+  aliases:
+    en-GB: [San Marzano]
+    de-AT: [San-Marzano-Tomaten, San Marzano]
   allergens: []
   diet_markers: []
   fdc_id: 170051
@@ -9201,6 +9307,23 @@
   density_g_per_ml: 0.4
   proxy: true
   source_note: "FDC has no green peppercorns; black pepper is the same berry picked unripe, both dried."
+- key: mixed_peppercorns
+  names:
+    en-GB: [mixed peppercorns, mixed peppercorns]
+    de-AT: [bunter Pfeffer, bunter Pfeffer]
+  category: spices
+  family: pepper
+  aliases:
+    en-GB: [peppercorn mix, rainbow peppercorns]
+    de-AT: [Pfeffermischung, Pfeffer bunt]
+  allergens: []
+  diet_markers: []
+  fdc_id: 170931
+  fdc_dataset: sr_legacy
+  fdc_description: Spices, pepper, black
+  density_g_per_ml: 0.4
+  proxy: true
+  source_note: "FDC has no mixed peppercorns; the blend is black, white and green pepper with a little pink pepper, and black pepper is its largest part."
 - key: ras_el_hanout
   names:
     en-GB: [ras el hanout, ras el hanout]

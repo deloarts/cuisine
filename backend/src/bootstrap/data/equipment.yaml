@@ -188,6 +188,15 @@
     en-GB: [springform pan, springform]
     de-AT: [Springform]
   icon: cake
+- key: cake_tin
+  kind: bakeware
+  names:
+    en-GB: cake tin
+    de-AT: Kuchenform
+  aliases:
+    en-GB: [cake pan, round cake tin]
+    de-AT: [Backform, runde Kuchenform]
+  icon: cake
 - key: loaf_tin
   kind: bakeware
   names:
@@ -224,6 +233,15 @@
     en-GB: [tart pan, quiche dish]
     de-AT: [Quicheform]
   icon: circle-outline
+- key: baking_beans
+  kind: bakeware
+  names:
+    en-GB: baking beans
+    de-AT: Backkugeln
+  aliases:
+    en-GB: [baking beads, pie weights, ceramic baking beans]
+    de-AT: [Blindbackkugeln, Keramikbackkugeln]
+  icon: circle-multiple-outline
 - key: gratin_dish
   kind: bakeware
   names:
@@ -261,6 +279,16 @@
     en-GB: [wire rack]
     de-AT: [Abkühlgitter]
   icon: layers-outline
+- key: oven_rack
+  kind: bakeware
+  names:
+    en-GB: oven rack
+    de-AT: Gitterrost
+  aliases:
+    en-GB: [oven shelf, wire shelf]
+    de-AT: [Backrost, Ofenrost, Backofenrost]
+  icon: grid
+  basic: true
 - key: proving_basket
   kind: bakeware
   names:
@@ -747,7 +775,7 @@
     de-AT: Zestenreibe
   aliases:
     en-GB: [microplane, fine grater]
-    de-AT: [Feinreibe, Zitronenreibe]
+    de-AT: [Feinreibe, feine Reibe, Zitronenreibe]
   icon: cheese
 - key: whisk
   kind: utensil
@@ -769,6 +797,26 @@
     de-AT: [Rührlöffel, Holzlöffel]
   icon: silverware-spoon
   basic: true
+- key: fork
+  kind: utensil
+  names:
+    en-GB: fork
+    de-AT: Gabel
+  aliases:
+    en-GB: [table fork]
+    de-AT: [Essgabel]
+  icon: silverware-fork
+  basic: true
+- key: spoon
+  kind: utensil
+  names:
+    en-GB: spoon
+    de-AT: Löffel
+  aliases:
+    en-GB: [soup spoon, dessert spoon]
+    de-AT: [Suppenlöffel, Dessertlöffel]
+  icon: silverware-spoon
+  basic: true
 - key: spatula
   kind: utensil
   names:
@@ -777,6 +825,16 @@
   aliases:
     en-GB: [turner, fish slice]
     de-AT: [Wender]
+  icon: silverware-spoon
+  basic: true
+- key: wooden_spatula
+  kind: utensil
+  names:
+    en-GB: wooden spatula
+    de-AT: Holzspatel
+  aliases:
+    en-GB: [wooden turner]
+    de-AT: [Holzwender, Kochspatel]
   icon: silverware-spoon
   basic: true
 - key: rubber_spatula
@@ -1248,6 +1306,15 @@
     en-GB: [cake plate stand, footed cake plate]
     de-AT: [Kuchenständer, Tortenplatte mit Fuß]
   icon: cake-layered
+- key: serving_platter
+  kind: utensil
+  names:
+    en-GB: serving platter
+    de-AT: Servierplatte
+  aliases:
+    en-GB: [platter, serving plate]
+    de-AT: [Anrichteplatte, Servierteller]
+  icon: silverware-variant
 - key: egg_separator
   kind: utensil
   names:

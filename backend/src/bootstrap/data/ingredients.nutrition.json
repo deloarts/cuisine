@@ -804,6 +804,37 @@
       "density_g_per_ml": 0.64,
       "conversions": {}
     },
+    "baby_plum_tomato": {
+      "nutrition": {
+        "kcal": 27.0,
+        "protein": 0.83,
+        "fat": 0.63,
+        "saturated_fat": null,
+        "carbohydrates": 5.51,
+        "sugar": null,
+        "fibre": 2.1,
+        "salt": 0.015
+      },
+      "extended": {
+        "vitamin_b1_mg": 0.075,
+        "vitamin_b2_mg": 0.065,
+        "vitamin_b6_mg": 0.06,
+        "vitamin_c_mg": 27.2,
+        "vitamin_e_mg": 0.98,
+        "vitamin_k_ug": 4.2,
+        "calcium_mg": 11.0,
+        "iron_mg": 0.33,
+        "magnesium_mg": 11.9,
+        "phosphorus_mg": 28.0,
+        "potassium_mg": 260.0,
+        "zinc_mg": 0.2
+      },
+      "nutrition_source": "usda",
+      "usda_fdc_id": 321360,
+      "fdc_dataset": "foundation",
+      "density_g_per_ml": 0.64,
+      "conversions": {}
+    },
     "cucumber": {
       "nutrition": {
         "kcal": 15.0,
@@ -11227,6 +11258,43 @@
       "density_g_per_ml": null,
       "conversions": {}
     },
+    "spelt_flakes": {
+      "nutrition": {
+        "kcal": 338.0,
+        "protein": 14.57,
+        "fat": 2.43,
+        "saturated_fat": 0.41,
+        "carbohydrates": 70.19,
+        "sugar": 6.82,
+        "fibre": 10.7,
+        "salt": 0.02
+      },
+      "extended": {
+        "cholesterol_mg": 0.0,
+        "vitamin_a_ug": 0.0,
+        "vitamin_b1_mg": 0.364,
+        "vitamin_b2_mg": 0.113,
+        "vitamin_b6_mg": 0.23,
+        "vitamin_b12_ug": 0.0,
+        "vitamin_c_mg": 0.0,
+        "folate_ug": 45.0,
+        "vitamin_e_mg": 0.79,
+        "vitamin_k_ug": 3.6,
+        "calcium_mg": 27.0,
+        "iron_mg": 4.44,
+        "magnesium_mg": 136.0,
+        "phosphorus_mg": 401.0,
+        "potassium_mg": 388.0,
+        "zinc_mg": 3.28,
+        "monounsaturated_fat_g": 0.445,
+        "polyunsaturated_fat_g": 1.258
+      },
+      "nutrition_source": "usda",
+      "usda_fdc_id": 169745,
+      "fdc_dataset": "sr_legacy",
+      "density_g_per_ml": null,
+      "conversions": {}
+    },
     "muesli": {
       "nutrition": {
         "kcal": 489.0,
@@ -12738,6 +12806,24 @@
       "nutrition_source": "usda",
       "usda_fdc_id": 168277,
       "fdc_dataset": "sr_legacy",
+      "density_g_per_ml": null,
+      "conversions": {}
+    },
+    "guanciale": {
+      "nutrition": {
+        "kcal": 577,
+        "protein": 13.6,
+        "fat": 58.1,
+        "saturated_fat": 21.1,
+        "carbohydrates": 0.5,
+        "sugar": 0.5,
+        "fibre": 0.0,
+        "salt": 4.1
+      },
+      "extended": {},
+      "nutrition_source": "manual",
+      "usda_fdc_id": null,
+      "fdc_dataset": null,
       "density_g_per_ml": null,
       "conversions": {}
     },
@@ -14306,6 +14392,46 @@
       "conversions": {}
     },
     "rapeseed_oil": {
+      "nutrition": {
+        "kcal": 884.0,
+        "protein": 0.0,
+        "fat": 100.0,
+        "saturated_fat": 7.37,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fibre": 0.0,
+        "salt": 0.0
+      },
+      "extended": {
+        "cholesterol_mg": 0.0,
+        "caffeine_mg": 0.0,
+        "vitamin_a_ug": 0.0,
+        "vitamin_b1_mg": 0.0,
+        "vitamin_b2_mg": 0.0,
+        "vitamin_b6_mg": 0.0,
+        "vitamin_b12_ug": 0.0,
+        "vitamin_c_mg": 0.0,
+        "vitamin_d_ug": 0.0,
+        "folate_ug": 0.0,
+        "vitamin_e_mg": 17.46,
+        "vitamin_k_ug": 71.3,
+        "calcium_mg": 0.0,
+        "iron_mg": 0.0,
+        "magnesium_mg": 0.0,
+        "phosphorus_mg": 0.0,
+        "potassium_mg": 0.0,
+        "zinc_mg": 0.0,
+        "monounsaturated_fat_g": 63.276,
+        "polyunsaturated_fat_g": 28.142,
+        "trans_fat_g": 0.395
+      },
+      "nutrition_source": "usda",
+      "usda_fdc_id": 172336,
+      "fdc_dataset": "sr_legacy",
+      "density_g_per_ml": null,
+      "conversions": {}
+    },
+    "vegetable_oil": {
       "nutrition": {
         "kcal": 884.0,
         "protein": 0.0,
@@ -16102,6 +16228,43 @@
       "density_g_per_ml": null,
       "conversions": {}
     },
+    "chipotle": {
+      "nutrition": {
+        "kcal": 281.0,
+        "protein": 11.86,
+        "fat": 8.2,
+        "saturated_fat": 0.82,
+        "carbohydrates": 51.42,
+        "sugar": null,
+        "fibre": 21.6,
+        "salt": 0.107
+      },
+      "extended": {
+        "cholesterol_mg": 0.0,
+        "vitamin_a_ug": 1022.0,
+        "vitamin_b1_mg": 0.179,
+        "vitamin_b2_mg": 2.255,
+        "vitamin_b6_mg": 3.535,
+        "vitamin_b12_ug": 0.0,
+        "vitamin_c_mg": 2.0,
+        "vitamin_d_ug": 0.0,
+        "folate_ug": 69.0,
+        "calcium_mg": 61.0,
+        "iron_mg": 10.93,
+        "magnesium_mg": 113.0,
+        "phosphorus_mg": 201.0,
+        "potassium_mg": 2411.0,
+        "zinc_mg": 1.42,
+        "monounsaturated_fat_g": 0.492,
+        "polyunsaturated_fat_g": 4.511,
+        "trans_fat_g": 0.0
+      },
+      "nutrition_source": "usda",
+      "usda_fdc_id": 169396,
+      "fdc_dataset": "sr_legacy",
+      "density_g_per_ml": null,
+      "conversions": {}
+    },
     "cumin": {
       "nutrition": {
         "kcal": 375.0,
@@ -16878,6 +17041,24 @@
       "nutrition_source": "usda",
       "usda_fdc_id": 171562,
       "fdc_dataset": "sr_legacy",
+      "density_g_per_ml": null,
+      "conversions": {}
+    },
+    "soup_seasoning": {
+      "nutrition": {
+        "kcal": 278,
+        "protein": 14.8,
+        "fat": 2.6,
+        "saturated_fat": null,
+        "carbohydrates": 63.5,
+        "sugar": 24.0,
+        "fibre": 29.5,
+        "salt": 1.25
+      },
+      "extended": {},
+      "nutrition_source": "manual",
+      "usda_fdc_id": null,
+      "fdc_dataset": null,
       "density_g_per_ml": null,
       "conversions": {}
     },
@@ -18180,6 +18361,48 @@
       }
     },
     "peeled_tomatoes": {
+      "nutrition": {
+        "kcal": 16.0,
+        "protein": 0.79,
+        "fat": 0.25,
+        "saturated_fat": 0.03,
+        "carbohydrates": 3.47,
+        "sugar": 2.55,
+        "fibre": 1.9,
+        "salt": 0.287
+      },
+      "extended": {
+        "cholesterol_mg": 0.0,
+        "caffeine_mg": 0.0,
+        "vitamin_a_ug": 20.0,
+        "vitamin_b1_mg": 0.575,
+        "vitamin_b2_mg": 0.055,
+        "vitamin_b6_mg": 0.111,
+        "vitamin_b12_ug": 0.0,
+        "vitamin_c_mg": 12.6,
+        "vitamin_d_ug": 0.0,
+        "folate_ug": 8.0,
+        "vitamin_e_mg": 0.59,
+        "vitamin_k_ug": 2.6,
+        "calcium_mg": 33.0,
+        "iron_mg": 0.57,
+        "magnesium_mg": 10.0,
+        "phosphorus_mg": 17.0,
+        "potassium_mg": 191.0,
+        "zinc_mg": 0.12,
+        "monounsaturated_fat_g": 0.04,
+        "polyunsaturated_fat_g": 0.101,
+        "trans_fat_g": 0.0
+      },
+      "nutrition_source": "usda",
+      "usda_fdc_id": 170051,
+      "fdc_dataset": "sr_legacy",
+      "density_g_per_ml": 1.01,
+      "conversions": {
+        "piece": 111.0
+      }
+    },
+    "san_marzano_tomatoes": {
       "nutrition": {
         "kcal": 16.0,
         "protein": 0.79,
@@ -24024,6 +24247,46 @@
       "conversions": {}
     },
     "green_peppercorns": {
+      "nutrition": {
+        "kcal": 251.0,
+        "protein": 10.39,
+        "fat": 3.26,
+        "saturated_fat": 1.39,
+        "carbohydrates": 63.95,
+        "sugar": 0.64,
+        "fibre": 25.3,
+        "salt": 0.05
+      },
+      "extended": {
+        "cholesterol_mg": 0.0,
+        "caffeine_mg": 0.0,
+        "vitamin_a_ug": 27.0,
+        "vitamin_b1_mg": 0.108,
+        "vitamin_b2_mg": 0.18,
+        "vitamin_b6_mg": 0.291,
+        "vitamin_b12_ug": 0.0,
+        "vitamin_c_mg": 0.0,
+        "vitamin_d_ug": 0.0,
+        "folate_ug": 17.0,
+        "vitamin_e_mg": 1.04,
+        "vitamin_k_ug": 163.7,
+        "calcium_mg": 443.0,
+        "iron_mg": 9.71,
+        "magnesium_mg": 171.0,
+        "phosphorus_mg": 158.0,
+        "potassium_mg": 1329.0,
+        "zinc_mg": 1.19,
+        "monounsaturated_fat_g": 0.739,
+        "polyunsaturated_fat_g": 0.998,
+        "trans_fat_g": 0.0
+      },
+      "nutrition_source": "usda",
+      "usda_fdc_id": 170931,
+      "fdc_dataset": "sr_legacy",
+      "density_g_per_ml": null,
+      "conversions": {}
+    },
+    "mixed_peppercorns": {
       "nutrition": {
         "kcal": 251.0,
         "protein": 10.39,
