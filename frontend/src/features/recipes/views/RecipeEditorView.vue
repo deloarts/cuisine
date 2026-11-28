@@ -576,7 +576,7 @@ onMounted(() => {
         <TabPanel value="steps">
           <div class="editor-steps">
             <IngredientSummaryCard
-              v-model:form="form"
+              :form="form"
               :locale="original"
               :units="units"
               :can-create-ingredient="canCreateIngredient"
