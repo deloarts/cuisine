@@ -948,7 +948,7 @@ const cards = computed(() => {
           v-if="recipe.diets.length || unknownMarkers.length || unconfirmedNames.length"
           as="section"
           class="recipe-panel"
-          data-testid="recipe-card-diets"
+          data-testid="recipe-diets"
         >
           <h2>{{ t('recipes.diets.label') }}</h2>
           <ul v-if="recipe.diets.length" class="recipe-diets" :aria-label="t('recipes.diets.fits')">
