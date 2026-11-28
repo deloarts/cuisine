@@ -369,6 +369,27 @@
         en-GB: "Cherry tomatoes can be orange, yellow, green, purple or black as well as red. The oblong ones resemble plum tomatoes and are sold as grape tomatoes."
         de-AT: "Cocktailparadeiser gibt es nicht nur rot, sondern auch orange, gelb, grün, violett und schwarz. Die länglichen ähneln Eierparadeisern und heißen Traubentomaten."
 
+- ingredient: baby_plum_tomato
+  articles:
+    en-GB: {title: "Grape tomato", revision: 1301479862}
+    de-AT: {title: "Tomate", revision: 270762773}
+  facts:
+    - key: nineties
+      source: en-GB
+      text:
+        en-GB: "Grape tomatoes only reached the world market in the 1990s and caught on thanks to their bite size and their higher sugar content."
+        de-AT: "Dattelparadeiser kamen erst in den 1990er-Jahren auf den Weltmarkt und setzten sich dank ihrer Naschgröße und ihres höheren Zuckergehalts durch."
+    - key: santa-f1
+      source: en-GB
+      text:
+        en-GB: "The best-known grape tomato, the Santa F1 variety, reached the United States in 1997 from seed bought from a Taiwanese seed company."
+        de-AT: "Die bekannteste Sorte, Santa F1, kam 1997 mit Saatgut einer taiwanischen Saatgutfirma in die USA."
+    - key: by-shape
+      source: de-AT
+      text:
+        en-GB: "Tomatoes are also sorted by shape: date and plum tomatoes are oval or plum shaped, and most of them are no bigger than cherry tomatoes."
+        de-AT: "Paradeiser werden auch nach ihrer Form eingeteilt: Dattel- und Eierparadeiser sind oval oder pflaumenförmig und meist nicht größer als Cocktailparadeiser."
+
 - ingredient: cucumber
   articles:
     en-GB: {title: "Cucumber", revision: 1387260423}
@@ -5191,6 +5212,22 @@
         en-GB: "Quick or instant oats are simply rolled thinner and steamed longer in the factory, so they break up but soak up water faster."
         de-AT: "Schmelzflocken werden einfach dünner gewalzt und länger gedämpft; sie zerfallen leichter, nehmen aber schneller Wasser auf."
 
+- ingredient: spelt_flakes
+  articles:
+    en-GB: {title: "Spelt", revision: 1387952358}
+    de-AT: {title: "Dinkel", revision: 270135124}
+  facts:
+    - key: wheat-substitute
+      source: en-GB
+      text:
+        en-GB: "Since the start of the 21st century spelt has become a common stand-in for wheat in artisanal bread, pasta and flakes."
+        de-AT: "Seit Beginn des 21. Jahrhunderts ist Dinkel ein verbreiteter Ersatz für Weizen in handwerklichem Brot, in Nudeln und in Flocken."
+    - key: farro-grande
+      source: en-GB
+      text:
+        en-GB: "In Italian, farro can mean emmer, spelt or einkorn. Spelt is told apart as farro grande, \"large farro\"."
+        de-AT: "Auf Italienisch kann farro Emmer, Dinkel oder Einkorn bedeuten. Dinkel heißt zur Unterscheidung farro grande, „großer Farro“."
+
 - ingredient: muesli
   articles:
     en-GB: {title: "Muesli", revision: 1385241565}
@@ -5888,6 +5925,27 @@
       text:
         en-GB: "For rolled pancetta the cured belly is rolled with fat on the outside around a meaty core, then packed tightly in netting to stop the surface hardening."
         de-AT: "Für gerollte Pancetta wird der gepökelte Bauch mit dem Fett nach außen um einen mageren Kern gewickelt und fest in ein Netz gepackt, damit die Oberfläche nicht verhärtet."
+
+- ingredient: guanciale
+  articles:
+    en-GB: {title: "Guanciale", revision: 1385402670}
+    de-AT: {title: "Guanciale", revision: 272039887}
+  facts:
+    - key: cheek
+      source: en-GB
+      text:
+        en-GB: "Guanciale takes its name from the Italian guancia, \"cheek\", because it is made from pork jowl or cheeks."
+        de-AT: "Guanciale hat seinen Namen vom italienischen guancia, „Backe“, denn er wird aus der Schweinebacke gemacht."
+    - key: curing
+      source: en-GB
+      text:
+        en-GB: "Guanciale is rubbed with salt and pepper, washed with wine after a few weeks, then air-cured until it has lost about 30 per cent of its weight."
+        de-AT: "Guanciale wird mit Salz und Pfeffer eingerieben, nach einigen Wochen mit Wein abgewaschen und luftgetrocknet, bis er etwa 30 % seines Gewichts verloren hat."
+    - key: fatter-than-pancetta
+      source: de-AT
+      text:
+        en-GB: "Guanciale is about 70 per cent fat, against about 50 per cent in pancetta from the belly, which is still its usual stand-in."
+        de-AT: "Guanciale hat rund 70 % Fett, die Pancetta aus dem Bauchspeck nur etwa 50 %. Trotzdem ist Pancetta sein üblicher Ersatz."
 
 - ingredient: mortadella
   articles:
@@ -6619,6 +6677,27 @@
       text:
         en-GB: "Canola is a rapeseed cultivar developed by Canadian researchers in the mid 1970s, and edible varieties must contain less than 2 per cent erucic acid."
         de-AT: "Canola ist eine Rapssorte, die kanadische Forscher Mitte der 1970er-Jahre entwickelten. Speisesorten dürfen weniger als 2 Prozent Erucasäure enthalten."
+
+- ingredient: vegetable_oil
+  articles:
+    en-GB: {title: "Vegetable oil", revision: 1384453919}
+    de-AT: {title: "Pflanzenöle", revision: 266845572}
+  facts:
+    - key: song-wok
+      source: de-AT
+      text:
+        en-GB: "In China, vegetable oil took the place of animal fat for frying in the wok as early as the Song dynasty (960 to 1279)."
+        de-AT: "In China ersetzte Pflanzenöl schon in der Song-Dynastie (960 bis 1279) die tierischen Fette beim Frittieren im Wok."
+    - key: oil-or-fat
+      source: de-AT
+      text:
+        en-GB: "Vegetable oils and vegetable fats differ only in how they flow: oils are liquid at room temperature, fats are not."
+        de-AT: "Pflanzenöle und Pflanzenfette unterscheiden sich nur in der Fließfähigkeit: Öle sind bei Zimmertemperatur flüssig, Fette nicht."
+    - key: olive-6000-bc
+      source: en-GB
+      text:
+        en-GB: "People have used vegetable oils for thousands of years: olive oil goes back to at least 6000 BC, for cooking, lighting and medicine."
+        de-AT: "Pflanzenöle nutzt man seit Jahrtausenden: Olivenöl reicht mindestens bis 6000 v. Chr. zurück, zum Kochen, als Lampenöl und als Arznei."
 
 - ingredient: pumpkin_seed_oil
   articles:
@@ -7406,6 +7485,27 @@
         en-GB: "Turkish pul biber is often a seasoning mix with about one fifth salt, and it rates only 5,000 to 10,000 on the Scoville scale."
         de-AT: "Türkisches Pul Biber ist oft eine Würzmischung mit etwa einem Fünftel Salz und liegt bei nur 5.000 bis 10.000 Scoville."
 
+- ingredient: chipotle
+  articles:
+    en-GB: {title: "Chipotle", revision: 1386732990}
+    de-AT: {title: "Jalapeño", revision: 272370047}
+  facts:
+    - key: nahuatl
+      source: en-GB
+      text:
+        en-GB: "The name chipotle comes from the Nahuatl word chīlpoctli, \"smoked chilli\"."
+        de-AT: "Der Name Chipotle kommt vom Nahuatl-Wort chīlpoctli, „geräucherter Chili“."
+    - key: ten-to-one
+      source: en-GB
+      text:
+        en-GB: "About ten kilos of fresh jalapeños make one kilo of chipotles. The ripe red pods are smoked for days, traditionally over pecan wood."
+        de-AT: "Aus etwa zehn Kilo frischen Jalapeños wird ein Kilo Chipotles. Die reifen roten Schoten werden tagelang geräuchert, traditionell über Pekanholz."
+    - key: jalapa
+      source: de-AT
+      text:
+        en-GB: "Chipotle is the smoked form of the jalapeño, a chilli named after the Mexican city of Jalapa."
+        de-AT: "Chipotle ist die geräucherte Form der Jalapeño, einer Chilisorte, die nach der mexikanischen Stadt Jalapa benannt ist."
+
 - ingredient: cumin
   articles:
     en-GB: {title: "Cumin", revision: 1380358322}
@@ -7744,6 +7844,22 @@
       text:
         en-GB: "The cube has many names: Brühwürfel, Suppenwürfel in Germany and Austria, Bouillonwürfel in Switzerland, or simply Maggiwürfel."
         de-AT: "Der Würfel hat viele Namen: Brühwürfel, in Österreich und Deutschland Suppenwürfel, in der Schweiz Bouillonwürfel, oder einfach Maggiwürfel."
+
+- ingredient: soup_seasoning
+  articles:
+    en-GB: {title: "Mirepoix", revision: 1366605211}
+    de-AT: {title: "Suppengrün", revision: 268320167}
+  facts:
+    - key: dried-mix
+      source: de-AT
+      text:
+        en-GB: "Soup vegetables are sold not only fresh in bundles but also dried, as a ready mix with nothing to peel or throw away."
+        de-AT: "Suppengrün gibt es nicht nur frisch im Bund, sondern auch getrocknet als fertige Mischung, bei der nichts zu schälen oder wegzuwerfen ist."
+    - key: two-one-one
+      source: en-GB
+      text:
+        en-GB: "The classic French mirepoix uses two parts onion to one part carrot and one part celery, cooked gently to sweeten rather than brown."
+        de-AT: "Das klassische französische Mirepoix nimmt zwei Teile Zwiebel auf je einen Teil Karotte und Sellerie und wird sanft gegart, damit es süß und nicht braun wird."
 
 - ingredient: vegetable_stock
   articles:
@@ -8357,6 +8473,27 @@
       text:
         en-GB: "The first tomatoes appeared on the markets of Vienna only around 1900."
         de-AT: "Erst um 1900 gab es die ersten Paradeiser auf den Wiener Märkten."
+
+- ingredient: san_marzano_tomatoes
+  articles:
+    en-GB: {title: "San Marzano tomato", revision: 1371506974}
+    de-AT: {title: "San-Marzano-Tomate", revision: 263424800}
+  facts:
+    - key: neapolitan-pizza
+      source: en-GB
+      text:
+        en-GB: "San Marzano and Piennolo del Vesuvio are the only tomatoes allowed in a true Neapolitan pizza."
+        de-AT: "Für die echte neapolitanische Pizza sind nur San-Marzano-Paradeiser und Piennolo del Vesuvio erlaubt."
+    - key: roma-parent
+      source: en-GB
+      text:
+        en-GB: "The Roma tomato is a San Marzano cross, introduced by the US Department of Agriculture in 1955."
+        de-AT: "Die Roma-Tomate ist eine Kreuzung aus San Marzano und wurde 1955 vom US-Landwirtschaftsministerium eingeführt."
+    - key: vesuvius
+      source: de-AT
+      text:
+        en-GB: "The variety is named after San Marzano sul Sarno near Salerno, where it was first grown in the volcanic soil at the foot of Vesuvius."
+        de-AT: "Die Sorte ist nach San Marzano sul Sarno bei Salerno benannt, wo sie zuerst auf dem Vulkanboden am Fuß des Vesuvs gezogen wurde."
 
 - ingredient: passata
   articles:
@@ -11100,6 +11237,27 @@
       text:
         en-GB: "In the ancient world, the Malabar Coast of south-west India was the only source of pepper, exported as 'black gold' to Rome."
         de-AT: "In der Antike war die Malabarküste im Südwesten Indiens die einzige Pfefferquelle. Von dort ging das „schwarze Gold“ bis nach Rom."
+
+- ingredient: mixed_peppercorns
+  articles:
+    en-GB: {title: "Black pepper", revision: 1387670743}
+    de-AT: {title: "Pfeffer", revision: 271227050}
+  facts:
+    - key: pink-for-looks
+      source: de-AT
+      text:
+        en-GB: "Pink peppercorns come from an unrelated tree and are added to white, black and green pepper in the mill largely for their looks."
+        de-AT: "Rosa Pfeffer stammt von einem nicht verwandten Baum und kommt vor allem der Optik wegen zu weißem, schwarzem und grünem Pfeffer in die Mühle."
+    - key: keeping-green
+      source: en-GB
+      text:
+        en-GB: "Green peppercorns keep their colour only because they are dried in a way that stops them darkening, such as freeze-drying, or are kept in brine."
+        de-AT: "Grüner Pfeffer bleibt nur grün, weil er so getrocknet wird, dass er nicht nachdunkelt, etwa gefriergetrocknet, oder in Salzlake eingelegt wird."
+    - key: true-red
+      source: de-AT
+      text:
+        en-GB: "True red pepper, the fully ripe unpeeled peppercorn, is mostly sold pickled and is rarely found dried."
+        de-AT: "Echter roter Pfeffer, die vollreife ungeschälte Pfefferfrucht, wird meist eingelegt verkauft und ist getrocknet nur selten zu finden."
 
 - ingredient: ras_el_hanout
   articles:
