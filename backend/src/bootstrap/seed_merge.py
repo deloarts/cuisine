@@ -103,9 +103,16 @@ class Context:
 # ── Fields per kind: from the seed, from a row, and written into a row ──
 
 
+def _unit_names(name: str, plural_name: str, abbreviation: str) -> list[str]:
+    """The names as a row stores them, so a seed abbreviation that repeats the
+    name compares equal to the empty one the row holds."""
+    text = UnitText(name, plural_name, abbreviation)
+    return [text.name, text.plural_name, text.abbreviation]
+
+
 def unit_seed(d: UnitData) -> Fields:
     return {
-        **{f"names.{loc}": list(n) for loc, n in sorted(d.names.items())},
+        **{f"names.{loc}": _unit_names(*n) for loc, n in sorted(d.names.items())},
         "to_base": _num(d.to_base),
     }
 

@@ -75,7 +75,7 @@ def _unit_cmd(body: UnitRequest) -> UnitCommand:
             k.value: UnitText(
                 name=v.name.strip(),
                 plural_name=(v.plural_name or v.name).strip(),
-                abbreviation=(v.abbreviation or body.code).strip(),
+                abbreviation=v.abbreviation.strip(),
             )
             for k, v in body.translations.items()
         },

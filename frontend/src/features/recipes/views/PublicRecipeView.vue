@@ -29,6 +29,7 @@ import UserAvatar from '@/shared/components/UserAvatar.vue'
 import type { MentionResolver } from '@/shared/components/richText/markdown'
 import { contentLocaleOf } from '@/shared/cookbook/contentLocale'
 import { formatSeason, monthName } from '@/shared/cookbook/season'
+import { unitAfterAmount } from '@/shared/cookbook/units'
 import { errorStatus } from '@/core/utils/errors'
 import ContentCard from '@/shared/components/ContentCard.vue'
 
@@ -88,9 +89,7 @@ const seasonText = computed(() =>
 function amountText(line: { amount: number | null; unit: PublicIngredientLine['unit'] }): string {
   if (line.amount === null) return t('recipes.detail.toTaste')
   const unit = line.unit
-  const label = !unit
-    ? ''
-    : unit.abbreviation || (line.amount > 1 && unit.plural_name ? unit.plural_name : unit.name)
+  const label = unit ? unitAfterAmount(unit, line.amount) : ''
   return `${formatAmount(line.amount, contentLocale.value, unit?.kind)} ${label}`.trim()
 }
 

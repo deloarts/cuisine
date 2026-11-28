@@ -136,6 +136,10 @@ describe('amountLabel', () => {
     expect(amountLabel(item('Egg', { amount: 1, unit: piece }), 'en-GB')).toBe('1 piece')
   })
 
+  it('keeps the singular for half a unit', () => {
+    expect(amountLabel(item('Egg', { amount: 0.5, unit: piece }), 'en-GB')).toBe('0.5 piece')
+  })
+
   it('formats decimals for the locale and handles missing parts', () => {
     expect(amountLabel(item('Milk', { amount: 0.5 }), 'de-AT')).toBe('0,5')
     expect(amountLabel(item('Salt'), 'en-GB')).toBe('')

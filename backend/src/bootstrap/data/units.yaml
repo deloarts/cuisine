@@ -3,8 +3,10 @@
 # Fields: key (stable, never renamed; also the unit's code), kind (mass,
 # volume, count, other), to_base (grams per unit for mass, millilitres for
 # volume, empty otherwise), names per locale as [singular, plural,
-# abbreviation]. The startup seed inserts a key once and never updates or
-# brings back a unit afterwards (docs/reference/cookbook.md section 10).
+# abbreviation]. The abbreviation is "" when the unit has no short form, so
+# the plural shows after an amount. The startup seed inserts a key once, never
+# brings back a deleted unit, and merges later changes into rows nobody edited
+# (docs/reference/cookbook.md section 9).
 
 - key: g
   kind: mass
@@ -80,15 +82,15 @@
   kind: volume
   to_base: 250.0
   names:
-    en-GB: [cup, cups, cup]
-    de-AT: [Tasse, Tassen, Tasse]
+    en-GB: [cup, cups, ""]
+    de-AT: [Tasse, Tassen, ""]
 
 - key: pinch
   kind: other
   to_base: null
   names:
-    en-GB: [pinch, pinches, pinch]
-    de-AT: [Prise, Prisen, Prise]
+    en-GB: [pinch, pinches, ""]
+    de-AT: [Prise, Prisen, ""]
 
 - key: piece
   kind: count
@@ -101,29 +103,29 @@
   kind: count
   to_base: null
   names:
-    en-GB: [clove, cloves, clove]
-    de-AT: [Zehe, Zehen, Zehe]
+    en-GB: [clove, cloves, ""]
+    de-AT: [Zehe, Zehen, ""]
 
 - key: slice
   kind: count
   to_base: null
   names:
-    en-GB: [slice, slices, slice]
-    de-AT: [Scheibe, Scheiben, Scheibe]
+    en-GB: [slice, slices, ""]
+    de-AT: [Scheibe, Scheiben, ""]
 
 - key: can
   kind: count
   to_base: null
   names:
-    en-GB: [can, cans, can]
-    de-AT: [Dose, Dosen, Dose]
+    en-GB: [can, cans, ""]
+    de-AT: [Dose, Dosen, ""]
 
 - key: bunch
   kind: count
   to_base: null
   names:
-    en-GB: [bunch, bunches, bunch]
-    de-AT: [Bund, Bund, Bund]
+    en-GB: [bunch, bunches, ""]
+    de-AT: [Bund, Bund, ""]
 
 - key: package
   kind: count
@@ -136,71 +138,71 @@
   kind: count
   to_base: null
   names:
-    en-GB: [sprig, sprigs, sprig]
-    de-AT: [Zweig, Zweige, Zweig]
+    en-GB: [sprig, sprigs, ""]
+    de-AT: [Zweig, Zweige, ""]
 
 - key: sheet
   kind: count
   to_base: null
   names:
-    en-GB: [sheet, sheets, sheet]
+    en-GB: [sheet, sheets, ""]
     de-AT: [Blatt, Blätter, Bl.]
 
 - key: tub
   kind: count
   to_base: null
   names:
-    en-GB: [tub, tubs, tub]
-    de-AT: [Becher, Becher, Becher]
+    en-GB: [tub, tubs, ""]
+    de-AT: [Becher, Becher, ""]
 
 - key: cube
   kind: count
   to_base: null
   names:
-    en-GB: [cube, cubes, cube]
-    de-AT: [Würfel, Würfel, Würfel]
+    en-GB: [cube, cubes, ""]
+    de-AT: [Würfel, Würfel, ""]
 
 - key: jar
   kind: count
   to_base: null
   names:
-    en-GB: [jar, jars, jar]
-    de-AT: [Glas, Gläser, Glas]
+    en-GB: [jar, jars, ""]
+    de-AT: [Glas, Gläser, ""]
 
 - key: sachet
   kind: count
   to_base: null
   names:
-    en-GB: [sachet, sachets, sachet]
+    en-GB: [sachet, sachets, ""]
     de-AT: [Packerl, Packerl, Pckl.]
 
 - key: head
   kind: count
   to_base: null
   names:
-    en-GB: [head, heads, head]
-    de-AT: [Kopf, Köpfe, Kopf]
+    en-GB: [head, heads, ""]
+    de-AT: [Kopf, Köpfe, ""]
 
 - key: stalk
   kind: count
   to_base: null
   names:
-    en-GB: [stalk, stalks, stalk]
-    de-AT: [Stange, Stangen, Stange]
+    en-GB: [stalk, stalks, ""]
+    de-AT: [Stange, Stangen, ""]
 
 - key: bulb
   kind: count
   to_base: null
   names:
-    en-GB: [bulb, bulbs, bulb]
-    de-AT: [Knolle, Knollen, Knolle]
+    en-GB: [bulb, bulbs, ""]
+    de-AT: [Knolle, Knollen, ""]
 
 - key: handful
   kind: count
   to_base: null
   names:
-    en-GB: [handful, handfuls, handful]
-    de-AT: [Handvoll, Handvoll, Handvoll]
+    en-GB: [handful, handfuls, ""]
+    de-AT: [Handvoll, Handvoll, ""]
 
 - key: piece_cm
   kind: count
@@ -213,22 +215,22 @@
   kind: other
   to_base: null
   names:
-    en-GB: [knife tip, knife tips, knife tip]
+    en-GB: [knife tip, knife tips, ""]
     de-AT: [Messerspitze, Messerspitzen, Msp.]
 
 - key: dash
   kind: other
   to_base: null
   names:
-    en-GB: [dash, dashes, dash]
-    de-AT: [Schuss, Schuss, Schuss]
+    en-GB: [dash, dashes, ""]
+    de-AT: [Schuss, Schuss, ""]
 
 - key: drop
   kind: other
   to_base: null
   names:
-    en-GB: [drop, drops, drop]
-    de-AT: [Tropfen, Tropfen, Tropfen]
+    en-GB: [drop, drops, ""]
+    de-AT: [Tropfen, Tropfen, ""]
 
 - key: oz
   kind: mass
@@ -255,8 +257,8 @@
   kind: volume
   to_base: 236.588
   names:
-    en-GB: [US cup, US cups, US cup]
-    de-AT: [US-Cup, US-Cups, US-Cup]
+    en-GB: [US cup, US cups, ""]
+    de-AT: [US-Cup, US-Cups, ""]
 
 - key: bottle
   kind: count
@@ -269,5 +271,5 @@
   kind: volume
   to_base: 20.0
   names:
-    en-GB: [shot, shots, shot]
-    de-AT: [Stamperl, Stamperl, Stamperl]
+    en-GB: [shot, shots, ""]
+    de-AT: [Stamperl, Stamperl, ""]

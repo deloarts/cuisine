@@ -21,6 +21,41 @@ async def test_seeded_resources_read_in_the_viewers_language(
     assert len(categories) >= 10
 
 
+async def test_seeded_units_without_a_short_form_have_no_abbreviation(
+    cook: httpx.AsyncClient,
+) -> None:
+    units = (await cook.get(f"{WEB}/units", params={"locale": "de-AT"})).json()
+    clove = next(u for u in units if u["code"] == "clove")
+    assert (clove["name"], clove["plural_name"], clove["abbreviation"]) == ("Zehe", "Zehen", "")
+
+
+async def test_a_unit_keeps_only_a_real_abbreviation(
+    admin: httpx.AsyncClient, resources: None
+) -> None:
+    created = await admin.post(
+        f"{WEB}/units",
+        headers=CSRF,
+        json={
+            "code": "sprinkle",
+            "kind": "other",
+            "translations": {
+                "de-AT": {
+                    "name": "Streusel",
+                    "plural_name": "Streusel",
+                    "abbreviation": "Streusel",
+                },
+                "en-GB": {"name": "sprinkle", "plural_name": "sprinkles"},
+            },
+        },
+    )
+    assert created.status_code == 201
+    unit = created.json()
+    assert unit["translations"]["de-AT"]["abbreviation"] == ""
+    assert unit["translations"]["en-GB"]["abbreviation"] == ""
+    listed = (await admin.get(f"{WEB}/units", params={"locale": "en-GB"})).json()
+    assert next(u for u in listed if u["code"] == "sprinkle")["abbreviation"] == ""
+
+
 async def test_seed_is_idempotent(cook: httpx.AsyncClient) -> None:
     from src.bootstrap.cookbook_seed import ensure_reference_data
 

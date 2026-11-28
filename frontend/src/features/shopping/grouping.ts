@@ -6,6 +6,7 @@
  * (all the tomatoes, say) stand next to each other without being merged.
  */
 import type { Schemas } from '@/core/api/generated'
+import { unitAfterAmount } from '@/shared/cookbook/units'
 
 export type ShoppingItem = Schemas['ShoppingItemResponse']
 
@@ -78,11 +79,10 @@ export function groupItems(
 
 /** "250 g", "2 tbsp", "3" or nothing, shown in bold before an item's name. */
 export function amountLabel(item: ShoppingItem, locale: string): string {
-  if (item.amount === null) return item.unit ? item.unit.abbreviation || item.unit.name : ''
+  if (item.amount === null) return item.unit ? unitAfterAmount(item.unit, null) : ''
   const amount = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(item.amount)
   if (!item.unit) return amount
-  const unitName = item.unit.abbreviation || (item.amount === 1 ? item.unit.name : item.unit.plural_name)
-  return `${amount} ${unitName}`
+  return `${amount} ${unitAfterAmount(item.unit, item.amount)}`
 }
 
 /**

@@ -13,9 +13,18 @@ class NameText:
 
 @dataclass(frozen=True)
 class UnitText:
+    """A unit's names in one locale. An empty abbreviation means the unit has
+    no short form, so an amount is followed by its singular or plural name.
+    An abbreviation that only repeats the singular name is stored as empty,
+    since it would hide the plural ("2 Zehe" instead of "2 Zehen")."""
+
     name: str
     plural_name: str
     abbreviation: str
+
+    def __post_init__(self) -> None:
+        if self.abbreviation.strip() == self.name.strip():
+            object.__setattr__(self, "abbreviation", "")
 
 
 @dataclass(frozen=True)

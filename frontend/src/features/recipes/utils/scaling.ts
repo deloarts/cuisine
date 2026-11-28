@@ -4,6 +4,7 @@
  * so the stepper answers instantly without a request per click.
  */
 import type { IngredientAmount } from '@/features/recipes/api/recipes'
+import { unitAfterAmount } from '@/shared/cookbook/units'
 
 export function scaleFactor(servings: number, baseServings: number): number {
   if (baseServings <= 0 || servings <= 0) return 1
@@ -101,12 +102,9 @@ export function formatAmount(
   return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(amount)
 }
 
-/** The unit as it reads after an amount: the abbreviation, else singular or plural. */
+/** The unit of a line as it reads after its amount (`unitAfterAmount`). */
 export function unitLabel(item: IngredientAmount): string {
-  const unit = item.unit
-  if (!unit) return ''
-  if (unit.abbreviation) return unit.abbreviation
-  return item.amount !== null && item.amount > 1 && unit.plural_name ? unit.plural_name : unit.name
+  return item.unit ? unitAfterAmount(item.unit, item.amount) : ''
 }
 
 /** Splits minutes into hours and minutes for a duration label. */

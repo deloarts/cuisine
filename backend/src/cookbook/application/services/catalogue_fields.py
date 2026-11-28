@@ -204,7 +204,11 @@ def named_fields(names: Mapping[str, str]) -> Fields:
 
 def unit_fields(e: UnitEntryV1) -> Fields:
     fields: Fields = {
-        f"names.{loc}": [name, e.plural_names.get(loc) or "", e.abbreviations.get(loc) or ""]
+        f"names.{loc}": [
+            name,
+            e.plural_names.get(loc) or "",
+            UnitText(name, "", e.abbreviations.get(loc) or "").abbreviation,
+        ]
         for loc, name in in_locales(e.names).items()
         if name
     }

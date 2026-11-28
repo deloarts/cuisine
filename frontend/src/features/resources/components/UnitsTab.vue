@@ -15,6 +15,7 @@ import { useResourceTable } from '@/shared/composables/useResourceTable'
 import { contentLocaleOf } from '@/shared/cookbook/contentLocale'
 import TranslationFields from '@/shared/cookbook/TranslationFields.vue'
 import type { UnitKind, UnitResponse } from '@/shared/cookbook/types'
+import { unitShortLabel } from '@/shared/cookbook/units'
 import { saveUnit } from '@/features/resources/api/resources'
 
 import UnitDeleteDialog from './UnitDeleteDialog.vue'
@@ -53,7 +54,7 @@ const columns = computed<ResourceTableColumn[]>(() => [
   {
     field: 'abbreviation',
     header: t('resources.units.abbreviation'),
-    sortField: (unit: UnitResponse) => unit.abbreviation || unit.code,
+    sortField: (unit: UnitResponse) => unit.abbreviation,
   },
   {
     field: 'kind',
@@ -170,7 +171,7 @@ defineExpose({ create: () => open(null) })
       <template #body-name="{ data }">
         <span class="resource-name">{{ data.name }}</span>
       </template>
-      <template #body-abbreviation="{ data }">{{ data.abbreviation || data.code }}</template>
+      <template #body-abbreviation="{ data }">{{ data.abbreviation }}</template>
       <template #body-kind="{ data }">{{ t(`resources.unitKinds.${data.kind}`) }}</template>
       <template #filter-usage_count>
         <NumberRangeFilter v-model="usageRange" :column="t('resources.usage')" />
@@ -178,7 +179,7 @@ defineExpose({ create: () => open(null) })
       <template #body-usage_count="{ data }">{{ usage.count('units', data.id) }}</template>
       <template #body-to_base="{ data }">{{ baseLabel(data) }}</template>
       <template #phone="{ data }">
-        {{ data.abbreviation || data.code }} · {{ t(`resources.unitKinds.${data.kind}`) }} {{ baseLabel(data) }}
+        {{ unitShortLabel(data) }} · {{ t(`resources.unitKinds.${data.kind}`) }} {{ baseLabel(data) }}
       </template>
     </ResourceTable>
 
