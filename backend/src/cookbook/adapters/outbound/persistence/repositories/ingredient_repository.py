@@ -37,6 +37,7 @@ from src.cookbook.adapters.outbound.persistence.repositories._translations impor
 )
 from src.cookbook.domain.entities.ingredient import Ingredient
 from src.cookbook.domain.entities.ingredient import UnitConversion
+from src.cookbook.domain.services.names import name_key
 from src.cookbook.domain.services.translations import resolve
 from src.cookbook.domain.value_objects.enums import Allergen
 from src.cookbook.domain.value_objects.enums import DietMarker
@@ -94,7 +95,8 @@ class CatalogueName:
 
 @dataclass(frozen=True)
 class SeedIndex:
-    """The seed keys and the casefolded names already in the catalogue."""
+    """The seed keys and the name keys (`names.name_key`) of every name, plural
+    and alias already in the catalogue."""
 
     keys: set[str]
     names: set[str]
@@ -442,8 +444,25 @@ class SqlAlchemyIngredientRepository:
                 select(IngredientTranslationModel.name, IngredientTranslationModel.plural_name)
             )
         ).all():
-            names.update(n.strip().casefold() for n in (name, plural) if n)
+            names.update(name_key(n) for n in (name, plural) if n and n.strip())
+        for alias in (await self._db.scalars(select(IngredientAliasModel.alias))).all():
+            if alias.strip():
+                names.add(name_key(alias))
         return SeedIndex(keys={k for k in keys if k}, names=names)
+
+    async def unseeded(self) -> list[Ingredient]:
+        """Every ingredient without a seed key, drafts and archived ones
+        included, for the seed to adopt."""
+        rows = await self._db.scalars(
+            select(IngredientModel).where(IngredientModel.seed_key.is_(None))
+        )
+        return await self._entities(list(rows.all()))
+
+    async def adopt_seed_key(self, ingredient_id: int, key: str) -> None:
+        """Marks an existing ingredient as the row of a seed key."""
+        await self._db.execute(
+            update(IngredientModel).where(IngredientModel.id == ingredient_id).values(seed_key=key)
+        )
 
     async def recipe_count(self, ingredient_id: int) -> int:
         return len(await self.recipe_ids_using(ingredient_id))
