@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
 ### Added
 
 - Cook mode has a second layout that shows every step in one scrolling column. A button in cook mode switches between the layouts without losing the place, and the choice is saved on the account.
