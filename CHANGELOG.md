@@ -6,18 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
 ### Added
 
-- Cook mode has a second layout that shows every step in one scrolling column. A button in cook mode switches between the layouts without losing the place, and the choice is saved on the account.
+- A second cook mode layout with every step in one scrolling column, saved per account.
+- Eight base ingredients and seven pieces of equipment.
 
 ### Changed
 
-- "Finish" in cook mode logs the meal in the cooking calendar by itself and closes cook mode; the screen asking to log it is gone.
-- A recipe is logged at most once a day per person. Duplicates already in the cooking calendar are merged into the first entry of that day.
+- "Finish" in cook mode logs the meal directly, at most once a day per person; existing duplicates are merged.
+- Ingredients and equipment that already exist on an instance, also as drafts, become the base catalogue's entry when an update brings them.
 
 ### Fixed
 
-- The first start of a new instance no longer fails on slower hosts such as a Raspberry Pi, where several backend workers seeded the empty database at once.
+- The first start no longer fails on slower hosts such as a Raspberry Pi.
+- Amounts take the unit's plural ("2 Zehen").
+- Dark mode in the sticky editor header, the recipe page layout at laptop width, and the card width on the AI agents tab.
 
 ## [0.1.0] - 2026-11-27
 

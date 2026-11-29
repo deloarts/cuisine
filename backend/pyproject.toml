@@ -7,7 +7,7 @@ license = "LicenseRef-DAL-1.0.0"
 name = "cuisine-backend"
 readme = "README.md"
 requires-python = ">=3.13"
-version = "0.1.0"
+version = "0.2.0"
 # The runtime dependencies stay in [tool.poetry.dependencies], where Poetry's
 # caret ranges live, so the [project] table declares them dynamic.
 dynamic = ["dependencies"]
