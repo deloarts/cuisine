@@ -4,7 +4,7 @@ How Cuisine is versioned and released. The CI and workflow details are in [refer
 
 ## 1 versioning
 
-Backend and frontend share one version, `0.MINOR.PATCH`, kept in `backend/pyproject.toml` and `frontend/package.json`. A minor release may change the database schema and the API; a patch release only fixes. `scripts/bump_version.sh X.Y.Z` changes both version files together, never edit one alone.
+Backend and frontend share one version, `0.MINOR.PATCH`, kept in `backend/pyproject.toml` and `frontend/package.json`. A minor release may change the database schema or the API that clients outside the web app rely on: personal access tokens, API keys, the MCP surface, public recipes, peering and the exchange formats. A patch release only fixes and brings no migration. The web app's own API between frontend and backend always ships with both halves in the same release, so a change to it alone needs no minor release. `scripts/bump_version.sh X.Y.Z` changes both version files together, never edit one alone.
 
 ## 2 the flow
 
