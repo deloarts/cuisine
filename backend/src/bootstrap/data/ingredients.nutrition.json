@@ -6299,6 +6299,42 @@
       "density_g_per_ml": null,
       "conversions": {}
     },
+    "spekulatius": {
+      "nutrition": {
+        "kcal": 477,
+        "protein": 6.0,
+        "fat": 18.7,
+        "saturated_fat": 8.5,
+        "carbohydrates": 70.0,
+        "sugar": 33.0,
+        "fibre": 2.0,
+        "salt": 0.6
+      },
+      "extended": {},
+      "nutrition_source": "manual",
+      "usda_fdc_id": null,
+      "fdc_dataset": null,
+      "density_g_per_ml": null,
+      "conversions": {}
+    },
+    "lebkuchen": {
+      "nutrition": {
+        "kcal": 381,
+        "protein": 6.0,
+        "fat": 11.0,
+        "saturated_fat": 3.0,
+        "carbohydrates": 63.0,
+        "sugar": 40.0,
+        "fibre": 3.0,
+        "salt": 0.2
+      },
+      "extended": {},
+      "nutrition_source": "manual",
+      "usda_fdc_id": null,
+      "fdc_dataset": null,
+      "density_g_per_ml": null,
+      "conversions": {}
+    },
     "sourdough_bread": {
       "nutrition": {
         "kcal": 272.0,
@@ -10952,6 +10988,45 @@
       },
       "nutrition_source": "usda",
       "usda_fdc_id": 168446,
+      "fdc_dataset": "sr_legacy",
+      "density_g_per_ml": null,
+      "conversions": {}
+    },
+    "rice_starch": {
+      "nutrition": {
+        "kcal": 381.0,
+        "protein": 0.26,
+        "fat": 0.05,
+        "saturated_fat": 0.01,
+        "carbohydrates": 91.27,
+        "sugar": 0.0,
+        "fibre": 0.9,
+        "salt": 0.022
+      },
+      "extended": {
+        "cholesterol_mg": 0.0,
+        "caffeine_mg": 0.0,
+        "vitamin_a_ug": 0.0,
+        "vitamin_b1_mg": 0.0,
+        "vitamin_b2_mg": 0.0,
+        "vitamin_b6_mg": 0.0,
+        "vitamin_b12_ug": 0.0,
+        "vitamin_c_mg": 0.0,
+        "vitamin_d_ug": 0.0,
+        "folate_ug": 0.0,
+        "vitamin_e_mg": 0.0,
+        "vitamin_k_ug": 0.0,
+        "calcium_mg": 2.0,
+        "iron_mg": 0.47,
+        "magnesium_mg": 3.0,
+        "phosphorus_mg": 13.0,
+        "potassium_mg": 3.0,
+        "zinc_mg": 0.06,
+        "monounsaturated_fat_g": 0.016,
+        "polyunsaturated_fat_g": 0.025
+      },
+      "nutrition_source": "usda",
+      "usda_fdc_id": 169698,
       "fdc_dataset": "sr_legacy",
       "density_g_per_ml": null,
       "conversions": {}

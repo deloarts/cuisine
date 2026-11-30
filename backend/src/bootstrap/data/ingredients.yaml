@@ -2385,6 +2385,32 @@
   fdc_dataset: sr_legacy
   fdc_description: Cookies, ladyfingers, without lemon juice and rind
   conversions: {piece: 8}
+- key: spekulatius
+  names:
+    en-GB: [speculoos biscuit, speculoos biscuits]
+    de-AT: [Spekulatius, Spekulatius]
+  category: snacks_sweets
+  aliases:
+    en-GB: [speculaas, spiced shortcrust biscuits, Biscoff]
+    de-AT: [Gewürzspekulatius, Spekulatiuskekse]
+  allergens: [gluten, milk]
+  diet_markers: [dairy]
+  nutrition: {kcal: 477, protein: 6.0, fat: 18.7, saturated_fat: 8.5, carbohydrates: 70.0, sugar: 33.0, fibre: 2.0, salt: 0.6}
+  source_note: "FDC has no speculoos; gingersnaps are much leaner and shortbread much fattier, so values come from typical Gewürzspekulatius labels (471 to 484 kcal). Milk is declared because common brands use skimmed milk powder or butter."
+  conversions: {piece: 8}
+- key: lebkuchen
+  names:
+    en-GB: [lebkuchen, lebkuchen]
+    de-AT: [Lebkuchen, Lebkuchen]
+  category: snacks_sweets
+  aliases:
+    en-GB: [German gingerbread, honey gingerbread]
+    de-AT: [Honiglebkuchen, Pfefferkuchen]
+  allergens: [gluten, eggs, nuts, milk, soybeans]
+  diet_markers: [eggs, dairy, honey]
+  nutrition: {kcal: 381, protein: 6.0, fat: 11.0, saturated_fat: 3.0, carbohydrates: 63.0, sugar: 40.0, fibre: 3.0, salt: 0.2}
+  source_note: "FDC has only American gingerbread cake, which is moist and much fattier; values averaged from glazed Lebkuchen labels (376 to 424 kcal). Recipes differ widely, so allergens cover the common kinds: nuts and egg white in Elisen, honey in the dough, milk and soy lecithin in chocolate coatings."
+  conversions: {piece: 20}
 - key: sourdough_bread
   names:
     en-GB: [sourdough bread, sourdough bread]
@@ -4158,6 +4184,23 @@
   fdc_dataset: sr_legacy
   fdc_description: Potato flour
   density_g_per_ml: 0.7
+- key: rice_starch
+  names:
+    en-GB: [rice starch, rice starch]
+    de-AT: [Reisstärke, Reisstärke]
+  category: baking
+  family: rice
+  aliases:
+    en-GB: []
+    de-AT: []
+  allergens: []
+  diet_markers: []
+  fdc_id: 169698
+  fdc_dataset: sr_legacy
+  fdc_description: Cornstarch
+  density_g_per_ml: 0.54
+  proxy: true
+  source_note: "FDC has no rice starch; cornstarch is the same refined starch powder from another grain, close in energy (381 against about 350 kcal) and almost pure carbohydrate."
 - key: semolina
   names:
     en-GB: [semolina, semolina]

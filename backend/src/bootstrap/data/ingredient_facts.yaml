@@ -2950,6 +2950,48 @@
         en-GB: "Being dry and airy, ladyfingers are made to be soaked in syrup, liqueur or, for tiramisu, espresso."
         de-AT: "Weil sie trocken und luftig sind, eignen sich Biskotten perfekt zum Tränken mit Sirup, Likör oder für Tiramisu mit Espresso."
 
+- ingredient: spekulatius
+  articles:
+    en-GB: {title: "Speculoos", revision: 1387032810}
+    de-AT: {title: "Spekulatius", revision: 262498846}
+  facts:
+    - key: haarlem-1749
+      source: en-GB
+      text:
+        en-GB: "The earliest known record of speculaas is the word speculatie in a bakers' ordinance from the Dutch city of Haarlem, dated 1749."
+        de-AT: "Der älteste bekannte Beleg für Spekulatius ist das Wort speculatie in einer Bäckerordnung der niederländischen Stadt Haarlem aus dem Jahr 1749."
+    - key: biscoff
+      source: en-GB
+      text:
+        en-GB: "Biscoff, the brand name of Lotus Bakeries' caramelised speculoos, joins the English words biscuit and coffee, because it is meant to be eaten with coffee."
+        de-AT: "Biscoff, der Markenname des karamellisierten Spekulatius von Lotus Bakeries, verbindet die englischen Wörter biscuit und coffee: Er ist als Keks zum Kaffee gedacht."
+    - key: model
+      source: de-AT
+      text:
+        en-GB: "Spekulatius dough is pressed into carved wooden or metal moulds before baking. The pictures traditionally told the story of Saint Nicholas, piece by piece."
+        de-AT: "Spekulatiusteig wird vor dem Backen in geschnitzte Model aus Holz oder Metall gedrückt. Die Bilder erzählten traditionell Stück für Stück die Geschichte des Nikolaus."
+
+- ingredient: lebkuchen
+  articles:
+    en-GB: {title: "Lebkuchen", revision: 1386083386}
+    de-AT: {title: "Lebkuchen", revision: 272043644}
+  facts:
+    - key: franconian-monks
+      source: en-GB
+      text:
+        en-GB: "Lebkuchen is said to have been invented by monks in Franconia in the 13th century. Lebkuchen bakers are recorded in Ulm as early as 1296."
+        de-AT: "Lebkuchen sollen im 13. Jahrhundert von Mönchen in Franken erfunden worden sein. Lebkuchenbäcker sind in Ulm schon 1296 belegt."
+    - key: oblate
+      source: en-GB
+      text:
+        en-GB: "Lebkuchen dough is often baked on a thin wafer called an Oblate, an idea of the monks, who borrowed unleavened communion wafer to keep the dough from sticking."
+        de-AT: "Lebkuchenteig wird oft auf einer dünnen Oblate gebacken. Die Idee stammt von Mönchen, die mit dem ungesäuerten Hostienteig verhinderten, dass der Teig anklebt."
+    - key: lebzelter
+      source: de-AT
+      text:
+        en-GB: "Lebkuchen makers once had a craft of their own, apart from other bakers, and called themselves Lebzelter or Lebküchler; Lebzelten is still a word for small Lebkuchen."
+        de-AT: "Lebkuchenmacher waren früher ein eigenes Handwerk neben den übrigen Bäckern und nannten sich Lebzelter oder Lebküchler. Kleinere Lebkuchen heißen bis heute Lebzelten."
+
 - ingredient: sourdough_bread
   articles:
     en-GB: {title: "Sourdough", revision: 1387996343}
@@ -5073,6 +5115,22 @@
       text:
         en-GB: "About 800 ppm of phosphate bound to potato starch lets it gelatinise at a low 60 °C and gives it a very high swelling power."
         de-AT: "Rund 800 ppm gebundenes Phosphat lassen Kartoffelstärke schon bei etwa 60 °C verkleistern und besonders stark quellen."
+
+- ingredient: rice_starch
+  articles:
+    en-GB: {title: "Starch", revision: 1385829819}
+    de-AT: {title: "Stärke", revision: 271058690}
+  facts:
+    - key: chinese-paper
+      source: en-GB
+      text:
+        en-GB: "Rice starch has been used in China to treat the surface of paper since about 700 AD."
+        de-AT: "In China wird Reisstärke schon seit etwa 700 n. Chr. verwendet, um die Oberfläche von Papier zu behandeln."
+    - key: glutinous-rice
+      source: de-AT
+      text:
+        en-GB: "Most starch is 20 to 30 per cent amylose and 70 to 80 per cent amylopectin. Glutinous rice is the exception: its starch is almost pure amylopectin."
+        de-AT: "Stärke besteht meist zu 20 bis 30 Prozent aus Amylose und zu 70 bis 80 Prozent aus Amylopektin. Klebreis ist die Ausnahme: Seine Stärke ist fast reines Amylopektin."
 
 - ingredient: semolina
   articles:
