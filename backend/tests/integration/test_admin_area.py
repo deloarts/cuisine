@@ -139,6 +139,7 @@ async def test_manifest_follows_the_general_settings(
     assert body["name"] == "Cuisine"
     assert body["theme_color"] == "#c2410c"
     assert body["start_url"] == "/" and body["display"] == "standalone"
+    assert body["background_color"] == "#f4ebdd"
     assert {i["purpose"] for i in body["icons"]} == {"any", "maskable"}
     assert all(i["src"].startswith("/icons/") for i in body["icons"])
 
