@@ -119,8 +119,11 @@ async def public_robots(p: Platform = Depends(get_platform)) -> PlainTextRespons
 
 
 # The frontend's default accent (the 500 shade of its "cuisine" palette),
-# which also paints the icons, for an instance without its own accent.
+# for an instance without its own accent.
 _DEFAULT_THEME_COLOR = "#c2410c"
+# The cream of the app icon's tile. Android builds the launch screen from this
+# colour with the icon on it, so the two read as one surface.
+_SPLASH_BACKGROUND = "#f4ebdd"
 _MANIFEST_ICONS = (
     WebAppIconResponse(src="/icons/icon-192.png", sizes="192x192", type="image/png", purpose="any"),
     WebAppIconResponse(src="/icons/icon-512.png", sizes="512x512", type="image/png", purpose="any"),
@@ -156,7 +159,7 @@ async def public_manifest(p: Platform = Depends(get_platform)) -> _ManifestJSONR
         scope="/",
         display="standalone",
         theme_color=general.accent_color or _DEFAULT_THEME_COLOR,
-        background_color="#ffffff",
+        background_color=_SPLASH_BACKGROUND,
         icons=list(_MANIFEST_ICONS),
     )
     return _ManifestJSONResponse(
