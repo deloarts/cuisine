@@ -4,6 +4,11 @@ Cuisine is a self-hosted cookbook for a household, its friends and its family. I
 
 Cuisine comes batteries-included: a fresh instance starts with 622 ingredients in German and English, each with nutrition values, allergens and diet markers, along with 140 pieces of kitchen equipment, 38 units and 58 tags. You can start writing recipes on day one instead of building a catalogue first.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cuisine-recipe-dark.png">
+  <img alt="A Cuisine recipe page with its photo, tags, scalable ingredient list and the steps with the ingredients and equipment each one uses" src="docs/assets/cuisine-recipe-light.png">
+</picture>
+
 ## what it does
 
 - **Recipes.** Steps with their own ingredients and equipment, sub-recipes, scaling by servings, variations that store only their differences, co-editors, a revision history and a print view. Ingredient lists, nutrition, allergens and fitting diets are derived from the steps.
@@ -14,6 +19,10 @@ Cuisine comes batteries-included: a fresh instance starts with 622 ingredients i
 - **AI agents.** An MCP server lets Claude, ChatGPT and other agents import recipes from websites or PDFs as drafts, and search and read the cookbook ([docs/MCP_INTEGRATION.md](docs/MCP_INTEGRATION.md)).
 - **Accounts and security.** Groups with freely chosen permissions, passwords with two-factor authentication, passkeys, personal access tokens, API keys and a security log.
 - **Administration.** Branding, mail, webhooks, banners and notices, legal pages and consents, a log viewer, maintenance mode and backups. Photos are stored in the database as WebP without location data, so one database dump is the whole instance.
+
+![A short tour from the recipe list through a recipe with scaled servings and cook mode to the meal plan, the shopping list and the ingredient catalogue](docs/assets/cuisine-tour.webp)
+
+<sub>The recipes and photos in these pictures come from a real household cookbook.</sub>
 
 ## installation
 
