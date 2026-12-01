@@ -5,7 +5,7 @@
  * with their ingredients, and the translation tab the other languages, so
  * one save sends all of it. A new recipe starts as a draft.
  */
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useConfirm } from 'openvue/useconfirm'
@@ -39,6 +39,7 @@ import {
   moveStep,
   removeStep,
   stepsWithStrayMentions,
+  syncMentionNames,
   toRequest,
   upgradeDraft,
   validate,
@@ -120,6 +121,16 @@ const canCreateIngredient = computed(() =>
 )
 const original = computed(() => form.original_locale)
 const units = computed(() => resources.units.value)
+
+// A mention reads like its line: when an amount or unit changes, or the
+// units arrive, the step text takes the singular or plural in every language.
+watch(
+  [() => form.steps, units],
+  () => {
+    for (const step of form.steps) syncMentionNames(step, units.value)
+  },
+  { deep: true, immediate: true },
+)
 const tagOptions = computed(() =>
   resources.tags.value.map((tag) => ({ id: tag.id, name: tag.name })),
 )
@@ -611,7 +622,7 @@ onMounted(() => {
         </TabPanel>
 
         <TabPanel value="translation">
-          <TranslationEditor :form="form" :problem="translationProblem" />
+          <TranslationEditor :form="form" :problem="translationProblem" :units="units" />
         </TabPanel>
       </TabPanels>
     </Tabs>

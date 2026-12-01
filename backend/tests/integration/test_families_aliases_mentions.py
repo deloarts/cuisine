@@ -229,8 +229,14 @@ async def test_the_editor_gets_every_name_in_every_language(
         {"de-AT": "Petersilie", "en-GB": "Petersilie"},
         {"de-AT": "Sugo", "en-GB": "Sugo"},
     ]
+    assert [line["plural_names"] for line in step["ingredients"]] == [
+        {"de-AT": "Zwiebeln", "en-GB": "onions"},
+        {"de-AT": "Petersilien", "en-GB": "Petersilien"},
+        {},
+    ]
     found = (await cook.get(f"{WEB}/ingredients", params={"search": "zwiebel"})).json()
     assert found["items"][0]["names"] == {"de-AT": "Zwiebel", "en-GB": "onion"}
+    assert found["items"][0]["plural_names"] == {"de-AT": "Zwiebeln", "en-GB": "onions"}
     listed = (await cook.get(f"{WEB}/recipes", params={"search": "sugo"})).json()
     assert listed["items"][0]["titles"] == {"de-AT": "Sugo", "en-GB": "Sugo"}
 

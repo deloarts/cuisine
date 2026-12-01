@@ -125,6 +125,7 @@ function chosen(event: { value: Suggestion }) {
       id: pick.ingredient.id,
       name: pick.name,
       names: pick.ingredient.names,
+      plural_names: pick.ingredient.plural_names,
       kind: 'ingredient',
       ingredient: pick.ingredient,
     })
@@ -132,7 +133,14 @@ function chosen(event: { value: Suggestion }) {
 }
 
 function created(ingredient: IngredientResponse) {
-  emit('select', { id: ingredient.id, name: ingredient.name, names: ingredient.names, kind: 'ingredient', ingredient })
+  emit('select', {
+    id: ingredient.id,
+    name: ingredient.name,
+    names: ingredient.names,
+    plural_names: ingredient.plural_names,
+    kind: 'ingredient',
+    ingredient,
+  })
 }
 </script>
 

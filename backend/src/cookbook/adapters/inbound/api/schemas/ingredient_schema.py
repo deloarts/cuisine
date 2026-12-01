@@ -74,8 +74,10 @@ class IngredientResponse(ResponseSchema):
     id: UUID
     name: str
     plural_name: str
-    # The name in every content locale, each falling back to the original.
+    # The name and the plural in every content locale, each falling back to
+    # the original.
     names: dict[str, str]
+    plural_names: dict[str, str]
     # The locale the name is served in, which falls back to the original.
     locale: str
     original_locale: str

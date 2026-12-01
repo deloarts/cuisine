@@ -33,13 +33,13 @@ export function matchEquipment(
   const byAlias: MentionRef[] = []
   for (const item of catalogue) {
     if (normaliseText(item.name).includes(q)) {
-      byName.push({ kind: 'equipment', id: item.id, name: item.name, names: equipmentNames(item) })
+      byName.push({ kind: 'equipment', id: item.id, name: item.name })
       continue
     }
     const alias = Object.values(item.aliases)
       .flat()
       .find((a) => normaliseText(a).includes(q))
-    if (alias) byAlias.push({ kind: 'equipment', id: item.id, name: item.name, names: equipmentNames(item), alias })
+    if (alias) byAlias.push({ kind: 'equipment', id: item.id, name: item.name, alias })
   }
   const starts = (ref: MentionRef) => normaliseText(ref.alias ?? ref.name).startsWith(q)
   const sorted = (list: MentionRef[]) => [...list.filter(starts), ...list.filter((r) => !starts(r))]

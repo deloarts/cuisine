@@ -20158,6 +20158,13 @@
             "type": "object",
             "title": "Names"
           },
+          "plural_names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Plural Names"
+          },
           "locale": {
             "type": "string",
             "title": "Locale"
@@ -20319,6 +20326,7 @@
           "name",
           "plural_name",
           "names",
+          "plural_names",
           "locale",
           "original_locale",
           "available_locales",
@@ -20364,6 +20372,13 @@
             },
             "type": "object",
             "title": "Names"
+          },
+          "plural_names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Plural Names"
           },
           "locale": {
             "type": "string",
@@ -20519,6 +20534,7 @@
           "name",
           "plural_name",
           "names",
+          "plural_names",
           "locale",
           "original_locale",
           "available_locales",
@@ -28650,6 +28666,13 @@
             "type": "object",
             "title": "Names"
           },
+          "plural_names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Plural Names"
+          },
           "amount": {
             "anyOf": [
               {
@@ -28688,6 +28711,7 @@
           "sub_recipe_id",
           "ingredient_name",
           "names",
+          "plural_names",
           "amount",
           "unit_id",
           "notes"

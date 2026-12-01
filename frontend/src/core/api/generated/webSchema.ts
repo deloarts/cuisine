@@ -3,7 +3,7 @@
  * Regenerate with: npm run generate:api-types
  *
  * Source: backend/openapi/openapi.json
- * Generated: 2026-12-01T15:38:06.202Z
+ * Generated: 2026-12-01T17:28:19.759Z
  */
 export interface paths {
     "/api/v1/auth/login": {
@@ -6033,6 +6033,10 @@ export interface components {
             names: {
                 [key: string]: string;
             };
+            /** Plural Names */
+            plural_names: {
+                [key: string]: string;
+            };
             /** Locale */
             locale: string;
             /** Original Locale */
@@ -6096,6 +6100,10 @@ export interface components {
             plural_name: string;
             /** Names */
             names: {
+                [key: string]: string;
+            };
+            /** Plural Names */
+            plural_names: {
                 [key: string]: string;
             };
             /** Locale */
@@ -8909,6 +8917,10 @@ export interface components {
             ingredient_name: string;
             /** Names */
             names: {
+                [key: string]: string;
+            };
+            /** Plural Names */
+            plural_names: {
                 [key: string]: string;
             };
             /** Amount */

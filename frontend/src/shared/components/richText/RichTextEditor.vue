@@ -58,13 +58,21 @@ const editor = useEditor({
   },
 })
 
+// A change from outside, such as chips renamed for a line's new amount,
+// keeps the cursor where it was; a chip takes one position whatever its name.
 watch(model, (value) => {
   if (!editor.value || value === emitted) return
   emitted = value
+  const { from, to } = editor.value.state.selection
+  const focused = editor.value.isFocused
   editor.value.commands.setContent(toEditorMarkdown(value), {
     contentType: 'markdown',
     emitUpdate: false,
   })
+  if (focused) {
+    const size = editor.value.state.doc.content.size
+    editor.value.commands.setTextSelection({ from: Math.min(from, size), to: Math.min(to, size) })
+  }
 })
 
 onBeforeUnmount(() => editor.value?.destroy())

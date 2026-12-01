@@ -9,12 +9,13 @@ import type { RecipeEditResponse, RecipeRequest } from '@/features/recipes/api/r
 import {
   MENTION_KINDS,
   parseMentions,
+  renameMentions,
   unlinkMentions,
   type MentionKind,
   type MentionRef,
 } from '@/shared/components/richText/mentions'
 import { CONTENT_LOCALES } from '@/shared/cookbook/contentLocale'
-import type { ContentLocale } from '@/shared/cookbook/types'
+import type { ContentLocale, UnitResponse } from '@/shared/cookbook/types'
 import type { WeighableIngredient } from '@/shared/cookbook/units'
 
 export type Difficulty = RecipeRequest['difficulty']
@@ -43,6 +44,8 @@ export interface EditorStepIngredient {
   sub_recipe_id: string | null
   ingredient_name: string
   names?: LocaleNames
+  /** The plural per locale, which a mention takes when the amount asks for it; none for a sub-recipe. */
+  plural_names?: LocaleNames
   amount: number | null
   unit_id: string | null
   notes: Record<ContentLocale, string>
@@ -176,6 +179,7 @@ function lineFromEdit(item: RecipeEditResponse['ingredients'][number]): EditorSt
     sub_recipe_id: item.sub_recipe_id,
     ingredient_name: item.ingredient_name,
     names: { ...item.names },
+    plural_names: { ...item.plural_names },
     amount: item.amount,
     unit_id: item.unit_id,
     notes: perLocale((): string => ''),
@@ -418,6 +422,7 @@ export interface LineTarget {
   id: string
   name: string
   names?: LocaleNames
+  plural_names?: LocaleNames
   kind?: 'ingredient' | 'recipe'
   /** The picked catalogue ingredient, so the unit picker knows its weights without a fetch. */
   ingredient?: WeighableIngredient
@@ -434,6 +439,7 @@ export function newStepIngredient(target: LineTarget): EditorStepIngredient {
     sub_recipe_id: isRecipe ? target.id : null,
     ingredient_name: target.name,
     names: target.names ? { ...target.names } : undefined,
+    plural_names: target.plural_names ? { ...target.plural_names } : undefined,
     amount: target.amount ?? null,
     unit_id: target.unit_id ?? null,
     notes: perLocale(() => ''),
@@ -528,24 +534,81 @@ export function removeEquipment(step: EditorStep, index: number): void {
 export function ensureLine(step: EditorStep, ref: MentionRef): void {
   const target = { id: ref.id, name: ref.name, names: ref.names }
   if (ref.kind === 'equipment') addEquipment(step, target)
-  else if (!lineFor(step, ref)) step.ingredients.push(newStepIngredient({ ...target, kind: ref.kind }))
+  else if (!lineFor(step, ref)) {
+    step.ingredients.push(newStepIngredient({ ...target, plural_names: ref.plural_names, kind: ref.kind }))
+  }
+}
+
+type UnitKindAndCode = Pick<UnitResponse, 'id' | 'kind' | 'code'>
+
+/**
+ * Whether an amount takes the ingredient's plural, the rule the reader's
+ * names follow (`name_amount` in the backend): a bare count or a count of
+ * pieces above one does ("2 Zwiebeln"), any weight or volume does ("450 g
+ * Karotten"), other units and no amount keep the name singular ("2 Zehen
+ * Knoblauch").
+ */
+export function takesPlural(amount: number | null, unit: Pick<UnitResponse, 'kind' | 'code'> | null): boolean {
+  if (amount === null) return false
+  if (unit && unit.code !== 'piece') return unit.kind === 'mass' || unit.kind === 'volume'
+  return amount > 1
+}
+
+/**
+ * What a mention of the line reads in `locale`: the plural when its amount
+ * takes one, else the name. Unknown when the line lacks the name there, or
+ * its unit is not loaded yet, so the mention keeps what it says.
+ */
+export function lineNameIn(
+  line: EditorStepIngredient,
+  locale: ContentLocale,
+  units: readonly UnitKindAndCode[],
+): string | undefined {
+  if (line.sub_recipe_id) return line.names?.[locale]
+  const unit = line.unit_id ? units.find((u) => u.id === line.unit_id) : null
+  if (unit === undefined) return undefined
+  return takesPlural(line.amount, unit) ? line.plural_names?.[locale] : line.names?.[locale]
 }
 
 /**
  * The step's lines and equipment as mention targets, for the `@` suggestions.
- * With a `locale` each is named in that language where its name there is
- * known, for a translation; otherwise by the name the editor shows.
+ * With a `locale` each is named as a mention reads in that language, for the
+ * step text or a translation; otherwise by the name the editor shows.
  */
-export function lineMentions(step: EditorStep, locale?: ContentLocale): MentionRef[] {
-  const named = (fallback: string, names?: LocaleNames) => (locale && names?.[locale]) || fallback
+export function lineMentions(
+  step: EditorStep,
+  locale?: ContentLocale,
+  units: readonly UnitKindAndCode[] = [],
+): MentionRef[] {
   const lines = step.ingredients.flatMap((i): MentionRef[] => {
     const id = i.sub_recipe_id ?? i.ingredient_id
-    return id
-      ? [{ kind: i.sub_recipe_id ? 'recipe' : 'ingredient', id, name: named(i.ingredient_name, i.names) }]
-      : []
+    const name = (locale && lineNameIn(i, locale, units)) || i.ingredient_name
+    return id ? [{ kind: i.sub_recipe_id ? 'recipe' : 'ingredient', id, name }] : []
   })
   const equipment = step.equipment.map(
-    (e): MentionRef => ({ kind: 'equipment', id: e.equipment_id, name: named(e.equipment_name, e.names) }),
+    (e): MentionRef => ({
+      kind: 'equipment',
+      id: e.equipment_id,
+      name: (locale && e.names?.[locale]) || e.equipment_name,
+    }),
   )
   return [...lines, ...equipment]
+}
+
+/**
+ * Names every ingredient and recipe mention of the step the way its line
+ * reads in each language, so the stored text says "2 Zwiebeln" as the
+ * reader does after the amount changed. Equipment has no plural and keeps
+ * its name.
+ */
+export function syncMentionNames(step: EditorStep, units: readonly UnitKindAndCode[]): void {
+  for (const locale of Object.keys(step.text) as ContentLocale[]) {
+    const text = step.text[locale]
+    if (!text.includes('@[')) continue
+    const renamed = renameMentions(text, (ref) => {
+      const line = lineFor(step, ref)
+      return line ? lineNameIn(line, locale, units) : undefined
+    })
+    if (renamed !== text) step.text[locale] = renamed
+  }
 }

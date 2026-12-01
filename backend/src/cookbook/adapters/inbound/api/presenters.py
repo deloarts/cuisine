@@ -289,6 +289,13 @@ def ingredient_names(ingredient: Ingredient) -> dict[str, str]:
     return in_every_locale(ingredient.translations, ingredient.original_locale, lambda t: t.name)
 
 
+def ingredient_plural_names(ingredient: Ingredient) -> dict[str, str]:
+    """The ingredient's plural in every content locale, the name where it has none."""
+    return in_every_locale(
+        ingredient.translations, ingredient.original_locale, lambda t: t.plural_name or t.name
+    )
+
+
 def ingredient_name(ingredient: Ingredient | None, locale: str, amount: float | None = 1) -> str:
     if ingredient is None or not ingredient.translations:
         return _UNNAMED
@@ -434,6 +441,7 @@ class Presenter:
             name=text.name if text else _UNNAMED,
             plural_name=(text.plural_name or text.name) if text else _UNNAMED,
             names=ingredient_names(ingredient),
+            plural_names=ingredient_plural_names(ingredient),
             locale=locale,
             original_locale=ingredient.original_locale,
             available_locales=sorted(ingredient.translations),
@@ -1002,6 +1010,11 @@ class Presenter:
                     ingredient_names(lookups.ingredients[si.ingredient_id])
                     if si.ingredient_id is not None
                     else self._sub_titles(lookups.recipes.get(si.sub_recipe_id or 0))
+                ),
+                plural_names=(
+                    ingredient_plural_names(lookups.ingredients[si.ingredient_id])
+                    if si.ingredient_id is not None
+                    else {}
                 ),
                 amount=si.amount,
                 unit_id=(

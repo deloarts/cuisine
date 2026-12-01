@@ -194,8 +194,11 @@ class StepIngredientEdit(ResponseSchema):
     # viewer can no longer see.
     ingredient_name: str
     # The same name in every content locale, each falling back to the
-    # original, so a translation can mention the line in its own language.
+    # original, so a translation can mention the line in its own language,
+    # and the plural the editor names a mention with when the line's amount
+    # takes one; a sub-recipe has none.
     names: dict[str, str]
+    plural_names: dict[str, str]
     amount: float | None
     unit_id: UUID | None
     notes: dict[str, NoteTextSchema]

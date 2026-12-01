@@ -108,6 +108,7 @@ const fromList = computed<FromListOption[]>(() => {
         id: (line.sub_recipe_id ?? line.ingredient_id)!,
         name: line.ingredient_name,
         names: line.names,
+        plural_names: line.plural_names,
         kind: line.sub_recipe_id ? 'recipe' : 'ingredient',
         amount: line.amount,
         unit_id: line.unit_id,
@@ -134,13 +135,14 @@ function dropEquipment(i: number) {
 }
 
 // `@` offers the step's own lines and equipment first, then the catalogue,
-// the reader's recipes and the equipment catalogue. Picking something the
-// step lacks adds it: a line with no amount, or an equipment item. A match
-// on another name shows that name ("Tomate → Paradeiser").
+// the reader's recipes and the equipment catalogue, each named in the step
+// text's language. Picking something the step lacks adds it: a line with no
+// amount, or an equipment item. A match on another name shows that name
+// ("Tomate → Paradeiser").
 const mentionSource: MentionSource = {
   search: async (query) => {
     const q = query.trim().toLowerCase()
-    const own = lineMentions(step.value).filter((r) => r.name.toLowerCase().includes(q))
+    const own = lineMentions(step.value, props.locale, props.units).filter((r) => r.name.toLowerCase().includes(q))
     if (!q) return own.slice(0, 8)
     const [ingredients, recipes] = await Promise.all([
       searchIngredients(q, 8).catch(() => ({ items: [] })),
@@ -153,16 +155,23 @@ const mentionSource: MentionSource = {
           id: i.id,
           name: i.name,
           names: i.names,
+          plural_names: i.plural_names,
           alias: i.matched_alias ?? null,
         }),
       ),
       ...recipes.items
         .filter((r) => r.id !== props.recipeId)
         .map((r): MentionRef => ({ kind: 'recipe', id: r.id, name: r.title, names: r.titles })),
-      ...matchEquipment(props.equipment ?? [], q, 5),
+      ...matchEquipment(props.equipment ?? [], q, 5).map((r) => {
+        const item = props.equipment?.find((e) => e.id === r.id)
+        return item ? { ...r, names: equipmentNames(item) } : r
+      }),
     ]
     const seen = new Set(own.map((r) => `${r.kind}:${r.id}`))
-    return [...own, ...found.filter((r) => !seen.has(`${r.kind}:${r.id}`))].slice(0, 12)
+    const fresh = found
+      .filter((r) => !seen.has(`${r.kind}:${r.id}`))
+      .map((r) => ({ ...r, name: r.names?.[props.locale] || r.name }))
+    return [...own, ...fresh].slice(0, 12)
   },
   picked: (ref) => ensureLine(step.value, ref),
 }
