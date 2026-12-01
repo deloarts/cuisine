@@ -19,6 +19,10 @@ export interface MentionRef {
   name: string
   /** The other name a suggestion matched, shown as "Tomate → Paradeiser"; never stored. */
   alias?: string | null
+  /** The name in each content locale, so a line the pick adds can be mentioned in a translation; never stored. */
+  names?: Partial<Record<string, string>>
+  /** The plural in each content locale, for when the line's amount takes it; never stored. */
+  plural_names?: Partial<Record<string, string>>
 }
 
 /** Whether a value carries a mention's kind, id and name, for the untyped hand-offs of markdown-it and tiptap. */
@@ -51,6 +55,17 @@ export function matchMention(src: string): (MentionRef & { raw: string }) | null
 export function mentionToken(ref: MentionRef): string {
   const name = ref.name.replace(/[[\]\n\r]+/g, ' ').replace(/\s+/g, ' ').trim() || '?'
   return `@[${name}](${ref.kind}:${ref.id})`
+}
+
+/**
+ * Gives each mention the name `nameOf` returns for it, such as the plural its
+ * line's amount now takes; a mention it returns nothing for keeps its name.
+ */
+export function renameMentions(text: string, nameOf: (ref: MentionRef) => string | undefined): string {
+  return text.replace(new RegExp(TOKEN_SOURCE, 'g'), (whole, name: string, kind: MentionKind, id: string) => {
+    const renamed = nameOf({ kind, id, name })
+    return renamed && renamed !== name ? mentionToken({ kind, id, name: renamed }) : whole
+  })
 }
 
 /** Turns the mentions of one line or item back into plain names, for when it goes. */

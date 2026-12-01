@@ -9,6 +9,8 @@ import {
   removeEquipment,
   removeLine,
   stepsWithStrayMentions,
+  syncMentionNames,
+  takesPlural,
   addIngredient,
   addStep,
   editorFormFrom,
@@ -174,6 +176,8 @@ describe('recipe editor state', () => {
               ingredient_id: 'onion-id',
               sub_recipe_id: null,
               ingredient_name: 'Zwiebel',
+              names: { 'de-AT': 'Zwiebel', 'en-GB': 'onion' },
+              plural_names: { 'de-AT': 'Zwiebeln', 'en-GB': 'onions' },
               amount: 3,
               unit_id: null,
               notes: { 'de-AT': { note: 'fein' } },
@@ -248,6 +252,115 @@ describe('recipe editor state', () => {
       expect(stepsWithStrayMentions(form)).toEqual([0])
       expect(validate(form)).toEqual(['mentionMissing'])
     })
+
+    it('names the lines in the language a translation asks for', () => {
+      const form = filledForm()
+      const step = form.steps[0]!
+      ensureLine(step, { kind: 'ingredient', id: FLOUR, name: 'Flour', names: { 'en-GB': 'Flour', 'de-AT': 'Mehl' } })
+      ensureLine(step, { kind: 'recipe', id: SHEETS, name: 'Sheets' })
+      ensureLine(step, { kind: 'equipment', id: 'pot', name: 'Saucepan', names: { 'de-AT': 'Topf' } })
+      expect(lineMentions(step, 'de-AT').map((r) => r.name)).toEqual(['Mehl', 'Sheets', 'Topf'])
+      expect(lineMentions(step).map((r) => r.name)).toEqual(['Flour', 'Sheets', 'Saucepan'])
+    })
+
+    it('keeps the names of every language from the backend', () => {
+      const form = editorFormFrom({
+        ...({} as RecipeEditResponse),
+        original_locale: 'de-AT',
+        translations: { 'de-AT': { title: 'Gulasch', description: '', tips: '' } },
+        tag_ids: [],
+        shared_user_ids: [],
+        shared_group_ids: [],
+        visibility: 'instance',
+        steps: [
+          {
+            id: 'step-id',
+            translations: { 'de-AT': { text: 'Anrösten.' } },
+            duration_minutes: null,
+            image_id: null,
+            ingredients: [
+              {
+                id: 'line-id',
+                ingredient_id: FLOUR,
+                sub_recipe_id: null,
+                ingredient_name: 'Zwiebel',
+                names: { 'de-AT': 'Zwiebel', 'en-GB': 'onion' },
+                plural_names: { 'de-AT': 'Zwiebeln', 'en-GB': 'onions' },
+                amount: 2,
+                unit_id: null,
+                notes: {},
+              },
+            ],
+            equipment: [],
+          },
+        ],
+      })
+      // Two of them take the plural, as the reader shows it.
+      expect(lineMentions(form.steps[0]!, 'en-GB')).toEqual([{ kind: 'ingredient', id: FLOUR, name: 'onions' }])
+    })
+  })
+
+  describe('plural mentions', () => {
+    const ONION = '55555555-5555-4555-8555-555555555555'
+    const SHEETS = '66666666-6666-4666-8666-666666666666'
+    const units = [
+      { id: 'g', kind: 'mass', code: 'g' },
+      { id: 'piece', kind: 'count', code: 'piece' },
+      { id: 'clove', kind: 'count', code: 'clove' },
+    ]
+
+    it('takes the plural the way the reader does', () => {
+      expect(takesPlural(null, null)).toBe(false)
+      expect(takesPlural(1, null)).toBe(false)
+      expect(takesPlural(2, null)).toBe(true)
+      expect(takesPlural(3, { kind: 'count', code: 'piece' })).toBe(true)
+      expect(takesPlural(1, { kind: 'mass', code: 'g' })).toBe(true)
+      expect(takesPlural(2, { kind: 'count', code: 'clove' })).toBe(false)
+    })
+
+    it('renames the chips of a line in every language when its amount changes', () => {
+      const form = emptyForm('de-AT')
+      const step = form.steps[0]!
+      ensureLine(step, {
+        kind: 'ingredient',
+        id: ONION,
+        name: 'Zwiebel',
+        names: { 'de-AT': 'Zwiebel', 'en-GB': 'onion' },
+        plural_names: { 'de-AT': 'Zwiebeln', 'en-GB': 'onions' },
+      })
+      ensureLine(step, { kind: 'recipe', id: SHEETS, name: 'Teig', names: { 'de-AT': 'Teig', 'en-GB': 'dough' } })
+      step.text['de-AT'] = `@[Zwiebel](ingredient:${ONION}) in @[Teig](recipe:${SHEETS}) wickeln.`
+      step.text['en-GB'] = `Wrap the @[Zwiebel](ingredient:${ONION}) in @[Teig](recipe:${SHEETS}).`
+
+      step.ingredients[0]!.amount = 2
+      step.ingredients[1]!.amount = 2
+      syncMentionNames(step, units)
+      expect(step.text).toEqual({
+        'de-AT': `@[Zwiebeln](ingredient:${ONION}) in @[Teig](recipe:${SHEETS}) wickeln.`,
+        'en-GB': `Wrap the @[onions](ingredient:${ONION}) in @[dough](recipe:${SHEETS}).`,
+      })
+
+      step.ingredients[0]!.unit_id = 'clove'
+      syncMentionNames(step, units)
+      expect(step.text['de-AT']).toContain(`@[Zwiebel](ingredient:${ONION})`)
+    })
+
+    it('leaves a chip alone while its name or unit is unknown', () => {
+      const form = emptyForm('de-AT')
+      const step = form.steps[0]!
+      ensureLine(step, { kind: 'ingredient', id: ONION, name: 'Zwiebel' })
+      step.ingredients[0]!.amount = 2
+      step.text['de-AT'] = `@[Zwiebeln](ingredient:${ONION}) schälen.`
+      syncMentionNames(step, units)
+      expect(step.text['de-AT']).toBe(`@[Zwiebeln](ingredient:${ONION}) schälen.`)
+
+      step.ingredients[0]!.names = { 'de-AT': 'Zwiebel' }
+      step.ingredients[0]!.plural_names = { 'de-AT': 'Zwiebeln' }
+      step.ingredients[0]!.amount = 1
+      step.ingredients[0]!.unit_id = 'not-loaded'
+      syncMentionNames(step, units)
+      expect(step.text['de-AT']).toBe(`@[Zwiebeln](ingredient:${ONION}) schälen.`)
+    })
   })
 
   describe('equipment', () => {
@@ -317,6 +430,7 @@ describe('recipe editor state', () => {
                 id: 'equipment-line-id',
                 equipment_id: BOWL,
                 equipment_name: 'Bowl',
+                names: { 'en-GB': 'Bowl' },
                 count: 2,
                 notes: { 'de-AT': { note: 'groß' } },
               },
@@ -371,13 +485,15 @@ describe('recipe editor state', () => {
               ingredient_id: 'flour-id',
               sub_recipe_id: null,
               ingredient_name: 'Flour',
+              names: {},
+              plural_names: {},
               amount: 200,
               unit_id: null,
               notes: {},
             },
           ],
           equipment: [
-            { id: 'equipment-line-id', equipment_id: 'bowl-id', equipment_name: 'Bowl', count: null, notes: {} },
+            { id: 'equipment-line-id', equipment_id: 'bowl-id', equipment_name: 'Bowl', names: {}, count: null, notes: {} },
           ],
         },
       ],

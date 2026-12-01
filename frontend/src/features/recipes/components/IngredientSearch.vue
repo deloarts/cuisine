@@ -119,14 +119,28 @@ function chosen(event: { value: Suggestion }) {
   } else if (pick.kind === 'list') {
     emit('select', pick.option.target)
   } else if (pick.kind === 'recipe') {
-    emit('select', { id: pick.recipe.id, name: pick.name, kind: 'recipe' })
+    emit('select', { id: pick.recipe.id, name: pick.name, names: pick.recipe.titles, kind: 'recipe' })
   } else {
-    emit('select', { id: pick.ingredient.id, name: pick.name, kind: 'ingredient', ingredient: pick.ingredient })
+    emit('select', {
+      id: pick.ingredient.id,
+      name: pick.name,
+      names: pick.ingredient.names,
+      plural_names: pick.ingredient.plural_names,
+      kind: 'ingredient',
+      ingredient: pick.ingredient,
+    })
   }
 }
 
 function created(ingredient: IngredientResponse) {
-  emit('select', { id: ingredient.id, name: ingredient.name, kind: 'ingredient', ingredient })
+  emit('select', {
+    id: ingredient.id,
+    name: ingredient.name,
+    names: ingredient.names,
+    plural_names: ingredient.plural_names,
+    kind: 'ingredient',
+    ingredient,
+  })
 }
 </script>
 

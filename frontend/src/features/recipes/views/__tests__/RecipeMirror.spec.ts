@@ -47,6 +47,7 @@ function recipe(): RecipeDetailResponse {
   return {
     id: 'r1',
     title: 'Pancakes',
+    titles: {},
     description: 'Thin ones',
     description_text: 'Thin ones',
     visibility: 'instance',

@@ -13,6 +13,7 @@ function summary(overrides: Partial<RecipeSummary> = {}): RecipeSummary {
   return {
     id: 'r1',
     title: 'Coq au vin',
+    titles: {},
     description: '',
     description_text: '',
     locale: 'en-GB',

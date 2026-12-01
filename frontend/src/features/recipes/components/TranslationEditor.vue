@@ -18,14 +18,14 @@ import RichText from '@/shared/components/richText/RichText.vue'
 import RichTextEditor from '@/shared/components/richText/RichTextEditor.vue'
 import type { MentionSource } from '@/shared/components/richText/mentions'
 import { CONTENT_LOCALES } from '@/shared/cookbook/contentLocale'
-import type { ContentLocale } from '@/shared/cookbook/types'
+import type { ContentLocale, UnitResponse } from '@/shared/cookbook/types'
 
 // The parent hands in its reactive form and this component edits it in place;
 // the model is never replaced, so no update event is needed.
 const form = defineModel<EditorForm>('form', { required: true })
 const props = withDefaults(
-  defineProps<{ problem?: { stepIndex: number; locale: ContentLocale } | null }>(),
-  { problem: null },
+  defineProps<{ problem?: { stepIndex: number; locale: ContentLocale } | null; units?: UnitResponse[] }>(),
+  { problem: null, units: () => [] },
 )
 const { t } = useI18n()
 
@@ -48,12 +48,13 @@ const problemStep = computed(() =>
 const original = computed(() => form.value.original_locale)
 
 // A translation keeps the original's mentions; `@` offers only the step's
-// own lines and equipment, since a translation adds neither.
+// own lines and equipment, since a translation adds neither, and names them
+// in the language being translated into.
 function translationMentions(step: EditorForm['steps'][number]): MentionSource {
   return {
     search: async (query) => {
       const q = query.trim().toLowerCase()
-      return lineMentions(step).filter((r) => r.name.toLowerCase().includes(q))
+      return lineMentions(step, target.value, props.units).filter((r) => r.name.toLowerCase().includes(q))
     },
   }
 }

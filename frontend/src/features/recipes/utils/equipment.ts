@@ -13,6 +13,11 @@ import { normaliseText } from '@/shared/composables/tableText'
 export type EquipmentNeed = RecipeDetailResponse['equipment'][number]
 export type SubRecipeRef = NonNullable<EquipmentNeed['sub_recipe']>
 
+/** A catalogue item's name in each content locale it has one in. */
+export function equipmentNames(item: EquipmentResponse): Partial<Record<string, string>> {
+  return Object.fromEntries(Object.entries(item.translations).map(([locale, text]) => [locale, text.name]))
+}
+
 /**
  * Catalogue items whose name or one of whose aliases contains `query`,
  * without case and diacritics. Items found by a name start first; one

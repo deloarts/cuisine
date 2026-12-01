@@ -10,6 +10,8 @@ from tests.integration.conftest import MakeUser
 from tests.integration.conftest import login
 from tests.integration.cookbook_helpers import WEB
 from tests.integration.cookbook_helpers import grant_health_data
+from tests.integration.cookbook_helpers import make_ingredient
+from tests.integration.cookbook_helpers import make_recipe
 from tests.integration.cookbook_helpers import recipe_payload
 from tests.integration.cookbook_helpers import unit_id
 
@@ -183,3 +185,74 @@ async def test_mentions_must_point_at_the_steps_lines(cook: httpx.AsyncClient) -
     refused = await cook.post(f"{WEB}/recipes", headers=CSRF, json=bad)
     assert refused.status_code == 422
     assert "Salz" in refused.json()["detail"]
+
+
+async def test_the_editor_gets_every_name_in_every_language(
+    cook: httpx.AsyncClient, admin: httpx.AsyncClient
+) -> None:
+    onion = await make_ingredient(cook, "Zwiebel", english="onion")
+    parsley = await make_ingredient(cook, "Petersilie")
+    sauce = await make_recipe(cook, "Sugo", [("Kochen", [])])
+    pot = await admin.post(
+        f"{WEB}/equipment",
+        headers=CSRF,
+        json={
+            "kind": "cookware",
+            "translations": {"de-AT": {"name": "Topf"}, "en-GB": {"name": "saucepan"}},
+        },
+    )
+    assert pot.status_code == 201, pot.text
+    created = await cook.post(
+        f"{WEB}/recipes",
+        headers=CSRF,
+        json=recipe_payload(
+            "Nudeln",
+            [
+                (
+                    "Schneiden",
+                    [
+                        {"ingredient_id": onion["id"], "amount": 2},
+                        {"ingredient_id": parsley["id"], "amount": 1},
+                        {"sub_recipe_id": sauce["id"], "amount": 1},
+                    ],
+                )
+            ],
+        ),
+    )
+    assert created.status_code == 201, created.text
+    recipe_id = created.json()["id"]
+    step = (await cook.get(f"{WEB}/recipes/{recipe_id}/edit")).json()["steps"][0]
+    # A missing language falls back to the original, and the line names stay
+    # singular whatever the amount.
+    assert [line["names"] for line in step["ingredients"]] == [
+        {"de-AT": "Zwiebel", "en-GB": "onion"},
+        {"de-AT": "Petersilie", "en-GB": "Petersilie"},
+        {"de-AT": "Sugo", "en-GB": "Sugo"},
+    ]
+    assert [line["plural_names"] for line in step["ingredients"]] == [
+        {"de-AT": "Zwiebeln", "en-GB": "onions"},
+        {"de-AT": "Petersilien", "en-GB": "Petersilien"},
+        {},
+    ]
+    found = (await cook.get(f"{WEB}/ingredients", params={"search": "zwiebel"})).json()
+    assert found["items"][0]["names"] == {"de-AT": "Zwiebel", "en-GB": "onion"}
+    assert found["items"][0]["plural_names"] == {"de-AT": "Zwiebeln", "en-GB": "onions"}
+    listed = (await cook.get(f"{WEB}/recipes", params={"search": "sugo"})).json()
+    assert listed["items"][0]["titles"] == {"de-AT": "Sugo", "en-GB": "Sugo"}
+
+    updated = await cook.put(
+        f"{WEB}/recipes/{recipe_id}",
+        headers=CSRF,
+        json=recipe_payload("Nudeln", [("Kochen", [])])
+        | {
+            "steps": [
+                {
+                    "translations": {"de-AT": {"text": "Kochen"}},
+                    "equipment": [{"equipment_id": pot.json()["id"]}],
+                }
+            ]
+        },
+    )
+    assert updated.status_code == 200, updated.text
+    edit = (await cook.get(f"{WEB}/recipes/{recipe_id}/edit")).json()
+    assert edit["steps"][0]["equipment"][0]["names"] == {"de-AT": "Topf", "en-GB": "saucepan"}

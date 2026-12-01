@@ -50,6 +50,7 @@ function recipe(overrides: Partial<RecipeDetailResponse> = {}): RecipeDetailResp
   return {
     id: 'r1',
     title: 'Kaiserschmarrn',
+    titles: {},
     description: '',
     description_text: '',
     visibility: 'instance',

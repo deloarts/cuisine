@@ -95,6 +95,8 @@ function addStepOnly(line: StepOnlyLine) {
   const row = newStepIngredient({
     id: (line.sub_recipe_id ?? line.ingredient_id)!,
     name: line.ingredient_name,
+    names: line.names,
+    plural_names: line.plural_names,
     kind: line.sub_recipe_id ? 'recipe' : 'ingredient',
   })
   row.amount = line.amount

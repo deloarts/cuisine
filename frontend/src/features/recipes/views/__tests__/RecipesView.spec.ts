@@ -23,6 +23,7 @@ function summary(overrides: Partial<RecipeSummaryResponse> = {}): RecipeSummaryR
   return {
     id: 'r1',
     title: 'Lentil soup',
+    titles: {},
     description: '',
     description_text: '',
     visibility: 'instance',
