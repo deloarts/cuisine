@@ -370,6 +370,24 @@
     en-GB: [chocolate mold, praline mould]
     de-AT: [Schokoladenform, Pralinenmodel]
   icon: candy-outline
+- key: pastel_de_nata_tin
+  kind: bakeware
+  names:
+    en-GB: pastel de nata tin
+    de-AT: Pastel-de-Nata-Förmchen
+  aliases:
+    en-GB: [pastéis de nata tins, custard tart tin, egg tart mould]
+    de-AT: [Pastéis-de-Nata-Förmchen, Puddingtörtchenform]
+  icon: cupcake
+- key: pasticciotto_mould
+  kind: bakeware
+  names:
+    en-GB: pasticciotto mould
+    de-AT: Pasticciotto-Förmchen
+  aliases:
+    en-GB: [pasticciotti moulds, pasticciotto mold, oval tartlet tin]
+    de-AT: [Pasticciotti-Förmchen, ovale Tarteletteform]
+  icon: egg-outline
 
 # appliance
 - key: oven
@@ -1315,6 +1333,15 @@
     en-GB: [platter, serving plate]
     de-AT: [Anrichteplatte, Servierteller]
   icon: silverware-variant
+- key: spouted_cup
+  kind: utensil
+  names:
+    en-GB: spouted cup
+    de-AT: Schnabeltasse
+  aliases:
+    en-GB: [sippy cup, feeding cup]
+    de-AT: [Schnabelbecher, Trinklerntasse]
+  icon: cup
 - key: egg_separator
   kind: utensil
   names:
