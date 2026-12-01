@@ -193,6 +193,9 @@ class StepIngredientEdit(ResponseSchema):
     # The ingredient's or sub-recipe's name; empty for a sub-recipe the
     # viewer can no longer see.
     ingredient_name: str
+    # The same name in every content locale, each falling back to the
+    # original, so a translation can mention the line in its own language.
+    names: dict[str, str]
     amount: float | None
     unit_id: UUID | None
     notes: dict[str, NoteTextSchema]
@@ -202,6 +205,8 @@ class StepEquipmentEdit(ResponseSchema):
     id: UUID
     equipment_id: UUID
     equipment_name: str
+    # The same name in every content locale, each falling back to the original.
+    names: dict[str, str]
     count: int | None
     notes: dict[str, NoteTextSchema]
 
@@ -290,6 +295,8 @@ class TranslationRequest(RequestSchema):
 class RecipeSummaryResponse(ResponseSchema):
     id: UUID
     title: str
+    # The title in every content locale, each falling back to the original.
+    titles: dict[str, str]
     # The Markdown subset the editor writes (bold, italic, lists, breaks).
     description: str
     # The same without marks, on one line, for cards and snippets.

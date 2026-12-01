@@ -174,6 +174,7 @@ describe('recipe editor state', () => {
               ingredient_id: 'onion-id',
               sub_recipe_id: null,
               ingredient_name: 'Zwiebel',
+              names: { 'de-AT': 'Zwiebel', 'en-GB': 'onion' },
               amount: 3,
               unit_id: null,
               notes: { 'de-AT': { note: 'fein' } },
@@ -248,6 +249,50 @@ describe('recipe editor state', () => {
       expect(stepsWithStrayMentions(form)).toEqual([0])
       expect(validate(form)).toEqual(['mentionMissing'])
     })
+
+    it('names the lines in the language a translation asks for', () => {
+      const form = filledForm()
+      const step = form.steps[0]!
+      ensureLine(step, { kind: 'ingredient', id: FLOUR, name: 'Flour', names: { 'en-GB': 'Flour', 'de-AT': 'Mehl' } })
+      ensureLine(step, { kind: 'recipe', id: SHEETS, name: 'Sheets' })
+      ensureLine(step, { kind: 'equipment', id: 'pot', name: 'Saucepan', names: { 'de-AT': 'Topf' } })
+      expect(lineMentions(step, 'de-AT').map((r) => r.name)).toEqual(['Mehl', 'Sheets', 'Topf'])
+      expect(lineMentions(step).map((r) => r.name)).toEqual(['Flour', 'Sheets', 'Saucepan'])
+    })
+
+    it('keeps the names of every language from the backend', () => {
+      const form = editorFormFrom({
+        ...({} as RecipeEditResponse),
+        original_locale: 'de-AT',
+        translations: { 'de-AT': { title: 'Gulasch', description: '', tips: '' } },
+        tag_ids: [],
+        shared_user_ids: [],
+        shared_group_ids: [],
+        visibility: 'instance',
+        steps: [
+          {
+            id: 'step-id',
+            translations: { 'de-AT': { text: 'Anrösten.' } },
+            duration_minutes: null,
+            image_id: null,
+            ingredients: [
+              {
+                id: 'line-id',
+                ingredient_id: FLOUR,
+                sub_recipe_id: null,
+                ingredient_name: 'Zwiebel',
+                names: { 'de-AT': 'Zwiebel', 'en-GB': 'onion' },
+                amount: 2,
+                unit_id: null,
+                notes: {},
+              },
+            ],
+            equipment: [],
+          },
+        ],
+      })
+      expect(lineMentions(form.steps[0]!, 'en-GB')).toEqual([{ kind: 'ingredient', id: FLOUR, name: 'onion' }])
+    })
   })
 
   describe('equipment', () => {
@@ -317,6 +362,7 @@ describe('recipe editor state', () => {
                 id: 'equipment-line-id',
                 equipment_id: BOWL,
                 equipment_name: 'Bowl',
+                names: { 'en-GB': 'Bowl' },
                 count: 2,
                 notes: { 'de-AT': { note: 'groß' } },
               },
@@ -371,13 +417,14 @@ describe('recipe editor state', () => {
               ingredient_id: 'flour-id',
               sub_recipe_id: null,
               ingredient_name: 'Flour',
+              names: {},
               amount: 200,
               unit_id: null,
               notes: {},
             },
           ],
           equipment: [
-            { id: 'equipment-line-id', equipment_id: 'bowl-id', equipment_name: 'Bowl', count: null, notes: {} },
+            { id: 'equipment-line-id', equipment_id: 'bowl-id', equipment_name: 'Bowl', names: {}, count: null, notes: {} },
           ],
         },
       ],

@@ -18,6 +18,8 @@ export interface SummaryLine {
   ingredient_id: string | null
   sub_recipe_id: string | null
   ingredient_name: string
+  /** The name in each content locale, passed on to a line made from this one. */
+  names?: Partial<Record<string, string>>
   amount: number | null
   unit_id: string | null
 }
@@ -39,6 +41,7 @@ export interface StepOnlyLine {
   ingredient_id: string | null
   sub_recipe_id: string | null
   ingredient_name: string
+  names?: Partial<Record<string, string>>
   amount: number | null
   unit_id: string | null
 }
@@ -167,6 +170,7 @@ export function stepOnlyLines(
       ingredient_id: first.ingredient_id,
       sub_recipe_id: first.sub_recipe_id,
       ingredient_name: first.ingredient_name,
+      names: first.names,
     }
     const sums = perUnit(lines)
     if (sums.size === 0) return { ...base, amount: null, unit_id: first.unit_id }
@@ -195,6 +199,7 @@ export interface ListSuggestion {
   ingredient_id: string | null
   sub_recipe_id: string | null
   ingredient_name: string
+  names?: Partial<Record<string, string>>
   amount: number | null
   unit_id: string | null
   usage: Extract<LineUsage, { state: 'unused' } | { state: 'partly' }>
@@ -255,6 +260,7 @@ export function listSuggestions(
       ingredient_id: first.ingredient_id,
       sub_recipe_id: first.sub_recipe_id,
       ingredient_name: first.ingredient_name,
+      names: first.names,
       amount: missing !== null && missing > EPSILON ? Math.ceil((missing - EPSILON) * 1000) / 1000 : null,
       unit_id: unitId,
       usage,

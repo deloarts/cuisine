@@ -48,12 +48,13 @@ const problemStep = computed(() =>
 const original = computed(() => form.value.original_locale)
 
 // A translation keeps the original's mentions; `@` offers only the step's
-// own lines and equipment, since a translation adds neither.
+// own lines and equipment, since a translation adds neither, and names them
+// in the language being translated into.
 function translationMentions(step: EditorForm['steps'][number]): MentionSource {
   return {
     search: async (query) => {
       const q = query.trim().toLowerCase()
-      return lineMentions(step).filter((r) => r.name.toLowerCase().includes(q))
+      return lineMentions(step, target.value).filter((r) => r.name.toLowerCase().includes(q))
     },
   }
 }

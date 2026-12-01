@@ -7,6 +7,7 @@ One `Presenter` serves one request; it looks up the people and files it
 needs in one query per kind.
 """
 
+from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Mapping
 from urllib.parse import quote
@@ -99,6 +100,7 @@ from src.cookbook.domain.services.recipe_rules import can_edit_ingredient
 from src.cookbook.domain.services.recipe_rules import can_manage_co_editors
 from src.cookbook.domain.services.recipe_rules import can_view_recipe
 from src.cookbook.domain.services.shopping_modes import deletes_on
+from src.cookbook.domain.services.translations import LOCALES
 from src.cookbook.domain.services.translations import resolve
 from src.cookbook.domain.services.variations import can_view_variation
 from src.cookbook.domain.value_objects.enums import MealPlanScope
@@ -134,6 +136,24 @@ def _name(translations: dict[str, NameText], locale: str) -> str:
     if not translations:
         return _UNNAMED
     return resolve(translations, locale, next(iter(sorted(translations))))[1].name
+
+
+def in_every_locale[T](
+    translations: Mapping[str, T], original: str, text: Callable[[T], str]
+) -> dict[str, str]:
+    """A record's text in every content locale, each falling back the way
+    `resolve` does; empty for a record without any text."""
+    if not translations:
+        return {}
+    return {loc: text(resolve(translations, loc, original)[1]) for loc in LOCALES}
+
+
+def _names(translations: dict[str, NameText]) -> dict[str, str]:
+    """The names of a record without an original locale, such as equipment,
+    which falls back like `_name`."""
+    if not translations:
+        return {}
+    return in_every_locale(translations, next(iter(sorted(translations))), lambda t: t.name)
 
 
 def unit_ref(unit: Unit, locale: str) -> UnitRef:
@@ -262,6 +282,11 @@ def name_amount(amount: float | None, unit: Unit | None) -> float | None:
     if unit.kind in (UnitKind.MASS, UnitKind.VOLUME):
         return 2
     return 1
+
+
+def ingredient_names(ingredient: Ingredient) -> dict[str, str]:
+    """The ingredient's singular name in every content locale."""
+    return in_every_locale(ingredient.translations, ingredient.original_locale, lambda t: t.name)
 
 
 def ingredient_name(ingredient: Ingredient | None, locale: str, amount: float | None = 1) -> str:
@@ -408,6 +433,7 @@ class Presenter:
             id=ingredient.public_id,
             name=text.name if text else _UNNAMED,
             plural_name=(text.plural_name or text.name) if text else _UNNAMED,
+            names=ingredient_names(ingredient),
             locale=locale,
             original_locale=ingredient.original_locale,
             available_locales=sorted(ingredient.translations),
@@ -514,6 +540,9 @@ class Presenter:
         return {
             "id": recipe.public_id,
             "title": text.title,
+            "titles": in_every_locale(
+                recipe.translations, recipe.original_locale, lambda t: t.title
+            ),
             "description": text.description,
             "description_text": plain_text(text.description),
             "locale": locale,
@@ -602,6 +631,13 @@ class Presenter:
             total_minutes=recipe.total_minutes,
             cover_image_id=self._file(recipe.cover_file_id),
         )
+
+    def _sub_titles(self, recipe: Recipe | None) -> dict[str, str]:
+        """A sub-recipe's title in every content locale, or none when the
+        viewer may not see it, like `sub_ref`."""
+        if recipe is None or not can_view_recipe(self.viewer, recipe):
+            return {}
+        return in_every_locale(recipe.translations, recipe.original_locale, lambda t: t.title)
 
     async def based_on(self, recipe: Recipe) -> BasedOnRef | None:
         """The original a copy was made from, as the viewer may see it."""
@@ -962,6 +998,11 @@ class Presenter:
                     if si.ingredient_id is not None
                     else self.sub_ref(lookups.recipes.get(si.sub_recipe_id or 0)).title or ""
                 ),
+                names=(
+                    ingredient_names(lookups.ingredients[si.ingredient_id])
+                    if si.ingredient_id is not None
+                    else self._sub_titles(lookups.recipes.get(si.sub_recipe_id or 0))
+                ),
                 amount=si.amount,
                 unit_id=(
                     lookups.units[si.unit_id].public_id
@@ -1023,6 +1064,7 @@ class Presenter:
                             equipment_name=_name(
                                 lookups.equipment[se.equipment_id].translations, self.locale
                             ),
+                            names=_names(lookups.equipment[se.equipment_id].translations),
                             count=se.count,
                             notes={
                                 k: NoteTextSchema(note=v.note) for k, v in se.translations.items()

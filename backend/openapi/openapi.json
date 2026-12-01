@@ -20151,6 +20151,13 @@
             "type": "string",
             "title": "Plural Name"
           },
+          "names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Names"
+          },
           "locale": {
             "type": "string",
             "title": "Locale"
@@ -20311,6 +20318,7 @@
           "id",
           "name",
           "plural_name",
+          "names",
           "locale",
           "original_locale",
           "available_locales",
@@ -20349,6 +20357,13 @@
           "plural_name": {
             "type": "string",
             "title": "Plural Name"
+          },
+          "names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Names"
           },
           "locale": {
             "type": "string",
@@ -20503,6 +20518,7 @@
           "id",
           "name",
           "plural_name",
+          "names",
           "locale",
           "original_locale",
           "available_locales",
@@ -25222,6 +25238,13 @@
             "type": "string",
             "title": "Title"
           },
+          "titles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Titles"
+          },
           "description": {
             "type": "string",
             "title": "Description"
@@ -25671,6 +25694,7 @@
         "required": [
           "id",
           "title",
+          "titles",
           "description",
           "description_text",
           "locale",
@@ -26526,6 +26550,13 @@
             "type": "string",
             "title": "Title"
           },
+          "titles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Titles"
+          },
           "description": {
             "type": "string",
             "title": "Description"
@@ -26781,6 +26812,7 @@
         "required": [
           "id",
           "title",
+          "titles",
           "description",
           "description_text",
           "locale",
@@ -28420,6 +28452,13 @@
             "type": "string",
             "title": "Equipment Name"
           },
+          "names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Names"
+          },
           "count": {
             "anyOf": [
               {
@@ -28444,6 +28483,7 @@
           "id",
           "equipment_id",
           "equipment_name",
+          "names",
           "count",
           "notes"
         ],
@@ -28603,6 +28643,13 @@
             "type": "string",
             "title": "Ingredient Name"
           },
+          "names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Names"
+          },
           "amount": {
             "anyOf": [
               {
@@ -28640,6 +28687,7 @@
           "ingredient_id",
           "sub_recipe_id",
           "ingredient_name",
+          "names",
           "amount",
           "unit_id",
           "notes"

@@ -28,7 +28,7 @@ import {
 } from '@/features/recipes/composables/recipeEditorState'
 import { useAmountFormat } from '@/features/recipes/composables/useAmountFormat'
 import { useIngredientWeights } from '@/features/recipes/composables/useIngredientWeights'
-import { matchEquipment } from '@/features/recipes/utils/equipment'
+import { equipmentNames, matchEquipment } from '@/features/recipes/utils/equipment'
 import {
   amountLabel,
   lineKey,
@@ -107,6 +107,7 @@ const fromList = computed<FromListOption[]>(() => {
       target: {
         id: (line.sub_recipe_id ?? line.ingredient_id)!,
         name: line.ingredient_name,
+        names: line.names,
         kind: line.sub_recipe_id ? 'recipe' : 'ingredient',
         amount: line.amount,
         unit_id: line.unit_id,
@@ -124,7 +125,7 @@ const library = computed(() => ({
 const takenEquipment = computed(() => step.value.equipment.map((e) => e.equipment_id))
 
 function pickEquipment(item: EquipmentResponse) {
-  addEquipment(step.value, { id: item.id, name: item.name })
+  addEquipment(step.value, { id: item.id, name: item.name, names: equipmentNames(item) })
 }
 
 // Removing an item turns its chips back into plain names, in every language.
@@ -147,11 +148,17 @@ const mentionSource: MentionSource = {
     ])
     const found: MentionRef[] = [
       ...ingredients.items.map(
-        (i): MentionRef => ({ kind: 'ingredient', id: i.id, name: i.name, alias: i.matched_alias ?? null }),
+        (i): MentionRef => ({
+          kind: 'ingredient',
+          id: i.id,
+          name: i.name,
+          names: i.names,
+          alias: i.matched_alias ?? null,
+        }),
       ),
       ...recipes.items
         .filter((r) => r.id !== props.recipeId)
-        .map((r): MentionRef => ({ kind: 'recipe', id: r.id, name: r.title })),
+        .map((r): MentionRef => ({ kind: 'recipe', id: r.id, name: r.title, names: r.titles })),
       ...matchEquipment(props.equipment ?? [], q, 5),
     ]
     const seen = new Set(own.map((r) => `${r.kind}:${r.id}`))

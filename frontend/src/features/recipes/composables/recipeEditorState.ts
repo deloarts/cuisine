@@ -27,6 +27,13 @@ export interface RecipeText {
 
 export type Visibility = NonNullable<RecipeRequest['visibility']>
 
+/**
+ * What a line or equipment item is called in each content locale, so a
+ * translation can mention it in its own language. A line from an older
+ * draft or a pick that did not know them has none and keeps its one name.
+ */
+export type LocaleNames = Partial<Record<ContentLocale, string>>
+
 /** A step line names a catalogue ingredient or another recipe, never both. */
 export interface EditorStepIngredient {
   key: string
@@ -35,6 +42,7 @@ export interface EditorStepIngredient {
   ingredient_id: string | null
   sub_recipe_id: string | null
   ingredient_name: string
+  names?: LocaleNames
   amount: number | null
   unit_id: string | null
   notes: Record<ContentLocale, string>
@@ -47,6 +55,7 @@ export interface EditorStepEquipment {
   id?: string | null
   equipment_id: string
   equipment_name: string
+  names?: LocaleNames
   count: number | null
   notes: Record<ContentLocale, string>
 }
@@ -166,6 +175,7 @@ function lineFromEdit(item: RecipeEditResponse['ingredients'][number]): EditorSt
     ingredient_id: item.ingredient_id,
     sub_recipe_id: item.sub_recipe_id,
     ingredient_name: item.ingredient_name,
+    names: { ...item.names },
     amount: item.amount,
     unit_id: item.unit_id,
     notes: perLocale((): string => ''),
@@ -216,6 +226,7 @@ function formFromEdit(recipe: RecipeEditResponse): EditorForm {
         id: item.id,
         equipment_id: item.equipment_id,
         equipment_name: item.equipment_name,
+        names: { ...item.names },
         count: item.count,
         notes: perLocale((): string => ''),
       })),
@@ -406,6 +417,7 @@ export function moveStep(form: EditorForm, index: number, direction: -1 | 1): vo
 export interface LineTarget {
   id: string
   name: string
+  names?: LocaleNames
   kind?: 'ingredient' | 'recipe'
   /** The picked catalogue ingredient, so the unit picker knows its weights without a fetch. */
   ingredient?: WeighableIngredient
@@ -421,6 +433,7 @@ export function newStepIngredient(target: LineTarget): EditorStepIngredient {
     ingredient_id: isRecipe ? null : target.id,
     sub_recipe_id: isRecipe ? target.id : null,
     ingredient_name: target.name,
+    names: target.names ? { ...target.names } : undefined,
     amount: target.amount ?? null,
     unit_id: target.unit_id ?? null,
     notes: perLocale(() => ''),
@@ -480,6 +493,7 @@ export function targetFor(
 export interface EquipmentTarget {
   id: string
   name: string
+  names?: LocaleNames
 }
 
 export function newStepEquipment(target: EquipmentTarget): EditorStepEquipment {
@@ -487,6 +501,7 @@ export function newStepEquipment(target: EquipmentTarget): EditorStepEquipment {
     key: nextKey(),
     equipment_id: target.id,
     equipment_name: target.name,
+    names: target.names ? { ...target.names } : undefined,
     count: null,
     notes: perLocale(() => ''),
   }
@@ -511,18 +526,26 @@ export function removeEquipment(step: EditorStep, index: number): void {
  * with no amount yet for an ingredient or recipe, an item for equipment.
  */
 export function ensureLine(step: EditorStep, ref: MentionRef): void {
-  if (ref.kind === 'equipment') addEquipment(step, { id: ref.id, name: ref.name })
-  else if (!lineFor(step, ref)) step.ingredients.push(newStepIngredient({ id: ref.id, name: ref.name, kind: ref.kind }))
+  const target = { id: ref.id, name: ref.name, names: ref.names }
+  if (ref.kind === 'equipment') addEquipment(step, target)
+  else if (!lineFor(step, ref)) step.ingredients.push(newStepIngredient({ ...target, kind: ref.kind }))
 }
 
-/** The step's lines and equipment as mention targets, for the `@` suggestions. */
-export function lineMentions(step: EditorStep): MentionRef[] {
+/**
+ * The step's lines and equipment as mention targets, for the `@` suggestions.
+ * With a `locale` each is named in that language where its name there is
+ * known, for a translation; otherwise by the name the editor shows.
+ */
+export function lineMentions(step: EditorStep, locale?: ContentLocale): MentionRef[] {
+  const named = (fallback: string, names?: LocaleNames) => (locale && names?.[locale]) || fallback
   const lines = step.ingredients.flatMap((i): MentionRef[] => {
     const id = i.sub_recipe_id ?? i.ingredient_id
-    return id ? [{ kind: i.sub_recipe_id ? 'recipe' : 'ingredient', id, name: i.ingredient_name }] : []
+    return id
+      ? [{ kind: i.sub_recipe_id ? 'recipe' : 'ingredient', id, name: named(i.ingredient_name, i.names) }]
+      : []
   })
   const equipment = step.equipment.map(
-    (e): MentionRef => ({ kind: 'equipment', id: e.equipment_id, name: e.equipment_name }),
+    (e): MentionRef => ({ kind: 'equipment', id: e.equipment_id, name: named(e.equipment_name, e.names) }),
   )
   return [...lines, ...equipment]
 }

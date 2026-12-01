@@ -13,6 +13,11 @@ import { normaliseText } from '@/shared/composables/tableText'
 export type EquipmentNeed = RecipeDetailResponse['equipment'][number]
 export type SubRecipeRef = NonNullable<EquipmentNeed['sub_recipe']>
 
+/** A catalogue item's name in each content locale it has one in. */
+export function equipmentNames(item: EquipmentResponse): Partial<Record<string, string>> {
+  return Object.fromEntries(Object.entries(item.translations).map(([locale, text]) => [locale, text.name]))
+}
+
 /**
  * Catalogue items whose name or one of whose aliases contains `query`,
  * without case and diacritics. Items found by a name start first; one
@@ -28,13 +33,13 @@ export function matchEquipment(
   const byAlias: MentionRef[] = []
   for (const item of catalogue) {
     if (normaliseText(item.name).includes(q)) {
-      byName.push({ kind: 'equipment', id: item.id, name: item.name })
+      byName.push({ kind: 'equipment', id: item.id, name: item.name, names: equipmentNames(item) })
       continue
     }
     const alias = Object.values(item.aliases)
       .flat()
       .find((a) => normaliseText(a).includes(q))
-    if (alias) byAlias.push({ kind: 'equipment', id: item.id, name: item.name, alias })
+    if (alias) byAlias.push({ kind: 'equipment', id: item.id, name: item.name, names: equipmentNames(item), alias })
   }
   const starts = (ref: MentionRef) => normaliseText(ref.alias ?? ref.name).startsWith(q)
   const sorted = (list: MentionRef[]) => [...list.filter(starts), ...list.filter((r) => !starts(r))]

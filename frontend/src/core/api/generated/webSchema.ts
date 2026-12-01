@@ -3,7 +3,7 @@
  * Regenerate with: npm run generate:api-types
  *
  * Source: backend/openapi/openapi.json
- * Generated: 2026-11-28T11:25:22.064Z
+ * Generated: 2026-12-01T15:38:06.202Z
  */
 export interface paths {
     "/api/v1/auth/login": {
@@ -6029,6 +6029,10 @@ export interface components {
             name: string;
             /** Plural Name */
             plural_name: string;
+            /** Names */
+            names: {
+                [key: string]: string;
+            };
             /** Locale */
             locale: string;
             /** Original Locale */
@@ -6090,6 +6094,10 @@ export interface components {
             name: string;
             /** Plural Name */
             plural_name: string;
+            /** Names */
+            names: {
+                [key: string]: string;
+            };
             /** Locale */
             locale: string;
             /** Original Locale */
@@ -7813,6 +7821,10 @@ export interface components {
             id: string;
             /** Title */
             title: string;
+            /** Titles */
+            titles: {
+                [key: string]: string;
+            };
             /** Description */
             description: string;
             /** Description Text */
@@ -8172,6 +8184,10 @@ export interface components {
             id: string;
             /** Title */
             title: string;
+            /** Titles */
+            titles: {
+                [key: string]: string;
+            };
             /** Description */
             description: string;
             /** Description Text */
@@ -8816,6 +8832,10 @@ export interface components {
             equipment_id: string;
             /** Equipment Name */
             equipment_name: string;
+            /** Names */
+            names: {
+                [key: string]: string;
+            };
             /** Count */
             count: number | null;
             /** Notes */
@@ -8887,6 +8907,10 @@ export interface components {
             sub_recipe_id: string | null;
             /** Ingredient Name */
             ingredient_name: string;
+            /** Names */
+            names: {
+                [key: string]: string;
+            };
             /** Amount */
             amount: number | null;
             /** Unit Id */

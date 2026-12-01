@@ -19,6 +19,8 @@ export interface MentionRef {
   name: string
   /** The other name a suggestion matched, shown as "Tomate → Paradeiser"; never stored. */
   alias?: string | null
+  /** The name in each content locale, so a line the pick adds can be mentioned in a translation; never stored. */
+  names?: Partial<Record<string, string>>
 }
 
 /** Whether a value carries a mention's kind, id and name, for the untyped hand-offs of markdown-it and tiptap. */
