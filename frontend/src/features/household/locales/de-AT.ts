@@ -11,6 +11,8 @@ export default {
     members: 'Mitglieder',
     you: 'Du',
     sharedHint: 'Alle hier planen im selben Essensplan und kaufen von derselben Liste ein. Deine Ernährungseinschränkungen bleiben privat.',
+    membersAsGuests: 'Haushalt als Gäste zum Essen vorauswählen',
+    membersAsGuestsHint: 'Wenn das an ist, startet die Rezeptsuche mit den anderen Mitgliedern als Gästen. Es zählen nur Mitglieder, die das erlaubt haben, und niemand sieht, wer oder warum.',
     toMealPlan: 'Essensplan des Haushalts',
     toList: 'Einkaufsliste des Haushalts',
     invite: 'Jemanden einladen',

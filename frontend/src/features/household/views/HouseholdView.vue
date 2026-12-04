@@ -3,7 +3,8 @@
  * The user's household: the people who share a meal plan and a default
  * shopping list. Without one, the page shows the invitations to answer and
  * offers to start a household; inside one, it lists the members and open
- * invitations, invites more people, renames it and leaves it.
+ * invitations, invites more people, renames it, decides whether the recipe
+ * browser starts with the other members as dinner guests and leaves it.
  */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -27,6 +28,7 @@ import {
   receivedInvitations,
   renameHousehold,
   revokeInvitation,
+  updateHousehold,
 } from '@/features/household/api/households'
 import {
   householdPhase,
@@ -117,6 +119,10 @@ function rename() {
   }, t('common.saved'))
 }
 
+function setMembersAsGuests(value: boolean) {
+  void act(async () => set(await updateHousehold({ members_as_dinner_guests: value })), t('common.saved'))
+}
+
 function invite() {
   const id = invitee.value
   if (!id) return
@@ -204,6 +210,19 @@ onMounted(async () => {
             </li>
           </ul>
           <p class="hint">{{ t('household.sharedHint') }}</p>
+          <div class="field">
+            <div class="toggle-field">
+              <ToggleSwitch
+                :model-value="household.members_as_dinner_guests"
+                input-id="household-members-as-guests"
+                :disabled="busy"
+                aria-describedby="household-members-as-guests-hint"
+                @update:model-value="setMembersAsGuests"
+              />
+              <label for="household-members-as-guests">{{ t('household.membersAsGuests') }}</label>
+            </div>
+            <small id="household-members-as-guests-hint" class="field-hint">{{ t('household.membersAsGuestsHint') }}</small>
+          </div>
           <div class="links">
             <RouterLink :to="{ name: 'meal-plan' }" class="link">
               <i class="mdi mdi-calendar-week-outline" aria-hidden="true" /> {{ t('household.toMealPlan') }}
@@ -386,6 +405,12 @@ onMounted(async () => {
 
 .invitation-text {
   display: grid;
+}
+
+.toggle-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .links {

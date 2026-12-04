@@ -166,7 +166,7 @@ export function addRecipeToList(
   })
 }
 
-/** The viewer's household members, preselected as dinner guests. */
+/** The viewer's household with its members and whether they come to dinner by default. */
 export function getMyHousehold() {
   return webApi.get('/households/mine')
 }

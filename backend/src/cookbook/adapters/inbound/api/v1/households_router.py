@@ -15,6 +15,7 @@ from src.cookbook.adapters.inbound.api.schemas.household_schema import Household
 from src.cookbook.adapters.inbound.api.schemas.household_schema import HouseholdRef
 from src.cookbook.adapters.inbound.api.schemas.household_schema import HouseholdRequest
 from src.cookbook.adapters.inbound.api.schemas.household_schema import HouseholdResponse
+from src.cookbook.adapters.inbound.api.schemas.household_schema import HouseholdUpdateRequest
 from src.cookbook.adapters.inbound.api.schemas.household_schema import InviteRequest
 from src.cookbook.adapters.inbound.api.schemas.household_schema import MyHouseholdResponse
 from src.cookbook.adapters.inbound.api.schemas.household_schema import ReceivedInvitationResponse
@@ -48,6 +49,7 @@ async def _household(
         id=household.public_id,
         name=household.name,
         members=[p for m in household.member_ids if (p := people.get(m)) is not None],
+        members_as_dinner_guests=household.members_as_dinner_guests,
         invitations=[
             SentInvitationResponse(
                 id=i.public_id,
@@ -97,6 +99,22 @@ async def rename_household(
     use_case: ManageHouseholds = Depends(get_manage_households),
 ) -> HouseholdResponse:
     return await _household(await use_case.rename(user, body.name), presenter, c, use_case)
+
+
+@router.patch("/mine", response_model=HouseholdResponse)
+async def update_household(
+    body: HouseholdUpdateRequest,
+    user: User = Depends(get_current_user),
+    c: Cookbook = Depends(get_cookbook),
+    presenter: Presenter = Depends(get_presenter),
+    use_case: ManageHouseholds = Depends(get_manage_households),
+) -> HouseholdResponse:
+    """Changes the name or whether the recipe browser starts with the other
+    members as dinner guests; any member may."""
+    household = await use_case.update(
+        user, name=body.name, members_as_dinner_guests=body.members_as_dinner_guests
+    )
+    return await _household(household, presenter, c, use_case)
 
 
 @router.post("/mine/leave", status_code=status.HTTP_204_NO_CONTENT)

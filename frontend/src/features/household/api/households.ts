@@ -12,6 +12,11 @@ export const createHousehold = (name: string): Promise<HouseholdResponse> =>
 export const renameHousehold = (name: string): Promise<HouseholdResponse> =>
   webApi.put('/households/mine', { body: { name } })
 
+export type HouseholdUpdate = Schemas['HouseholdUpdateRequest']
+
+export const updateHousehold = (patch: HouseholdUpdate): Promise<HouseholdResponse> =>
+  webApi.patch('/households/mine', { body: patch })
+
 export const leaveHousehold = (): Promise<void> => webApi.post('/households/mine/leave')
 
 export const inviteToHousehold = (userId: string): Promise<SentInvitation> =>

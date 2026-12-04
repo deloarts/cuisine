@@ -14359,6 +14359,71 @@
             }
           }
         }
+      },
+      "patch": {
+        "tags": [
+          "households"
+        ],
+        "summary": "Update Household",
+        "description": "Changes the name or whether the recipe browser starts with the other\nmembers as dinner guests; any member may.",
+        "operationId": "update_household_api_v1_web_households_mine_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ContentLocale"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The language to read in; defaults to the user's UI language.",
+              "title": "Locale"
+            },
+            "description": "The language to read in; defaults to the user's UI language."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HouseholdUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/web/households": {
@@ -19729,6 +19794,10 @@
             "type": "array",
             "title": "Members"
           },
+          "members_as_dinner_guests": {
+            "type": "boolean",
+            "title": "Members As Dinner Guests"
+          },
           "invitations": {
             "items": {
               "$ref": "#/components/schemas/SentInvitationResponse"
@@ -19759,11 +19828,44 @@
           "id",
           "name",
           "members",
+          "members_as_dinner_guests",
           "invitations",
           "shopping_list_id",
           "created"
         ],
         "title": "HouseholdResponse"
+      },
+      "HouseholdUpdateRequest": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "members_as_dinner_guests": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Members As Dinner Guests"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "HouseholdUpdateRequest",
+        "description": "Changes only the fields that are sent."
       },
       "ImportConflictResponse": {
         "properties": {

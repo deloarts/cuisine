@@ -3,7 +3,7 @@
  * Regenerate with: npm run generate:api-types
  *
  * Source: backend/openapi/openapi.json
- * Generated: 2026-12-01T17:28:19.759Z
+ * Generated: 2026-12-04T10:34:13.763Z
  */
 export interface paths {
     "/api/v1/auth/login": {
@@ -3788,7 +3788,12 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Household
+         * @description Changes the name or whether the recipe browser starts with the other
+         *     members as dinner guests; any member may.
+         */
+        patch: operations["update_household_api_v1_web_households_mine_patch"];
         trace?: never;
     };
     "/api/v1/web/households": {
@@ -5886,6 +5891,8 @@ export interface components {
             name: string;
             /** Members */
             members: components["schemas"]["PersonRef"][];
+            /** Members As Dinner Guests */
+            members_as_dinner_guests: boolean;
             /** Invitations */
             invitations: components["schemas"]["SentInvitationResponse"][];
             /** Shopping List Id */
@@ -5895,6 +5902,16 @@ export interface components {
              * Format: date-time
              */
             created: string;
+        };
+        /**
+         * HouseholdUpdateRequest
+         * @description Changes only the fields that are sent.
+         */
+        HouseholdUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** Members As Dinner Guests */
+            members_as_dinner_guests?: boolean | null;
         };
         /**
          * ImportConflictResponse
@@ -18050,6 +18067,42 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["HouseholdRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseholdResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_household_api_v1_web_households_mine_patch: {
+        parameters: {
+            query?: {
+                /** @description The language to read in; defaults to the user's UI language. */
+                locale?: components["schemas"]["ContentLocale"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseholdUpdateRequest"];
             };
         };
         responses: {

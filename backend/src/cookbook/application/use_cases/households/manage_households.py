@@ -3,8 +3,9 @@ Households: the people who cook and shop together. A user belongs to at most
 one. Anyone without a household founds one; a member invites people, who
 accept or decline; anyone leaves, and the last one leaving dissolves the
 household with its meal plan and default shopping list. There are no roles
-inside a household. Administrators see who belongs to which household, never
-its plan or lists.
+inside a household, so any member renames it or decides whether the recipe
+browser starts with the other members as dinner guests. Administrators see
+who belongs to which household, never its plan or lists.
 """
 
 from src.cookbook.domain.entities.cooking import ShoppingList
@@ -103,6 +104,19 @@ class ManageHouseholds:
     async def rename(self, actor: User, name: str) -> Household:
         household = await self._own(actor)
         household.name = self._name(name)
+        saved = await self._households.save(household)
+        await self._uow.commit()
+        return saved
+
+    async def update(
+        self, actor: User, *, name: str | None, members_as_dinner_guests: bool | None
+    ) -> Household:
+        """Changes the fields given and keeps the others."""
+        household = await self._own(actor)
+        if name is not None:
+            household.name = self._name(name)
+        if members_as_dinner_guests is not None:
+            household.members_as_dinner_guests = members_as_dinner_guests
         saved = await self._households.save(household)
         await self._uow.commit()
         return saved

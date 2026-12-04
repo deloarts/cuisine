@@ -36,6 +36,7 @@ class SqlAlchemyHouseholdRepository:
                 name=r.name,
                 created=r.created,
                 member_ids=sorted(members.get(r.id, [])),
+                members_as_dinner_guests=r.members_as_dinner_guests,
             )
             for r in rows
         ]
@@ -66,6 +67,7 @@ class SqlAlchemyHouseholdRepository:
             row = HouseholdModel(public_id=household.public_id, created=household.created)
             self._db.add(row)
         row.name = household.name
+        row.members_as_dinner_guests = household.members_as_dinner_guests
         await self._db.flush()
         await self._db.execute(
             delete(HouseholdMemberModel).where(HouseholdMemberModel.household_id == row.id)

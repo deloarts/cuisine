@@ -9,7 +9,11 @@ import { i18n } from '@/core/i18n'
 import type { RecipeListQuery, RecipeSummaryResponse } from '@/features/recipes/api/recipes'
 import RecipesView from '@/features/recipes/views/RecipesView.vue'
 
-const getMyHousehold = vi.fn<() => Promise<{ household: { members: { id: string; display_name: string }[] } | null }>>()
+const getMyHousehold = vi.fn<
+  () => Promise<{
+    household: { members_as_dinner_guests: boolean; members: { id: string; display_name: string }[] } | null
+  }>
+>()
 const listRecipes = vi.fn<(query: RecipeListQuery) => Promise<{ items: RecipeSummaryResponse[]; total: number }>>()
 
 vi.mock('@/features/recipes/api/recipes', () => ({
@@ -124,9 +128,12 @@ describe('RecipesView diets and dinner guests', () => {
     expect(router.currentRoute.value.query.diet).toEqual(['pescetarian'])
   })
 
-  it('preselects the household members as dinner guests, unless the URL says none', async () => {
+  it('preselects the household members as dinner guests while the household wants it, unless the URL says none', async () => {
     getMyHousehold.mockResolvedValue({
-      household: { members: [{ id: 'me', display_name: 'Me' }, { id: 'u2', display_name: 'Anna' }] },
+      household: {
+        members_as_dinner_guests: true,
+        members: [{ id: 'me', display_name: 'Me' }, { id: 'u2', display_name: 'Anna' }],
+      },
     })
     const { useCurrentUserStore } = await import('@/core/stores/currentUserStore')
     useCurrentUserStore().user = { id: 'me', is_systemuser: false, effective_permissions: [] } as never
@@ -138,6 +145,22 @@ describe('RecipesView diets and dinner guests', () => {
     listRecipes.mockClear()
     await mountAt('/recipes?noGuests=1')
     expect(listRecipes).toHaveBeenLastCalledWith(expect.objectContaining({ guests: [] }))
+  })
+
+  it('preselects nobody while the household has it switched off', async () => {
+    getMyHousehold.mockResolvedValue({
+      household: {
+        members_as_dinner_guests: false,
+        members: [{ id: 'me', display_name: 'Me' }, { id: 'u2', display_name: 'Anna' }],
+      },
+    })
+    const { useCurrentUserStore } = await import('@/core/stores/currentUserStore')
+    useCurrentUserStore().user = { id: 'me', is_systemuser: false, effective_permissions: [] } as never
+
+    const { router } = await mountAt('/recipes')
+    expect(listRecipes).toHaveBeenLastCalledWith(expect.objectContaining({ guests: [] }))
+    expect(router.currentRoute.value.query.guest).toBeUndefined()
+    expect(router.currentRoute.value.query.noGuests).toBeUndefined()
   })
 })
 

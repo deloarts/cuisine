@@ -12,6 +12,13 @@ class HouseholdRequest(RequestSchema):
     name: str = Field(min_length=1, max_length=128)
 
 
+class HouseholdUpdateRequest(RequestSchema):
+    """Changes only the fields that are sent."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=128)
+    members_as_dinner_guests: bool | None = None
+
+
 class InviteRequest(RequestSchema):
     user_id: UUID
 
@@ -26,9 +33,11 @@ class SentInvitationResponse(ResponseSchema):
 class HouseholdResponse(ResponseSchema):
     id: UUID
     name: str
-    # Every member, the viewer included; the recipe browser preselects them
-    # as dinner guests.
+    # Every member, the viewer included.
     members: list[PersonRef]
+    # Whether the recipe browser starts with the other members as dinner
+    # guests.
+    members_as_dinner_guests: bool
     invitations: list[SentInvitationResponse]
     # The household's default shopping list.
     shopping_list_id: UUID | None
