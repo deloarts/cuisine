@@ -11,6 +11,8 @@ export default {
     members: 'Members',
     you: 'You',
     sharedHint: 'Everyone here plans meals in the same meal plan and shops from the same list. Your food restrictions stay private.',
+    membersAsGuests: 'Preselect the household as dinner guests',
+    membersAsGuestsHint: 'When on, the recipe browser starts with the other members as dinner guests. Only members who allowed it count, and nobody sees who or why.',
     toMealPlan: 'Household meal plan',
     toList: 'Household shopping list',
     invite: 'Invite someone',

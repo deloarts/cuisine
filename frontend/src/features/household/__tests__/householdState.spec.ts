@@ -20,6 +20,7 @@ function household(extra: Partial<HouseholdResponse> = {}): HouseholdResponse {
     id: 'h1',
     name: 'Familie Beispiel',
     members: [me],
+    members_as_dinner_guests: false,
     invitations: [],
     shopping_list_id: 'list-1',
     created: '2026-11-01T10:00:00Z',

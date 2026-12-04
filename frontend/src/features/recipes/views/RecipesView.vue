@@ -67,8 +67,9 @@ const tagIds = ref<string[]>(queryList('tag'))
 const diets = ref<string[]>(queryList('diet'))
 const guests = ref<string[]>(queryList('guest'))
 const hideUnsuitable = ref(route.query.hideUnsuitable === '1')
-// Household members come to dinner by default. Once the reader removes them
-// all, `noGuests` in the URL keeps it that way.
+// Household members come to dinner by default while the household switched
+// that on. Once the reader removes them all, `noGuests` in the URL keeps it
+// that way.
 const householdIds = ref<string[]>([])
 const noGuests = ref(route.query.noGuests === '1')
 // The who-is-eating panel opens by itself when the URL already filters by it.
@@ -216,7 +217,8 @@ async function toggleFavourite(recipe: RecipeSummaryResponse) {
 async function preselectHousehold() {
   try {
     const { household } = await getMyHousehold()
-    householdIds.value = (household?.members ?? [])
+    const members = household?.members_as_dinner_guests ? household.members : []
+    householdIds.value = members
       .map((m) => m.id)
       .filter((id) => id !== currentUser.user?.id)
   } catch {

@@ -325,6 +325,33 @@ async def test_members_switch_between_household_and_personal_plan(
     ).status_code == 204
 
 
+async def test_any_member_decides_on_members_as_dinner_guests(
+    cook: httpx.AsyncClient, make_user: MakeUser, client: httpx.AsyncClient
+) -> None:
+    household, _ = await _household_of_two(cook, make_user, client)
+    assert household["members_as_dinner_guests"] is False
+
+    switched = await client.patch(
+        f"{WEB}/households/mine", headers=CSRF, json={"members_as_dinner_guests": True}
+    )
+    assert switched.status_code == 200, switched.text
+    assert switched.json()["members_as_dinner_guests"] is True
+    assert switched.json()["name"] == "Zuhause"
+
+    renamed = await cook.patch(f"{WEB}/households/mine", headers=CSRF, json={"name": "Daheim"})
+    assert renamed.json()["name"] == "Daheim"
+    assert renamed.json()["members_as_dinner_guests"] is True
+    mine = (await client.get(f"{WEB}/households/mine")).json()["household"]
+    assert mine["members_as_dinner_guests"] is True
+
+
+async def test_updating_needs_a_household(cook: httpx.AsyncClient) -> None:
+    answer = await cook.patch(
+        f"{WEB}/households/mine", headers=CSRF, json={"members_as_dinner_guests": True}
+    )
+    assert answer.status_code == 422
+
+
 async def test_one_household_per_user_and_declining(
     cook: httpx.AsyncClient, make_user: MakeUser, client: httpx.AsyncClient
 ) -> None:
