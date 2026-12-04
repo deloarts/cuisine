@@ -21,6 +21,7 @@ declare module 'vue' {
     DataTable: typeof import('openvue/datatable')['default']
     DatePicker: typeof import('openvue/datepicker')['default']
     Dialog: typeof import('openvue/dialog')['default']
+    Drawer: typeof import('openvue/drawer')['default']
     IconField: typeof import('openvue/iconfield')['default']
     InputIcon: typeof import('openvue/inputicon')['default']
     InputNumber: typeof import('openvue/inputnumber')['default']
