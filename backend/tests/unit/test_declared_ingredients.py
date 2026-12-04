@@ -210,6 +210,32 @@ def test_sub_recipes_take_the_side_needing_more_batches() -> None:
     assert declared_only.sub_recipe_ids == [pastry.id]
 
 
+def test_a_sub_recipe_used_in_several_steps_is_needed_once() -> None:
+    spice = _recipe([_line(FLOUR, 100, G)], id_=2, servings=4)
+    tree = {spice.id: spice}
+    tart = _recipe(
+        [StepIngredient(sub_recipe_id=spice.id, amount=1, unit_id=G.id)],
+        [StepIngredient(sub_recipe_id=spice.id, amount=1, unit_id=G.id)],
+        servings=2,
+    )
+    derived = derive(tart, INGREDIENTS, UNITS, recipes=tree)
+    assert [(n.recipe_id, n.amount, n.unit_id, n.batches) for n in derived.needs] == [
+        (spice.id, 2, G.id, 0.5)
+    ]
+    # Half a batch of the spice mix: 50 g flour, 175 kcal, as before the merge.
+    assert derived.nutrition_total.kcal == pytest.approx(175)
+
+
+def test_a_sub_recipe_without_amounts_is_needed_once() -> None:
+    spice = _recipe([_line(FLOUR, 100, G)], id_=2, servings=4)
+    tart = _recipe(
+        [StepIngredient(sub_recipe_id=spice.id)],
+        [StepIngredient(sub_recipe_id=spice.id)],
+    )
+    derived = derive(tart, INGREDIENTS, UNITS, recipes={spice.id: spice})
+    assert [(n.recipe_id, n.amount, n.batches) for n in derived.needs] == [(spice.id, None, 1.0)]
+
+
 def test_shopping_counts_the_merged_list() -> None:
     recipe = _recipe([_line(FLOUR, 100, G)], declared=[_line(FLOUR, 300, G), _line(MILK, 1, PIECE)])
     found = {
