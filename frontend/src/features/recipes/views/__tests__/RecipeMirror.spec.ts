@@ -205,11 +205,9 @@ describe('a mirror on the recipe page', () => {
     expect(wrapper.get('[data-testid="mirror-attribution"]').text()).toBe('from Friends')
   })
 
-  function expectOnlyCopying(labels: string[]) {
-    expect(labels).toContain('Copy as my recipe')
-    for (const hidden of ['Edit', 'Delete', 'Unpublish', 'Export (.cui)', 'Co-editors']) {
-      expect(labels.some((l) => l.includes(hidden))).toBe(false)
-    }
+  const hiddenActions = ['Edit', 'Delete', 'Unpublish', 'Export (.cui)', 'Co-editors']
+  function hiddenAmong(labels: string[]) {
+    return labels.filter((l) => hiddenActions.some((hidden) => l.includes(hidden)))
   }
 
   // From the small breakpoint up the actions sit in the speed dial on the
@@ -231,7 +229,9 @@ describe('a mirror on the recipe page', () => {
     )
     try {
       const { wrapper } = await mountAt('/recipes/r1', RecipeView)
-      expectOnlyCopying(wrapper.findAll('button').map((b) => b.text()))
+      const labels = wrapper.findAll('button').map((b) => b.text())
+      expect(labels).toContain('Copy as my recipe')
+      expect(hiddenAmong(labels)).toEqual([])
     } finally {
       vi.stubGlobal('matchMedia', originalMatchMedia)
     }
@@ -242,7 +242,9 @@ describe('a mirror on the recipe page', () => {
     await wrapper.get('[data-testid="recipe-actions-toggle"]').trigger('click')
     await flushPromises()
     const items = document.body.querySelectorAll('[data-testid="recipe-actions-panel"] [role="menuitem"]')
-    expectOnlyCopying([...items].map((b) => b.textContent?.trim() ?? ''))
+    const labels = [...items].map((b) => b.textContent?.trim() ?? '')
+    expect(labels).toContain('Copy as my recipe')
+    expect(hiddenAmong(labels)).toEqual([])
     wrapper.unmount()
   })
 
