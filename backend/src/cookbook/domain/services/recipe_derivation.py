@@ -260,6 +260,17 @@ def _merge_ingredient(
     return lines
 
 
+def _summed_sub_recipe(lines: list[StepIngredient]) -> list[tuple[float | None, int | None]]:
+    """One side's lines of a sub-recipe summed per unit, so a sub-recipe that
+    several steps use is needed once. Lines without an amount count only when
+    no line measures it, and then as a single line, like a "to taste"
+    ingredient."""
+    per_unit = _per_unit((line.amount, line.unit_id) for line in lines)
+    if not per_unit:
+        return [(None, lines[0].unit_id)]
+    return [(amount, unit_id) for unit_id, amount in per_unit.items()]
+
+
 def merged_lines(
     recipe: Recipe,
     ingredients: Mapping[int, Ingredient],
@@ -276,7 +287,8 @@ def merged_lines(
     group of comparable units (one kind with a factor to its base unit, or
     a single unit), where the side with more keeps its lines. A "to taste"
     line remains only when neither side measures the ingredient. Per
-    sub-recipe the side needing more batches keeps its lines. Without a
+    sub-recipe the side needing more batches keeps its lines, summed per
+    unit the same way. Without a
     declared list this is exactly the steps' list."""
     gram = _gram_unit(units)
     declared: dict[tuple[str, int], list[StepIngredient]] = {}
@@ -309,8 +321,8 @@ def merged_lines(
                 winner = have if have_batches > need_batches else need
             notes = merged_notes(have, need)
             result.extend(
-                MergedLine(None, ref, line.amount, line.unit_id, notes if i == 0 else {})
-                for i, line in enumerate(winner)
+                MergedLine(None, ref, amount, unit_id, notes if i == 0 else {})
+                for i, (amount, unit_id) in enumerate(_summed_sub_recipe(winner))
             )
             continue
         # An ingredient split over units of different kinds carries its
