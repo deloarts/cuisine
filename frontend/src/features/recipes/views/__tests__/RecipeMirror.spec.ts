@@ -205,13 +205,45 @@ describe('a mirror on the recipe page', () => {
     expect(wrapper.get('[data-testid="mirror-attribution"]').text()).toBe('from Friends')
   })
 
-  it('offers no editing, publishing, deleting or export, but copying', async () => {
-    const { wrapper } = await mountAt('/recipes/r1', RecipeView)
-    const labels = wrapper.findAll('button').map((b) => b.text())
+  function expectOnlyCopying(labels: string[]) {
     expect(labels).toContain('Copy as my recipe')
     for (const hidden of ['Edit', 'Delete', 'Unpublish', 'Export (.cui)', 'Co-editors']) {
       expect(labels.some((l) => l.includes(hidden))).toBe(false)
     }
+  }
+
+  // From the small breakpoint up the actions sit in the speed dial on the
+  // page; on a phone they move into a side panel teleported to the body.
+  it('offers no editing, publishing, deleting or export, but copying', async () => {
+    const originalMatchMedia = window.matchMedia
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn<(query: string) => unknown>().mockImplementation((query: string) => ({
+        matches: query.includes('min-width'),
+        media: query,
+        onchange: null,
+        addListener: vi.fn<() => void>(),
+        removeListener: vi.fn<() => void>(),
+        addEventListener: vi.fn<() => void>(),
+        removeEventListener: vi.fn<() => void>(),
+        dispatchEvent: vi.fn<() => void>(),
+      })),
+    )
+    try {
+      const { wrapper } = await mountAt('/recipes/r1', RecipeView)
+      expectOnlyCopying(wrapper.findAll('button').map((b) => b.text()))
+    } finally {
+      vi.stubGlobal('matchMedia', originalMatchMedia)
+    }
+  })
+
+  it('offers only copying in the actions panel on a phone', async () => {
+    const { wrapper } = await mountAt('/recipes/r1', RecipeView)
+    await wrapper.get('[data-testid="recipe-actions-toggle"]').trigger('click')
+    await flushPromises()
+    const items = document.body.querySelectorAll('[data-testid="recipe-actions-panel"] [role="menuitem"]')
+    expectOnlyCopying([...items].map((b) => b.textContent?.trim() ?? ''))
+    wrapper.unmount()
   })
 
   it('puts plain lines into their steps and the ingredient list, scaled, with placeholders', async () => {
