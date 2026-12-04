@@ -1,5 +1,6 @@
 import { createApp, watch } from 'vue'
 import { createPinia } from 'pinia'
+import { registerSW } from 'virtual:pwa-register'
 
 import OpenVue from 'openvue/config'
 import ToastService from 'openvue/toastservice'
@@ -9,6 +10,7 @@ import Tooltip from 'openvue/tooltip'
 import { i18n } from '@/core/i18n'
 import { applyOpenVueLocale } from '@/core/i18n/openvueLocale'
 import { defaultThemePreset } from '@/core/config/themePresets'
+import { installAppUpdates } from '@/core/pwa/appUpdate'
 
 import App from '@/App.vue'
 import router from '@/router'
@@ -43,5 +45,7 @@ watch(
 app.use(ToastService)
 app.use(ConfirmationService)
 app.directive('tooltip', Tooltip)
+
+installAppUpdates(router, registerSW)
 
 app.mount('#app')
