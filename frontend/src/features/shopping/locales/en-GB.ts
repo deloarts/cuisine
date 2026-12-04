@@ -46,6 +46,10 @@ export default {
     check: 'Put {name} in the basket',
     uncheck: 'Take {name} out of the basket',
     remove: 'Remove {name}',
+    amountOf: 'Amount of {name}',
+    editAmount: 'Change the amount of {name}',
+    saveAmount: 'Save the amount of {name}',
+    discardAmount: 'Keep the old amount of {name}',
     warning: 'Matches one of your allergies or intolerances',
     mode: 'List mode',
     modes: {

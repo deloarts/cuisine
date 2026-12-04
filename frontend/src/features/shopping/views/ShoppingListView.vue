@@ -22,7 +22,9 @@ import type { IngredientResponse } from '@/shared/cookbook/types'
 import UnitSelect from '@/shared/cookbook/UnitSelect.vue'
 import { useCookbookResources } from '@/shared/cookbook/useCookbookResources'
 import { useKeepScreenOn } from '@/shared/composables/useKeepScreenOn'
+import { unitAfterAmount } from '@/shared/cookbook/units'
 import AddRecipeDialog, { type AddRecipeValue } from '@/features/shopping/components/AddRecipeDialog.vue'
+import AmountEditor from '@/features/shopping/components/AmountEditor.vue'
 import ListDialog from '@/features/shopping/components/ListDialog.vue'
 import ShoppingListSkeleton from '@/features/shopping/components/ShoppingListSkeleton.vue'
 import {
@@ -86,6 +88,11 @@ const suggestions = ref<IngredientResponse[]>([])
 const amount = ref<number | null>(null)
 const unitId = ref<string | null>(null)
 const adding = ref(false)
+
+// The one item whose amount is being edited. A live refetch keeps the editor
+// open with what was typed, and an item removed elsewhere just closes it.
+const editingId = ref<string | null>(null)
+const savingAmount = ref(false)
 
 const listDialog = ref(false)
 const recipeDialog = ref(false)
@@ -239,6 +246,20 @@ async function undo(item: ShoppingItem) {
   } catch (err) {
     list.value = before
     toast.error(err)
+  }
+}
+
+/** Saves a new amount; on failure the editor stays open with what was typed. */
+async function saveAmount(item: ShoppingItem, value: number | null) {
+  if (!listId.value) return
+  savingAmount.value = true
+  try {
+    list.value = await updateShoppingItem(listId.value, item.id, { amount: value })
+    editingId.value = null
+  } catch (err) {
+    toast.error(err)
+  } finally {
+    savingAmount.value = false
   }
 }
 
@@ -472,7 +493,21 @@ onMounted(async () => {
       </p>
       <ContentCard as="ul" class="items">
         <li v-for="item in group.items" :key="item.id" class="item" :class="{ 'item--checked': item.checked }">
+          <template v-if="editingId === item.id">
+            <i class="mdi item-box mdi-checkbox-blank-circle-outline" aria-hidden="true" />
+            <AmountEditor
+              :amount="item.amount"
+              :name="itemName(item)"
+              :unit="item.unit ? unitAfterAmount(item.unit, item.amount) : ''"
+              :saving="savingAmount"
+              @save="(value) => saveAmount(item, value)"
+              @cancel="editingId = null"
+            >
+              {{ itemName(item) }}
+            </AmountEditor>
+          </template>
           <button
+            v-else
             type="button"
             class="item-toggle"
             :aria-pressed="item.checked"
@@ -506,24 +541,36 @@ onMounted(async () => {
               </small>
             </span>
           </button>
-          <Button
-            v-if="item.checked && isContinuous"
-            :label="t('shopping.undo')"
-            icon="mdi mdi-undo"
-            text
-            size="small"
-            :aria-label="t('shopping.undoLabel', { name: itemName(item) })"
-            @click="undo(item)"
-          />
-          <Button
-            v-else
-            icon="mdi mdi-close"
-            text
-            rounded
-            severity="secondary"
-            :aria-label="t('shopping.remove', { name: itemName(item) })"
-            @click="removeItem(item)"
-          />
+          <template v-if="editingId !== item.id">
+            <Button
+              v-if="item.checked && isContinuous"
+              :label="t('shopping.undo')"
+              icon="mdi mdi-undo"
+              text
+              size="small"
+              :aria-label="t('shopping.undoLabel', { name: itemName(item) })"
+              @click="undo(item)"
+            />
+            <template v-else>
+              <Button
+                v-if="!item.checked"
+                icon="mdi mdi-pencil-outline"
+                text
+                rounded
+                severity="secondary"
+                :aria-label="t('shopping.editAmount', { name: itemName(item) })"
+                @click="editingId = item.id"
+              />
+              <Button
+                icon="mdi mdi-close"
+                text
+                rounded
+                severity="secondary"
+                :aria-label="t('shopping.remove', { name: itemName(item) })"
+                @click="removeItem(item)"
+              />
+            </template>
+          </template>
         </li>
       </ContentCard>
     </div>
