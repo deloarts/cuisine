@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- The Kipferl logo as favicon and app icon, with a cream launch screen on Android.
+- Amounts on a shopping list can be changed in place.
+- Three base ingredients: spekulatius, lebkuchen and rice starch.
+
+### Changed
+
+- Household members are preselected as dinner guests only when the household switches it on; it is off by default, also for existing households.
+- On a phone, the ⋮ button on the recipe page opens a panel with every action and its label.
+- An open or installed app moves to a new release on its own, at the next navigation or when it comes back to the foreground.
+
+### Fixed
+
+- Mentions in a translation offer and insert names in the language being translated into, and take the plural from the amount.
+- A sub-recipe used in several steps appears once in "you'll need", with the summed amount.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added
