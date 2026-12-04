@@ -23,12 +23,13 @@ export default defineConfig({
     // styles, fonts, icons and index.html); everything below /api goes to
     // the network, so recipes and sessions are never served stale. The
     // manifest comes from the backend (index.html links it), because it
-    // carries the instance's name and language. A new release activates on
-    // the next start of the app.
+    // carries the instance's name and language. A new release waits until
+    // the next navigation in the open app, which then reloads into it
+    // (src/core/pwa/appUpdate.ts registers the worker).
     VitePWA({
       manifest: false,
-      injectRegister: 'script-defer',
-      registerType: 'autoUpdate',
+      injectRegister: false,
+      registerType: 'prompt',
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // The browser fetches these font subsets only for text in their
