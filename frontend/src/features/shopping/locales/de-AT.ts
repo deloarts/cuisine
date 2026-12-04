@@ -46,6 +46,10 @@ export default {
     check: '{name} in den Korb legen',
     uncheck: '{name} aus dem Korb nehmen',
     remove: '{name} entfernen',
+    amountOf: 'Menge von {name}',
+    editAmount: 'Menge von {name} ändern',
+    saveAmount: 'Menge von {name} speichern',
+    discardAmount: 'Alte Menge von {name} behalten',
     warning: 'Passt zu einer deiner Allergien oder Unverträglichkeiten',
     mode: 'Listenmodus',
     modes: {
