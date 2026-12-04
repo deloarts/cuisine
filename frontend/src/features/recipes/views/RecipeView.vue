@@ -77,6 +77,7 @@ import { cuiFileName } from '@/features/recipes/utils/exchange'
 import { scaleFactor, scaleIngredients } from '@/features/recipes/utils/scaling'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import { imageUrl } from '@/shared/components/recipes/recipeImage'
+import { useWideScreen } from '@/shared/composables/useWideScreen'
 import RecipeDuration from '@/shared/components/recipes/RecipeDuration.vue'
 import RichText from '@/shared/components/richText/RichText.vue'
 import UserAvatar from '@/shared/components/UserAvatar.vue'
@@ -492,9 +493,11 @@ async function onDeleted() {
 
 const dateLabel = (day: string) => formatDay(day, locale.value)
 
-// The page's less frequent actions sit in a speed dial at the foot of the
-// screen. Each one keeps the condition its button had, and the dial is left
-// out when the reader may do none of them.
+// The page's less frequent actions sit behind the last button of the action
+// bar: a speed dial from the small breakpoint up, and a panel that slides in
+// from the right on a phone, where the dial's unlabelled icons would cover
+// the ingredients. Each action keeps the condition its button had, and the
+// button is left out when the reader may do none of them.
 interface PageAction extends MenuItem {
   key: string
   label: string
@@ -570,6 +573,15 @@ const pageActions = computed<PageAction[]>(() => {
 })
 function pageAction(item: MenuItem): PageAction {
   return item as PageAction
+}
+const wideScreen = useWideScreen()
+const actionsPanelOpen = ref(false)
+watch(wideScreen, () => {
+  actionsPanelOpen.value = false
+})
+function runPanelAction(action: PageAction) {
+  actionsPanelOpen.value = false
+  action.command?.({ originalEvent: new Event('click'), item: action })
 }
 
 // Whether the step texts highlight what they mention, as the reader chose on
@@ -743,7 +755,7 @@ const cards = computed(() => {
             data-testid="recipe-print"
             @click="printRecipe"
           />
-          <div v-if="pageActions.length" class="recipe-dial-slot">
+          <div v-if="pageActions.length && wideScreen" class="recipe-dial-slot">
             <SpeedDial
               :model="pageActions"
               direction="down"
@@ -776,9 +788,45 @@ const cards = computed(() => {
               </template>
             </SpeedDial>
           </div>
+          <Button
+            v-else-if="pageActions.length"
+            icon="mdi mdi-dots-vertical"
+            severity="secondary"
+            outlined
+            class="recipe-panel-toggle"
+            aria-haspopup="dialog"
+            :aria-expanded="actionsPanelOpen"
+            :aria-label="t('recipes.detail.moreActions')"
+            data-testid="recipe-actions-toggle"
+            @click="actionsPanelOpen = true"
+          />
         </div>
       </div>
     </header>
+
+    <Drawer
+      v-model:visible="actionsPanelOpen"
+      position="right"
+      :header="t('recipes.detail.moreActions')"
+      class="recipe-actions-panel"
+      data-testid="recipe-actions-panel"
+    >
+      <ul class="recipe-actions-panel-list" role="menu">
+        <li v-for="action in pageActions" :key="action.key" role="none">
+          <Button
+            role="menuitem"
+            :label="action.label"
+            :icon="action.busy ? 'mdi mdi-loading mdi-spin' : action.icon"
+            :severity="action.danger ? 'danger' : 'secondary'"
+            :disabled="!!action.disabled"
+            text
+            class="recipe-actions-panel-item"
+            :data-testid="`recipe-${action.key}`"
+            @click="runPanelAction(action)"
+          />
+        </li>
+      </ul>
+    </Drawer>
 
 
     <ContentCard
@@ -1883,6 +1931,10 @@ const cards = computed(() => {
   }
 }
 
+.recipe-panel-toggle {
+  width: 3rem;
+}
+
 .recipe-dial-action {
   justify-content: center;
   width: 3rem;
@@ -2116,5 +2168,24 @@ const cards = computed(() => {
   .recipe-source a {
     color: inherit;
   }
+}
+</style>
+
+<style lang="scss">
+// The phone's actions panel is teleported to the body, out of reach of the
+// scoped styles above. Each action spans the panel with its icon and label
+// on the left, like an entry in the sidebar.
+.recipe-actions-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe-actions-panel-list .recipe-actions-panel-item {
+  justify-content: flex-start;
+  width: 100%;
 }
 </style>

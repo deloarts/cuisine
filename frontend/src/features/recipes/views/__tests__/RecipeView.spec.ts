@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import OpenVue from 'openvue/config'
 import ConfirmationService from 'openvue/confirmationservice'
 import ToastService from 'openvue/toastservice'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { i18n } from '@/core/i18n'
@@ -510,11 +510,36 @@ describe('CookModeView equipment', () => {
   })
 })
 
+const originalMatchMedia = window.matchMedia
+
+// The page's less frequent actions sit in a speed dial from the small
+// breakpoint up and in a side panel below it.
+function setWideScreen(wide: boolean) {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn<(query: string) => unknown>().mockImplementation((query: string) => ({
+      matches: wide && query.includes('min-width'),
+      media: query,
+      onchange: null,
+      addListener: vi.fn<() => void>(),
+      removeListener: vi.fn<() => void>(),
+      addEventListener: vi.fn<() => void>(),
+      removeEventListener: vi.fn<() => void>(),
+      dispatchEvent: vi.fn<() => void>(),
+    })),
+  )
+}
+
 describe('RecipeView actions and cards', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     i18n.global.locale.value = 'enGB'
     getRecipe.mockResolvedValue(recipe())
+    setWideScreen(true)
+  })
+
+  afterEach(() => {
+    vi.stubGlobal('matchMedia', originalMatchMedia)
   })
 
   function signIn(permissions: string[], extra: Record<string, unknown> = {}) {
@@ -680,5 +705,55 @@ describe('RecipeView actions and cards', () => {
     await flushPromises()
     expect(wrapper.find('[data-testid="recipe-skeleton"]').exists()).toBe(false)
     expect(wrapper.get('h1').text()).toBe('Pancakes')
+  })
+})
+
+describe('RecipeView actions on a phone', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    i18n.global.locale.value = 'enGB'
+    getRecipe.mockResolvedValue({ ...recipe(), owner: { id: 'me', display_name: 'Me' }, can_edit: true, can_delete: true })
+    useCurrentUserStore().user = {
+      id: 'me',
+      is_systemuser: false,
+      effective_permissions: ['write:recipes'],
+    } as never
+  })
+
+  // The panel is teleported to the body, outside the wrapper.
+  function panel() {
+    return document.body.querySelector('[data-testid="recipe-actions-panel"]')
+  }
+
+  function panelActions() {
+    return [...(panel()?.querySelectorAll('[role="menuitem"]') ?? [])].map((b) => b.textContent?.trim())
+  }
+
+  it('opens a labelled panel instead of the speed dial', async () => {
+    const { wrapper } = await mountAt('/recipes/r1', RecipeView)
+    expect(wrapper.find('[data-testid="recipe-dial"]').exists()).toBe(false)
+    expect(panel()).toBeNull()
+
+    const toggle = wrapper.get('[data-testid="recipe-actions-toggle"]')
+    expect(toggle.attributes('aria-label')).toBe('More actions')
+    await toggle.trigger('click')
+    await flushPromises()
+
+    expect(panel()?.textContent).toContain('More actions')
+    expect(panelActions()).toEqual(['Write a variation', 'Export (.cui)', 'Edit', 'Co-editors', 'Back to draft', 'Delete'])
+    wrapper.unmount()
+  })
+
+  it('runs the chosen action and closes the panel', async () => {
+    const { wrapper, router } = await mountAt('/recipes/r1', RecipeView)
+    await wrapper.get('[data-testid="recipe-actions-toggle"]').trigger('click')
+    await flushPromises()
+
+    panel()?.querySelector<HTMLButtonElement>('[data-testid="recipe-edit"]')?.click()
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('recipe-edit')
+    expect(panel()).toBeNull()
+    wrapper.unmount()
   })
 })
