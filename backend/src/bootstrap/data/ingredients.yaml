@@ -4067,6 +4067,18 @@
   fdc_id: 174223
   fdc_dataset: sr_legacy
   fdc_description: Mollusks, squid, mixed species, raw
+- key: squid_ink
+  names:
+    en-GB: [squid ink, squid ink]
+    de-AT: [Sepiatinte, Sepiatinte]
+  category: fish
+  aliases:
+    en-GB: [cuttlefish ink, sepia ink]
+    de-AT: [Tintenfischtinte]
+  allergens: [molluscs]
+  diet_markers: [seafood]
+  nutrition: {kcal: 50, protein: 7.3, fat: 0.1, carbohydrates: 4.7, salt: 8.3}
+  source_note: "FDC has no squid or cuttlefish ink; values from the labels of jarred and sachet ink, which is about 40 % ink with water, salt and a thickener, hence the salt."
 - key: scallops
   names:
     en-GB: [scallop, scallops]
@@ -4089,7 +4101,7 @@
   family: flour
   aliases:
     en-GB: [all-purpose flour]
-    de-AT: [Mehl, Weizenmehl, Weizenmehl Type 405]
+    de-AT: [Mehl, Weizenmehl, Weizenmehl W480 glatt, Weizenmehl Type 405]
   allergens: [gluten]
   diet_markers: []
   fdc_id: 168894
@@ -4104,7 +4116,7 @@
   family: flour
   aliases:
     en-GB: []
-    de-AT: [griffiges Mehl, Weizenmehl Type 480]
+    de-AT: [griffiges Mehl, Weizenmehl W480 griffig, Weizenmehl Type 480]
   allergens: [gluten]
   diet_markers: []
   fdc_id: 168936
@@ -4113,6 +4125,120 @@
   density_g_per_ml: 0.6
   proxy: true
   source_note: "FDC has no coarse (griffig) flour; plain wheat flour differs only in grind."
+- key: flour_universal
+  names:
+    en-GB: [universal flour, universal flour]
+    de-AT: [Mehl universal, Mehl universal]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: []
+    de-AT: [Universalmehl, Weizenmehl W480 universal]
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 168936
+  fdc_dataset: sr_legacy
+  fdc_description: Wheat flour, white, all-purpose, enriched, unbleached
+  density_g_per_ml: 0.56
+  proxy: true
+  source_note: "FDC has no universal flour, the Austrian W480 blend of smooth and coarse grind; plain wheat flour is the same white flour and differs only in grind."
+- key: flour_extra_coarse
+  names:
+    en-GB: [extra coarse flour, extra coarse flour]
+    de-AT: [Mehl doppelgriffig, Mehl doppelgriffig]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [double coarse flour]
+    de-AT: [doppelgriffiges Mehl, Wiener Grießler, Spätzlemehl]
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 168936
+  fdc_dataset: sr_legacy
+  fdc_description: Wheat flour, white, all-purpose, enriched, unbleached
+  density_g_per_ml: 0.65
+  proxy: true
+  source_note: "FDC has no doppelgriffig flour, the coarsest W480 grind used for Spätzle and Nockerl; plain wheat flour is the same white flour and differs only in grind."
+- key: flour_w700
+  names:
+    en-GB: [W700 wheat flour, W700 wheat flour]
+    de-AT: [Weizenmehl W700, Weizenmehl W700]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [type 550 wheat flour]
+    de-AT: [Weizenbackmehl W700, Weizenmehl Type 550]
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 168940
+  fdc_dataset: sr_legacy
+  fdc_description: Wheat flour, white (industrial), 11.5% protein, bleached, unenriched
+  density_g_per_ml: 0.55
+  proxy: true
+  source_note: "FDC has no W700 flour; an unenriched white flour with 11.5 % protein matches its higher protein than W480, and the extra bran it carries changes energy and macronutrients only slightly."
+- key: flour_w1600
+  names:
+    en-GB: [W1600 wheat flour, W1600 wheat flour]
+    de-AT: [Weizenmehl W1600, Weizenmehl W1600]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [type 1050 wheat flour]
+    de-AT: [Weizenbrotmehl W1600, Weizenmehl Type 1050]
+  allergens: [gluten]
+  diet_markers: []
+  nutrition: {kcal: 342, protein: 12.0, fat: 1.8, saturated_fat: 0.3, carbohydrates: 67.0, sugar: 0.7, fibre: 5.0, salt: 0.01}
+  density_g_per_ml: 0.55
+  source_note: "FDC has only white and wholemeal wheat flour, and W1600 lies between them; values from typical Type 1050 labels (329 to 343 kcal, 12 g protein, 1.8 g fat), fibre between white and wholemeal flour."
+- key: flour_tipo_00
+  names:
+    en-GB: [tipo 00 flour, tipo 00 flour]
+    de-AT: [Weizenmehl Tipo 00, Weizenmehl Tipo 00]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [00 flour, doppio zero flour, farina 00]
+    de-AT: [Tipo-00-Mehl, 00-Mehl, Farina 00]
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 2003586
+  fdc_dataset: foundation
+  fdc_description: Flour, 00
+  density_g_per_ml: 0.53
+- key: flour_tipo_0
+  names:
+    en-GB: [tipo 0 flour, tipo 0 flour]
+    de-AT: [Weizenmehl Tipo 0, Weizenmehl Tipo 0]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [farina 0]
+    de-AT: [Tipo-0-Mehl, Farina 0]
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 2003586
+  fdc_dataset: foundation
+  fdc_description: Flour, 00
+  density_g_per_ml: 0.53
+  proxy: true
+  source_note: "FDC has no tipo 0 flour; tipo 00 is the same Italian soft wheat flour, only slightly finer and with a little less ash."
+- key: manitoba_flour
+  names:
+    en-GB: [Manitoba flour, Manitoba flour]
+    de-AT: [Manitobamehl, Manitobamehl]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [farina Manitoba]
+    de-AT: [Manitoba-Mehl, Farina Manitoba]
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 172020
+  fdc_dataset: sr_legacy
+  fdc_description: Wheat flour, white (industrial), 13% protein, bleached, unenriched
+  density_g_per_ml: 0.55
+  proxy: true
+  source_note: "FDC has no Manitoba flour; an unenriched white flour with 13 % protein is the same strong white wheat flour Italian mills sell under that name."
 - key: wholemeal_flour
   names:
     en-GB: [wholemeal flour, wholemeal flour]
@@ -4142,17 +4268,82 @@
   density_g_per_ml: 0.53
   proxy: true
   source_note: "FDC has no spelt flour; raw spelt grain has the same composition."
+- key: spelt_flour_white
+  names:
+    en-GB: [white spelt flour, white spelt flour]
+    de-AT: [Dinkelmehl weiß, Dinkelmehl weiß]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [light spelt flour, D700 spelt flour, type 630 spelt flour]
+    de-AT: [Dinkelmehl hell, Dinkelfeinmehl, Dinkelmehl D700, Dinkelmehl Type 630, Dinkelmehl Type 812]
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 168936
+  fdc_dataset: sr_legacy
+  fdc_description: Wheat flour, white, all-purpose, enriched, unbleached
+  density_g_per_ml: 0.53
+  proxy: true
+  source_note: "FDC has only wholemeal spelt flour; light spelt flour is milled from the endosperm like white wheat flour and is close to it in energy and macronutrients."
+- key: spelt_wholemeal_flour
+  names:
+    en-GB: [wholemeal spelt flour, wholemeal spelt flour]
+    de-AT: [Dinkelvollkornmehl, Dinkelvollkornmehl]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [whole spelt flour, whole grain spelt flour]
+    de-AT: []
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 2003587
+  fdc_dataset: foundation
+  fdc_description: Flour, spelt, whole grain
+  density_g_per_ml: 0.5
 - key: rye_flour
   names:
     en-GB: [rye flour, rye flour]
     de-AT: [Roggenmehl, Roggenmehl]
   category: baking
   family: flour
+  aliases:
+    en-GB: [medium rye flour]
+    de-AT: [Roggenmehl R960]
   allergens: [gluten]
   diet_markers: []
   fdc_id: 168886
   fdc_dataset: sr_legacy
   fdc_description: Rye flour, medium
+  density_g_per_ml: 0.43
+- key: rye_flour_r500
+  names:
+    en-GB: [R500 rye flour, R500 rye flour]
+    de-AT: [Roggenmehl R500, Roggenmehl R500]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [light rye flour, type 815 rye flour]
+    de-AT: [helles Roggenmehl, Roggenmehl Type 815]
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 168887
+  fdc_dataset: sr_legacy
+  fdc_description: Rye flour, light
+  density_g_per_ml: 0.45
+- key: rye_flour_r2500
+  names:
+    en-GB: [R2500 rye flour, R2500 rye flour]
+    de-AT: [Roggenmehl R2500, Roggenmehl R2500]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [dark rye flour]
+    de-AT: [dunkles Roggenmehl, Roggenbrotmehl R2500]
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 168885
+  fdc_dataset: sr_legacy
+  fdc_description: Rye flour, dark
   density_g_per_ml: 0.43
 - key: cornflour
   names:
@@ -4215,6 +4406,36 @@
   fdc_dataset: sr_legacy
   fdc_description: Semolina, enriched
   density_g_per_ml: 0.7
+- key: durum_semolina
+  names:
+    en-GB: [durum wheat semolina, durum wheat semolina]
+    de-AT: [Hartweizengrieß, Hartweizengrieß]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [durum semolina, semola di grano duro]
+    de-AT: [Semola di grano duro]
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 2003588
+  fdc_dataset: foundation
+  fdc_description: Flour, semolina, coarse and semi-coarse
+  density_g_per_ml: 0.7
+- key: semola_rimacinata
+  names:
+    en-GB: [semola rimacinata, semola rimacinata]
+    de-AT: [Hartweizenmehl, Hartweizenmehl]
+  category: baking
+  family: flour
+  aliases:
+    en-GB: [durum wheat flour, re-milled durum semolina]
+    de-AT: [Semola rimacinata, Hartweizenmehl rimacinata]
+  allergens: [gluten]
+  diet_markers: []
+  fdc_id: 2003589
+  fdc_dataset: foundation
+  fdc_description: Flour, semolina, fine
+  density_g_per_ml: 0.6
 - key: polenta
   names:
     en-GB: [polenta, polenta]
@@ -4484,6 +4705,20 @@
   fdc_dataset: foundation
   fdc_description: Pasta, dry, enriched, spaghetti
   conversions: {piece: 20}
+- key: fresh_egg_pasta
+  names:
+    en-GB: [fresh egg pasta, fresh egg pasta]
+    de-AT: [frische Eiernudeln, frische Eiernudeln]
+  category: chilled
+  family: pasta
+  aliases:
+    en-GB: [pasta all'uovo]
+    de-AT: [Frischeiernudeln, Pasta all'uovo]
+  allergens: [gluten, eggs]
+  diet_markers: [eggs]
+  fdc_id: 169727
+  fdc_dataset: sr_legacy
+  fdc_description: Pasta, fresh-refrigerated, plain, as purchased
 - key: rice_noodles
   names:
     en-GB: [rice noodle, rice noodles]
