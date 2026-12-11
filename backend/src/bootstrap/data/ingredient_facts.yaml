@@ -4978,6 +4978,27 @@
         en-GB: "Italian calamari fritti are deep-fried for less than two minutes, because longer cooking makes squid tough."
         de-AT: "Italienische Calamari fritti werden kürzer als zwei Minuten frittiert, weil Tintenfisch bei längerem Garen zäh wird."
 
+- ingredient: squid_ink
+  articles:
+    en-GB: {title: "Cephalopod ink", revision: 1390099033}
+    de-AT: {title: "Sepia (Farbstoff)", revision: 253495226}
+  facts:
+    - key: melanin
+      source: en-GB
+      text:
+        en-GB: "Cephalopod ink gets its colour from melanin. Octopus ink is black, squid ink blue-black and cuttlefish ink brown."
+        de-AT: "Ihre Farbe verdankt die Tinte der Kopffüßer dem Melanin. Kraken haben schwarze Tinte, Kalmare blauschwarze und Sepien braune."
+    - key: no-mucus
+      source: en-GB
+      text:
+        en-GB: "Ink sold for cooking usually comes from cuttlefish and is taken from the ink sacs as the animal is prepared, so unlike ink released in the sea it contains no mucus."
+        de-AT: "Tinte für die Küche stammt meist von Sepien und wird beim Zerlegen aus dem Tintenbeutel genommen. Anders als im Meer ausgestoßene Tinte enthält sie daher keinen Schleim."
+    - key: sepia-drawing
+      source: de-AT
+      text:
+        en-GB: "The brown dye sepia, once used to colour cloth and as drawing ink, is cuttlefish ink. Sepia photographs and drawings are named after its colour."
+        de-AT: "Der braune Farbstoff Sepia, früher zum Färben von Stoffen und als Zeichentusche verwendet, ist Sepientinte. Sepia-Fotografie und Sepia-Zeichnung sind nach seinem Farbton benannt."
+
 - ingredient: scallops
   articles:
     en-GB: {title: "Scallop", revision: 1386578773}
@@ -5031,6 +5052,128 @@
         en-GB: "One step coarser still is doppelgriffig flour, which German millers call Dunst: particles of 150 to 300 micrometres, between flour and semolina."
         de-AT: "Noch gröber ist doppelgriffiges Mehl, in Deutschland Dunst genannt: Teilchen von 150 bis 300 Mikrometern, zwischen Mehl und Grieß."
 
+- ingredient: flour_universal
+  articles:
+    en-GB: {title: "Flour", revision: 1386865438}
+    de-AT: {title: "Mehl", revision: 267872586}
+  facts:
+    - key: trade-name
+      source: de-AT
+      text:
+        en-GB: "Universal and extra fine are trade names. The Austrian Food Codex grades flour only by mineral content and by grind, from glatt through griffig to doppelgriffig."
+        de-AT: "Universal und extrafein sind Handelsbezeichnungen. Das Österreichische Lebensmittelbuch teilt Mehl nur nach Mineralstoffgehalt und Körnung ein, von glatt über griffig bis doppelgriffig."
+    - key: moisture
+      source: de-AT
+      text:
+        en-GB: "Under the Austrian Food Codex, flour of any type may hold at most 15.5 per cent moisture."
+        de-AT: "Laut Österreichischem Lebensmittelbuch darf Mehl jeder Type höchstens 15,5 Prozent Feuchtigkeit enthalten."
+
+- ingredient: flour_extra_coarse
+  articles:
+    en-GB: {title: "Flour", revision: 1386865438}
+    de-AT: {title: "Mehl", revision: 267872586}
+  facts:
+    - key: slow-water
+      source: de-AT
+      text:
+        en-GB: "Griffig and above all doppelgriffig flour take up water more slowly than smooth flour, which gives drier, firmer doughs."
+        de-AT: "Griffiges und vor allem doppelgriffiges Mehl nimmt Wasser langsamer auf als glattes und ergibt dadurch trockenere, festere Teige."
+    - key: spaetzlemehl
+      source: de-AT
+      text:
+        en-GB: "The flour sold in Germany as Spätzlemehl is a typical example of such a coarse grind, close to Dunst in texture."
+        de-AT: "Das in Deutschland verkaufte Spätzlemehl ist ein typisches Beispiel für so eine grobe Körnung, die dem Dunst ähnelt."
+
+- ingredient: flour_w700
+  articles:
+    en-GB: {title: "Wheat flour", revision: 1378092886}
+    de-AT: {title: "Mehl", revision: 267872586}
+  facts:
+    - key: muffle-furnace
+      source: de-AT
+      text:
+        en-GB: "A flour's type is found by burning a little of it in a muffle furnace at 900 °C. What will not burn is essentially its minerals, once called the ash."
+        de-AT: "Die Type eines Mehls ermittelt man, indem man etwas davon im Muffelofen bei 900 °C verbrennt. Was übrig bleibt, sind im Wesentlichen die Mineralstoffe, früher Asche genannt."
+    - key: per-mille
+      source: de-AT
+      text:
+        en-GB: "The Austrian type number is a thousand times the mineral content in per cent of dry matter, so W700 flour holds about 0.7 per cent minerals."
+        de-AT: "Die österreichische Typenzahl ist der tausendfache Mineralstoffgehalt in Prozent der Trockensubstanz. W700 enthält also rund 0,7 Prozent Mineralstoffe."
+    - key: protein-and-ash
+      source: en-GB
+      text:
+        en-GB: "The more of the grain a mill puts into its flour, the more protein and ash the flour holds, until near wholemeal the protein drops slightly again."
+        de-AT: "Je mehr vom Korn eine Mühle ins Mehl gibt, desto mehr Eiweiß und Asche enthält es. Erst nahe am Vollkornmehl sinkt der Eiweißgehalt wieder leicht."
+
+- ingredient: flour_w1600
+  articles:
+    en-GB: {title: "Wheat flour", revision: 1378092886}
+    de-AT: {title: "Mehl", revision: 267872586}
+  facts:
+    - key: shelf-life
+      source: de-AT
+      text:
+        en-GB: "Light flours keep for a year or more, darker ones up to German Type 1050, the match of W1600, only six to eight months before the fats from germ and bran turn rancid."
+        de-AT: "Helle Mehle halten ein Jahr und länger, dunklere bis zur deutschen Type 1050, dem Gegenstück zu W1600, nur sechs bis acht Monate, bevor Fette aus Keimling und Schale ranzig werden."
+    - key: ash-grams
+      source: en-GB
+      text:
+        en-GB: "Flour from the whole grain leaves about 2 g of ash per 100 g of dry flour and plain white flour about 0.4 g, because the starchy core holds far fewer minerals."
+        de-AT: "Mehl aus dem ganzen Korn hinterlässt etwa 2 g Asche je 100 g Trockenmasse, glattes Weißmehl nur etwa 0,4 g, weil der stärkereiche Kern viel weniger Mineralstoffe enthält."
+
+- ingredient: flour_tipo_00
+  articles:
+    en-GB: {title: "Wheat flour", revision: 1378092886}
+    de-AT: {title: "Mehl", revision: 267872586}
+  facts:
+    - key: law-1967
+      source: en-GB
+      text:
+        en-GB: "The Italian grades 00, 0 and 1 set limits for moisture, ash and cellulose and a minimum gluten content. They were first laid down in a law of 4 July 1967."
+        de-AT: "Die italienischen Mehltypen 00, 0 und 1 legen Grenzwerte für Feuchtigkeit, Asche und Zellulose sowie einen Mindestgehalt an Gluten fest. Erstmals geregelt wurden sie in einem Gesetz vom 4. Juli 1967."
+    - key: gluten-minimum
+      source: en-GB
+      text:
+        en-GB: "Italian grades only set a minimum for gluten, and real flours often hold far more than their grade requires."
+        de-AT: "Die italienischen Mehltypen schreiben nur einen Mindestgehalt an Gluten vor, und echte Mehle enthalten oft deutlich mehr, als ihre Type verlangt."
+
+- ingredient: flour_tipo_0
+  articles:
+    en-GB: {title: "Wheat flour", revision: 1378092886}
+    de-AT: {title: "Mehl", revision: 267872586}
+  facts:
+    - key: decree-2001
+      source: en-GB
+      text:
+        en-GB: "Italy's flour grades were redefined in 2001, when a presidential decree of 9 February replaced the 1967 law that had first set them."
+        de-AT: "Italiens Mehltypen wurden 2001 neu gefasst, als ein Präsidialdekret vom 9. Februar das Gesetz von 1967 ersetzte, das sie zuerst festgelegt hatte."
+    - key: argentine-zeros
+      source: en-GB
+      text:
+        en-GB: "Argentina grades flour by zeros too, from 0 to 0000, and there the number of zeros shows how finely refined the flour is."
+        de-AT: "Auch Argentinien kennzeichnet Mehl mit Nullen, von 0 bis 0000. Dort zeigt die Zahl der Nullen, wie fein das Mehl ausgemahlen ist."
+
+- ingredient: manitoba_flour
+  articles:
+    en-GB: {title: "Manitoba flour", revision: 1327069535}
+    de-AT: {title: "Mehl", revision: 267872586}
+  facts:
+    - key: manitou
+      source: en-GB
+      text:
+        en-GB: "The flour is named after the Canadian province where its strong, cold-resistant wheat first grew. The province takes its name from Manitou, a spiritual life force of Algonquian peoples."
+        de-AT: "Das Mehl ist nach der kanadischen Provinz benannt, in der sein starker, kälteresistenter Weizen zuerst wuchs. Die Provinz verdankt ihren Namen Manitou, einer spirituellen Lebenskraft der Algonkin-Völker."
+    - key: w-350
+      source: en-GB
+      text:
+        en-GB: "Today any flour with a deformation energy W above 350 counts as Manitoba, whatever wheat it was milled from and wherever that grew."
+        de-AT: "Heute gilt jedes Mehl mit einer Verformungsenergie W über 350 als Manitoba, egal aus welchem Weizen es gemahlen wurde und wo dieser wuchs."
+    - key: marshall-plan
+      source: en-GB
+      text:
+        en-GB: "Manitoba flour came to Italy with the Marshall Plan after the Second World War, and some Italians now prefer it for Neapolitan pizza."
+        de-AT: "Manitobamehl kam nach dem Zweiten Weltkrieg mit dem Marshallplan nach Italien. Manche Italiener bevorzugen es heute für neapolitanische Pizza."
+
 - ingredient: wholemeal_flour
   articles:
     en-GB: {title: "Wheat flour", revision: 1378092886}
@@ -5063,6 +5206,43 @@
         en-GB: "Unlike bread wheat, each spelt grain stays tightly enclosed in its husk after threshing, so it needs an extra dehulling step."
         de-AT: "Anders als bei Weizen bleibt jedes Dinkelkorn nach dem Dreschen fest im Spelz eingeschlossen und muss eigens entspelzt werden."
 
+- ingredient: spelt_flour_white
+  articles:
+    en-GB: {title: "Spelt", revision: 1390073056}
+    de-AT: {title: "Mehl", revision: 267872586}
+  facts:
+    - key: no-austrian-type
+      source: de-AT
+      text:
+        en-GB: "The Austrian Food Codex sets no types for spelt flour, so shops use German type numbers or call light spelt flour Dinkelmehl weiß, close to German Type 812."
+        de-AT: "Das Österreichische Lebensmittelbuch legt für Dinkelmehl keine Typen fest. Der Handel nennt deutsche Typen oder bezeichnet helles Dinkelmehl als Dinkelmehl weiß, ähnlich der Type 812."
+    - key: ninth-century
+      source: en-GB
+      text:
+        en-GB: "Spelt became a major crop in Europe in the 9th century, possibly because its husk makes it store well and suits cold climates."
+        de-AT: "Dinkel wurde im 9. Jahrhundert zu einem wichtigen Getreide Europas, vielleicht weil er dank seiner Spelze gut lagerfähig ist und raues Klima verträgt."
+
+- ingredient: spelt_wholemeal_flour
+  articles:
+    en-GB: {title: "Spelt", revision: 1390073056}
+    de-AT: {title: "Dinkel", revision: 270135124}
+  facts:
+    - key: gliadin-glutenin
+      source: de-AT
+      text:
+        en-GB: "Spelt has more gliadin, which makes dough supple, and less glutenin, which gives it structure, so spelt doughs stretch well but tear easily and are quickly over-kneaded."
+        de-AT: "Dinkel enthält mehr Gliadin, das den Teig geschmeidig macht, und weniger Glutenin, das ihm Halt gibt. Dinkelteige sind daher gut dehnbar, aber reißempfindlich und schnell überknetet."
+    - key: schwabenkorn
+      source: de-AT
+      text:
+        en-GB: "Spelt was once called Schwabenkorn, Swabian grain. Besides south-west Germany it was also grown in Vorarlberg, Carinthia and Upper Austria."
+        de-AT: "Dinkel hieß früher auch Schwabenkorn. Neben Südwestdeutschland wurde er auch in Vorarlberg, Kärnten und Oberösterreich angebaut."
+    - key: organic-revival
+      source: en-GB
+      text:
+        en-GB: "Spelt needs less fertiliser than bread wheat, which helped the organic farming movement revive it towards the end of the 20th century."
+        de-AT: "Dinkel braucht weniger Dünger als Weichweizen. Deshalb hat ihn die Biolandwirtschaft gegen Ende des 20. Jahrhunderts wiederbelebt."
+
 - ingredient: rye_flour
   articles:
     en-GB: {title: "Rye", revision: 1386824371}
@@ -5078,6 +5258,38 @@
       text:
         en-GB: "Rye is very prone to ergot, a fungus whose toxins caused periodic epidemics of ergotism with hallucinations and convulsions in rye-eating regions."
         de-AT: "Roggen wird leicht vom Mutterkornpilz befallen; dessen Gifte lösten in Roggengegenden immer wieder Epidemien mit Halluzinationen und Krämpfen aus."
+
+- ingredient: rye_flour_r500
+  articles:
+    en-GB: {title: "Rye", revision: 1386824371}
+    de-AT: {title: "Roggen", revision: 271927430}
+  facts:
+    - key: pentosans
+      source: de-AT
+      text:
+        en-GB: "In rye dough, plant gums called pentosans keep the gluten from building a network that holds gas. Instead they bind the water, the job gluten does in wheat."
+        de-AT: "Im Roggenteig verhindern Schleimstoffe, die Pentosane, dass das Gluten ein gashaltendes Klebergerüst bildet. Sie binden stattdessen das Wasser, die Aufgabe des Klebers beim Weizen."
+    - key: soured
+      source: de-AT
+      text:
+        en-GB: "A dough made from rye flour alone must always be soured, which means it is made with a sourdough."
+        de-AT: "Ein Teig aus reinem Roggenmehl muss immer gesäuert werden, also mit Sauerteig geführt werden."
+
+- ingredient: rye_flour_r2500
+  articles:
+    en-GB: {title: "Rye", revision: 1386824371}
+    de-AT: {title: "Roggen", revision: 271927430}
+  facts:
+    - key: das-korn
+      source: de-AT
+      text:
+        en-GB: "For over 1,200 years rye was Germany's most important bread grain and was often simply called das Korn, the grain."
+        de-AT: "Über 1200 Jahre lang war Roggen in Deutschland die wichtigste Brotfrucht und wurde oft schlicht das Korn genannt."
+    - key: falun-red
+      source: en-GB
+      text:
+        en-GB: "Rye flour boiled with red iron oxide pigment makes the traditional Falun red paint seen on many houses in Sweden."
+        de-AT: "Aus Roggenmehl, mit rotem Eisenoxid-Pigment gekocht, entsteht die traditionelle Falunrot-Farbe vieler Häuser in Schweden."
 
 - ingredient: cornflour
   articles:
@@ -5147,6 +5359,43 @@
       text:
         en-GB: "Semolina comes from Italian semolino, from Latin simila for fine flour, a word that ultimately has Semitic roots meaning \"to grind into groats\"."
         de-AT: "Das Wort Semolina kommt vom italienischen semolino und dem lateinischen simila für feines Mehl, das letztlich auf eine semitische Wurzel für „zu Grütze mahlen“ zurückgeht."
+
+- ingredient: durum_semolina
+  articles:
+    en-GB: {title: "Semolina", revision: 1389675089}
+    de-AT: {title: "Grieß", revision: 250389045}
+  facts:
+    - key: pale-yellow
+      source: en-GB
+      text:
+        en-GB: "Durum wheat semolina is pale yellow, and its high protein and gluten content make it especially suited to pasta."
+        de-AT: "Hartweizengrieß ist blassgelb, und sein hoher Gehalt an Eiweiß und Gluten macht ihn besonders geeignet für Pasta."
+    - key: grain-sizes
+      source: de-AT
+      text:
+        en-GB: "Millers sort semolina by size: coarse 600 to 1,000, medium 475 to 600 and fine 300 to 475 micrometres. Dunst is finer still, and flour is below 150."
+        de-AT: "Müller teilen Grieß nach Größe ein: grob 600 bis 1000, mittel 475 bis 600 und fein 300 bis 475 Mikrometer. Dunst ist noch feiner, Mehl liegt unter 150."
+
+- ingredient: semola_rimacinata
+  articles:
+    en-GB: {title: "Durum wheat", revision: 1367072512}
+    de-AT: {title: "Hartweizen", revision: 269966465}
+  facts:
+    - key: hard
+      source: en-GB
+      text:
+        en-GB: "Durum is Latin for hard. It is the hardest wheat to mill, which suits semolina and pasta but makes fine flour more work than with bread wheat."
+        de-AT: "Durum ist lateinisch für hart. Hartweizen lässt sich am schwersten mahlen: gut für Grieß und Pasta, aber feines Mehl daraus macht mehr Arbeit als aus Weichweizen."
+    - key: pasta-secca
+      source: en-GB
+      text:
+        en-GB: "Commercial dry pasta is made almost entirely from durum semolina, and most homemade fresh pasta uses durum or a mix of hard and soft wheat."
+        de-AT: "Industrielle Trockenpasta besteht fast nur aus Hartweizengrieß, und auch die meiste hausgemachte frische Pasta enthält Hartweizen oder eine Mischung aus Hart- und Weichweizen."
+    - key: austrian-harvest
+      source: de-AT
+      text:
+        en-GB: "In 2007 Austria harvested 53,000 tonnes of durum wheat, more than Germany with 38,000. Italy led Europe with 4 million tonnes."
+        de-AT: "2007 wurden in Österreich 53.000 Tonnen Hartweizen geerntet, mehr als in Deutschland mit 38.000. Spitzenreiter in Europa war Italien mit 4 Millionen Tonnen."
 
 - ingredient: polenta
   articles:
@@ -5487,6 +5736,27 @@
       text:
         en-GB: "The Roman cookbook of Apicius describes a layered dish called lasana or lasanum, Latin for \"container\" or \"pot\"."
         de-AT: "Im römischen Kochbuch des Apicius findet sich ein Schichtgericht namens lasana oder lasanum, lateinisch für „Behälter“ oder „Topf“."
+
+- ingredient: fresh_egg_pasta
+  articles:
+    en-GB: {title: "Pasta", revision: 1390223564}
+    de-AT: {title: "Teigwaren", revision: 272972598}
+  facts:
+    - key: yolks-only
+      source: en-GB
+      text:
+        en-GB: "In Piedmont and Emilia-Romagna, fresh egg pasta dough is often made from nothing but egg yolks and flour."
+        de-AT: "Im Piemont und in der Emilia-Romagna besteht frischer Eiernudelteig oft nur aus Eidotter und Mehl."
+    - key: half-time
+      source: en-GB
+      text:
+        en-GB: "Because it contains eggs, fresh pasta is more tender than dried pasta and cooks in about half the time."
+        de-AT: "Weil sie Eier enthält, ist frische Pasta zarter als getrocknete und braucht nur etwa die halbe Kochzeit."
+    - key: four-eggs
+      source: en-GB
+      text:
+        en-GB: "Pasta sold in Italy as egg pasta must contain at least four hens' eggs, 200 g without shells, per kilogram of durum semolina."
+        de-AT: "In Italien darf Pasta nur als Eierpasta verkauft werden, wenn sie mindestens vier Hühnereier, 200 g ohne Schale, je Kilogramm Hartweizengrieß enthält."
 
 - ingredient: rice_noodles
   articles:

@@ -1342,6 +1342,69 @@
     en-GB: [sippy cup, feeding cup]
     de-AT: [Schnabelbecher, Trinklerntasse]
   icon: cup
+- key: pasta_board
+  kind: utensil
+  names:
+    en-GB: pasta board
+    de-AT: Nudelbrett
+  aliases:
+    en-GB: [spianatoia, pastry board]
+    de-AT: [Teigbrett, Backbrett, Spianatoia]
+  icon: square-outline
+- key: ravioli_stamp
+  kind: utensil
+  names:
+    en-GB: ravioli stamp
+    de-AT: Raviolistempel
+  aliases:
+    en-GB: [ravioli cutter]
+    de-AT: [Raviolistecher, Raviolo-Ausstecher]
+  icon: cookie
+- key: ravioli_tray
+  kind: utensil
+  names:
+    en-GB: ravioli tray
+    de-AT: Ravioliform
+  aliases:
+    en-GB: [ravioli mould, ravioli maker]
+    de-AT: [Raviolibrett, Raviolimaker]
+  icon: grid
+- key: gnocchi_board
+  kind: utensil
+  names:
+    en-GB: gnocchi board
+    de-AT: Gnocchibrett
+  aliases:
+    en-GB: [garganelli board, gnocchi paddle]
+    de-AT: [Garganellibrett, Gnocchi-Brett]
+  icon: view-sequential
+- key: chitarra
+  kind: utensil
+  names:
+    en-GB: chitarra
+    de-AT: Chitarra
+  aliases:
+    en-GB: [pasta guitar, spaghetti guitar]
+    de-AT: [Nudelgitarre, Spaghetti-Gitarre]
+  icon: guitar-acoustic
+- key: pasta_drying_rack
+  kind: utensil
+  names:
+    en-GB: pasta drying rack
+    de-AT: Nudeltrockner
+  aliases:
+    en-GB: [pasta drying stand, pasta tree]
+    de-AT: [Nudeltrockenständer, Pastatrockner]
+  icon: hanger
+- key: corzetti_stamp
+  kind: utensil
+  names:
+    en-GB: corzetti stamp
+    de-AT: Corzetti-Stempel
+  aliases:
+    en-GB: [croxetti stamp]
+    de-AT: [Corzettistempel]
+  icon: stamper
 - key: egg_separator
   kind: utensil
   names:
