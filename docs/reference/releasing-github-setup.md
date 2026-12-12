@@ -55,7 +55,8 @@ A tag ruleset named `release tags`, targeting `v*`:
 
 - Settings → Code security has Dependabot alerts, secret scanning with push protection, and private vulnerability reporting on.
 - CodeQL runs through GitHub's default setup (Settings → Code security → Code scanning → CodeQL analysis → Default), with the languages it detects: Python, JavaScript/TypeScript and GitHub Actions. The repository has no CodeQL workflow of its own; the default setup analyses every pull request into `main`, every push to it, and runs weekly.
-- Dependabot security updates stay off and the repository has no `dependabot.yml`. Dependabot only raises alerts and never opens pull requests, and dependencies are updated by hand.
+- `.github/dependabot.yml` asks for weekly version updates of the backend's Poetry dependencies, the frontend's npm dependencies and the GitHub Actions, every Monday. Each ecosystem gets one grouped pull request for minor and patch releases and a separate one for major releases, so a breaking upgrade is reviewed on its own. Pinned action SHAs are bumped together with their version comment. Docker base images and the images in the compose files are not covered and are updated by hand.
+- Settings → Code security also has Dependabot security updates on, so an alert opens a grouped fix pull request without waiting for Monday. Dependabot pull requests run the normal CI and are reviewed and squash-merged like any other; they never merge on their own.
 
 ## 5 packages
 
