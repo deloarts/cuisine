@@ -11,6 +11,7 @@ How to keep a Cuisine instance running: backups, restores, updates, recovery and
 - [3 restore](#3-restore)
   - [3.1 maintenance mode](#31-maintenance-mode)
 - [4 updates](#4-updates)
+  - [4.1 moving from Postgres 16 to 18](#41-moving-from-postgres-16-to-18)
 - [5 recovery commands](#5-recovery-commands)
 - [6 health and logs](#6-health-and-logs)
 - [7 AI agents behind Cloudflare](#7-ai-agents-behind-cloudflare)
@@ -59,14 +60,14 @@ The `backup` service writes a compressed `pg_dump` every night at `BACKUP_HOUR` 
 Copy the dumps off the host (section 2.4) and keep the encryption key in a separate place such as a password manager. **Back up now** in the admin area's Storage and backup tab asks the sidecar for the same dump at once, through the shared `backup_control` volume; the tab shows how the last run went. From the shell, a dump on demand:
 
 ```bash
-docker compose exec backup sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -h postgres -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom' > cuisine-manual.dump
+docker compose exec -T backup sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -h postgres -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom' > cuisine-manual.dump
 ```
 
 ### 2.4 copying backups off the host
 
 A dump on the same machine does not survive a failed disk, so copy it to a second machine, ideally one in another building. Any file sync or backup tool works; this section names what to copy and the settings that keep the copy safe.
 
-**What to copy.** Set `BACKUP_DIR` to a host directory such as `/srv/cuisine/backups`, so the dumps are ordinary files a sync tool can reach. With the `local` storage provider, also copy the `files` volume (see below). Never sync the `postgres` or `seaweedfs` volume of a running instance: their files change while the sync reads them, and the copy may not start or may be silently damaged. Back up a SeaweedFS bucket through its S3 API instead, for example with `rclone`. The `redis` volume needs no backup. Keep the env file out of the synced folder and store it, with `SECURITY__ENCRYPTION_KEY`, in a password manager.
+**What to copy.** Set `BACKUP_DIR` to a host directory such as `/srv/cuisine/backups`, so the dumps are ordinary files a sync tool can reach. With the `local` storage provider, also copy the `files` volume (see below). Never sync the `postgres18` or `seaweedfs` volume of a running instance: their files change while the sync reads them, and the copy may not start or may be silently damaged. Back up a SeaweedFS bucket through its S3 API instead, for example with `rclone`. The `redis` volume needs no backup. Keep the env file out of the synced folder and store it, with `SECURITY__ENCRYPTION_KEY`, in a password manager.
 
 **Rules for any sync tool.**
 
@@ -164,6 +165,35 @@ docker compose up -d
 ```
 
 The backend migrates the database before it starts. Read the release notes first; take a dump on demand (section 2) before a minor update. Moving to a new minor means changing `CUISINE_VERSION` in the env file.
+
+### 4.1 moving from Postgres 16 to 18
+
+Releases before 0.4.0 bundled Postgres 16 and kept its data in the `postgres` volume. From 0.4.0 the stack runs Postgres 18 on a new volume, `postgres18`, and a 16 data directory cannot be opened by an 18 server. There is no automatic upgrade: the data moves over with a dump and a restore, once, before the instance runs 0.4.0. Without these steps the new stack starts on an empty database, while the old data stays untouched in the `postgres` volume.
+
+With the old `docker-compose.yml` still in place and the instance on 0.3, switch on maintenance mode (section 3.1) so nobody writes while the data moves, then take a dump with the old backup sidecar, whose `pg_dump` matches the 16 server, and copy it off the host:
+
+```bash
+docker compose exec -T backup sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -h postgres -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom' > cuisine-pg16.dump
+docker compose down
+```
+
+`docker compose down` without `-v` keeps every volume. Copy the 0.4.0 `docker-compose.yml` over the old one, set `CUISINE_VERSION` to `v0.4` in the env file, start only the database, which initialises an empty Postgres 18 cluster on `postgres18`, and restore the dump into it:
+
+```bash
+docker compose pull
+docker compose up -d postgres
+docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner' < cuisine-pg16.dump
+docker compose up -d
+```
+
+The dump carries the maintenance flag, so the instance comes back read-only. Sign in, check that recipes, photos and accounts are there, switch maintenance mode off, and take a first backup on demand in the admin area. Only then remove the old volume, whose name Docker prefixes with the Compose project, usually the directory name:
+
+```bash
+docker volume ls --filter name=postgres
+docker volume rm cuisine_postgres
+```
+
+Until the old volume is removed, going back is possible: put the old `docker-compose.yml` back, set `CUISINE_VERSION` to `v0.3` again and start the stack.
 
 ## 5 recovery commands
 
