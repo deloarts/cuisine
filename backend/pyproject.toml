@@ -18,33 +18,33 @@ python = "^3.13"
 # Web framework. A caret on a 0.x version caps at the next minor, and 0.x
 # minors of fastapi, uvicorn and uvicorn-worker can break, so each bump reads
 # the changelog first.
-fastapi = "^0.162"
-uvicorn = {version = "^0.54", extras = ["standard"]}
+fastapi = "^0.166"
+uvicorn = {version = "^0.56", extras = ["standard"]}
 uvicorn-worker = "^0.4"
 gunicorn = ">=26.2,<27"
 
 # Database. SQLAlchemy's asyncio extension runs on greenlet.
 alembic = "^1.20.1"
 psycopg = {version = "^3.3", extras = ["binary"]}
-sqlalchemy = ">=2.0.55,<2.1"
+sqlalchemy = ">=2.1.10,<2.2"
 greenlet = "^3.1"
 
 # Validation and settings
 pydantic = {version = "^2.10", extras = ["email"]}
-pydantic-settings = "^2.7"
+pydantic-settings = "^2.16"
 
 # Auth. bcrypt 5 raises on input over 72 bytes; hashing.py cuts the input.
-bcrypt = "^5.0"
+bcrypt = "^5.1"
 pyjwt = "^2.10"
-python-multipart = "^0.0.32"
-pyotp = "^2.9"
+python-multipart = "^0.0.34"
+pyotp = "^2.12"
 webauthn = "^3.0"
 cryptography = "^50.0"
 
 # Login throttling, the TOTP replay guard and the live shopping list.
-redis = "^8.1"
+redis = "^8.2"
 # The live shopping list stream (server-sent events).
-sse-starlette = "^3.4"
+sse-starlette = "^3.7"
 
 # Mail
 aiosmtplib = "^5.1"
@@ -54,14 +54,14 @@ pillow = "^13.0.0"
 
 # Outbound HTTP: the USDA FoodData Central lookup. A caret on 0.28 caps at
 # 0.29, since httpx minors have removed arguments before.
-httpx = "^0.28"
+httpx = "^0.29"
 
 # The MCP surface agents connect to. mcp 2.x ships its wire types as the
 # separate mcp-types package.
 mcp = "^2.3"
 pyyaml = "^6.0"
 psutil = "^7.2.2"
-boto3 = "^1.44.9"
+boto3 = "^1.44.21"
 jinja2 = "^3.1.6"
 
 [tool.poetry.group.dev.dependencies]
@@ -71,12 +71,12 @@ pytest = "^9.0.3"
 pytest-asyncio = "^1.4"
 pytest-cov = "^7.1.0"
 ruff = ">=0.17.2,<0.18"
-aiosqlite = "^0.21"
+aiosqlite = "^0.22"
 pytest-xdist = "^3.8"
 debugpy = "^1.8.22"
 types-pyyaml = "^6.0"
 types-psutil = "^7.2.2.20261111"
-boto3-stubs = {extras = ["s3"], version = "^1.44.9"}
+boto3-stubs = {extras = ["s3"], version = "^1.44.21"}
 jsonschema = "^4.26.0"
 types-jsonschema = "^4.26.0.20261006"
 
