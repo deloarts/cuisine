@@ -48,6 +48,22 @@ def storage_problems(settings: Settings) -> list[str]:
     return found
 
 
+def ark_problems(settings: Settings) -> list[str]:
+    """Ark without its token, or with a sample value outside debug mode. A
+    server without ARK_URL makes no backups; the startup warns about it."""
+    ark = settings.ark
+    if not ark.enabled:
+        return []
+    found: list[str] = []
+    if not ark.token:
+        found.append("ARK_URL is set, but ARK_TOKEN is not.")
+    if not settings.debug:
+        for name, value in (("ARK_TOKEN", ark.token), ("ARK_DB_PASSWORD", ark.db_password)):
+            if value and is_sample(value):
+                found.append(f"{name} still has the sample value.")
+    return found
+
+
 def database_password_problems(url: str) -> list[str]:
     """A sample or short password in the database URL. A URL without a
     password, such as SQLite's, has nothing to check."""
@@ -70,8 +86,8 @@ def database_password_problems(url: str) -> list[str]:
 
 def problems(settings: Settings) -> list[str]:
     if settings.debug:
-        return storage_problems(settings)
-    found: list[str] = storage_problems(settings)
+        return storage_problems(settings) + ark_problems(settings)
+    found: list[str] = storage_problems(settings) + ark_problems(settings)
     keys = {
         "SECURITY__SECRET_KEY": settings.security.secret_key,
         "SECURITY__ENCRYPTION_KEY": settings.security.encryption_key,

@@ -19,6 +19,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.platform.adapters.inbound.api.middleware.maintenance import maintenance_state
 from src.platform.adapters.inbound.api.privacy_gate import privacy_state
+from src.platform.adapters.outbound.external.ark.alert_notifier import MailerAlertNotifier
+from src.platform.adapters.outbound.external.ark.ark_http import HttpArkClient
+from src.platform.adapters.outbound.external.ark.sources import ArkSourceProvider
 from src.platform.adapters.outbound.external.authorization_codes import RedisAuthorizationCodeStore
 from src.platform.adapters.outbound.external.login_attempts import RedisLoginAttemptTracker
 from src.platform.adapters.outbound.external.mail.render import JinjaMailRenderer
@@ -28,8 +31,6 @@ from src.platform.adapters.outbound.external.pillow_image_processor import Pillo
 from src.platform.adapters.outbound.external.replay_guard import RedisReplayGuard
 from src.platform.adapters.outbound.external.request_rate_limiter import RedisRequestRateLimiter
 from src.platform.adapters.outbound.external.smtp_mail_service import SmtpMailService
-from src.platform.adapters.outbound.external.system.backup_control import FileBackupControl
-from src.platform.adapters.outbound.external.system.backup_directory import BackupDirectoryReader
 from src.platform.adapters.outbound.external.system.psutil_host import PsutilHostReader
 from src.platform.adapters.outbound.external.system.service_probe import ServiceProbe
 from src.platform.adapters.outbound.external.webhook.httpx_sender import HttpxWebhookSender
@@ -40,6 +41,19 @@ from src.platform.adapters.outbound.persistence.repositories.active_storage impo
 )
 from src.platform.adapters.outbound.persistence.repositories.agent_call_repository import (
     SqlAlchemyAgentCallRepository,
+)
+from src.platform.adapters.outbound.persistence.repositories.backup_state import SqlAlchemyAlertLog
+from src.platform.adapters.outbound.persistence.repositories.backup_state import (
+    SqlAlchemyBackupConfigMirror,
+)
+from src.platform.adapters.outbound.persistence.repositories.backup_state import (
+    SqlAlchemyInstanceFacts,
+)
+from src.platform.adapters.outbound.persistence.repositories.backup_state import (
+    SqlAlchemySourceGeneration,
+)
+from src.platform.adapters.outbound.persistence.repositories.backup_state import (
+    StandaloneBackupConfigMirror,
 )
 from src.platform.adapters.outbound.persistence.repositories.legal_repository import (
     SqlAlchemyLegalRepository,
@@ -118,12 +132,18 @@ from src.platform.adapters.outbound.persistence.unit_of_work import SqlAlchemyUn
 from src.platform.adapters.outbound.storage.factory import outside_stores
 from src.platform.adapters.outbound.storage.factory import storage_connection
 from src.platform.adapters.outbound.storage.factory import stores_for
+from src.platform.adapters.outbound.storage.hooks import ArkMoveHook
+from src.platform.adapters.outbound.storage.hooks import ArkSwitchGuard
 from src.platform.adapters.outbound.storage.hooks import NoMoveHook
 from src.platform.adapters.outbound.storage.hooks import NoSwitchGuard
 from src.platform.application.dto.context import RequestContext
+from src.platform.application.services.backup_alerts import BackupAlerts
+from src.platform.application.services.backup_loop import BackupLoop
+from src.platform.application.services.backup_sources import SourceSync
 from src.platform.application.services.file_access import FileAccess
 from src.platform.application.services.login_session import LoginSession
 from src.platform.application.services.mailer import Mailer
+from src.platform.application.services.move_pause import MovePause
 from src.platform.application.services.peer_calls import PeerCalls
 from src.platform.application.services.peer_channel import PeerChannel
 from src.platform.application.services.peering_identity import PeeringIdentity
@@ -141,13 +161,13 @@ from src.platform.application.use_cases.account.sessions import ManageOwnSession
 from src.platform.application.use_cases.account.sessions import ManageOwnTrustedDevices
 from src.platform.application.use_cases.account.totp import ManageOwnTotp
 from src.platform.application.use_cases.admin.agent_calls import ListAgentCalls
+from src.platform.application.use_cases.admin.backups import ManageBackups
 from src.platform.application.use_cases.admin.groups import ManageGroups
 from src.platform.application.use_cases.admin.mail_templates import ManageMailTemplates
 from src.platform.application.use_cases.admin.notices import ManageNotices
 from src.platform.application.use_cases.admin.notices import OwnNotices
 from src.platform.application.use_cases.admin.operations import PurgeExpired
 from src.platform.application.use_cases.admin.operations import Purger
-from src.platform.application.use_cases.admin.operations import RequestBackupNow
 from src.platform.application.use_cases.admin.operations import RunNightlyChecks
 from src.platform.application.use_cases.admin.security_events import ListSecurityEvents
 from src.platform.application.use_cases.admin.settings import FeaturesSavedHook
@@ -198,7 +218,6 @@ from src.platform.const import VERSION
 from src.platform.domain.entities.peer import Peer
 from src.platform.domain.entities.storage import StorageProvider
 from src.platform.infrastructure.config.settings import cfg
-from src.platform.infrastructure.instance_facts import ConfiguredInstanceFacts
 from src.platform.infrastructure.logging.logger import recent_logs
 from src.platform.infrastructure.logging.ring_buffer import RingBufferHandler
 from src.platform.infrastructure.redis_client import get_redis
@@ -561,18 +580,12 @@ def send_limiter() -> InMemorySendLimiter:
     return InMemorySendLimiter()
 
 
-@cache
-def backup_control() -> FileBackupControl:
-    return FileBackupControl(cfg.backup.control_dir)
+def instance_facts(db: AsyncSession) -> IInstanceFacts:
+    return SqlAlchemyInstanceFacts(db)
 
 
-@cache
-def instance_facts() -> ConfiguredInstanceFacts:
-    return ConfiguredInstanceFacts()
-
-
-def get_instance_facts() -> IInstanceFacts:
-    return instance_facts()
+def get_instance_facts(p: Platform = Depends(get_platform)) -> IInstanceFacts:
+    return instance_facts(p.db)
 
 
 def get_feature_switches(p: Platform = Depends(get_platform)) -> IFeatureSwitches:
@@ -599,10 +612,6 @@ def get_manage_mail_templates(p: Platform = Depends(get_platform)) -> ManageMail
     )
 
 
-def get_request_backup_now() -> RequestBackupNow:
-    return RequestBackupNow(control=backup_control())
-
-
 def purge_expired(p: Platform) -> PurgeExpired:
     return PurgeExpired(
         settings_repo=p.settings,
@@ -623,7 +632,6 @@ def nightly_checks(p: Platform) -> RunNightlyChecks:
     return RunNightlyChecks(
         settings_repo=p.settings,
         storage=read_storage_status(p),
-        control=backup_control(),
         mailer=mailer(p),
         uow=p.uow,
     )
@@ -634,7 +642,7 @@ def manage_legal(p: Platform) -> ManageLegal:
         legal=p.legal,
         settings_repo=p.settings,
         user_repo=p.users,
-        facts=instance_facts(),
+        facts=instance_facts(p.db),
         active_storage=p.active_storage,
         audit=p.audit,
         uow=p.uow,
@@ -739,14 +747,10 @@ def get_read_host_status(p: Platform = Depends(get_platform)) -> ReadHostStatus:
 def read_storage_status(p: Platform) -> ReadStorageStatus:
     return ReadStorageStatus(
         stats=SqlAlchemyStorageStatsReader(p.db),
-        backups=BackupDirectoryReader(
-            cfg.backup.dir, keep_days=cfg.backup.keep_days, hour_utc=cfg.backup.hour
-        ),
         active=p.active_storage,
         stores=content_stores(p.db),
         usability=storage_usability(),
         endpoint_url=cfg.storage.endpoint_url,
-        control=backup_control(),
     )
 
 
@@ -765,11 +769,72 @@ def storage_usability() -> UsabilityCache:
 def storage_switch_guard() -> IStorageSwitchGuard:
     """Pauses the backups before a switch; lets every switch through while
     no backup service is connected."""
-    return NoSwitchGuard()
+    pause = move_pause()
+    return NoSwitchGuard() if pause is None else ArkSwitchGuard(pause)
 
 
 def storage_move_hook() -> IStorageMoveHook:
-    return NoMoveHook()
+    pause = move_pause()
+    return NoMoveHook() if pause is None else ArkMoveHook(pause)
+
+
+# ── Backups through Ark ──────────────────────────────────────────────
+#
+# Without ARK_URL (development only) nothing of it runs: the switch and the
+# move go ahead without pausing anything, and the admin area says that this
+# server makes no backups.
+
+
+@cache
+def ark_client() -> HttpArkClient | None:
+    ark = cfg.ark
+    return HttpArkClient(ark.url, ark.token or "") if ark.enabled else None
+
+
+@cache
+def source_sync() -> SourceSync | None:
+    client = ark_client()
+    if client is None:
+        return None
+    return SourceSync(
+        client,
+        ArkSourceProvider(SessionLocal, cfg.storage),
+        SqlAlchemySourceGeneration(SessionLocal),
+        key=cfg.security.secret_key.encode(),
+    )
+
+
+@cache
+def move_pause() -> MovePause | None:
+    """One per process, since it renews the pause of the move this process
+    runs."""
+    client, sync = ark_client(), source_sync()
+    if client is None or sync is None:
+        return None
+    return MovePause(client, sync)
+
+
+@cache
+def backup_loop() -> BackupLoop | None:
+    client, sync = ark_client(), source_sync()
+    if client is None or sync is None:
+        return None
+    alerts = BackupAlerts(
+        client,
+        SqlAlchemyAlertLog(SessionLocal),
+        MailerAlertNotifier(SessionLocal, lambda db: mailer(Platform(db))),
+        now_utc,
+    )
+    return BackupLoop(client, sync, alerts, StandaloneBackupConfigMirror(SessionLocal))
+
+
+def get_manage_backups(p: Platform = Depends(get_platform)) -> ManageBackups:
+    return ManageBackups(
+        ark=ark_client(),
+        mirror=SqlAlchemyBackupConfigMirror(p.db),
+        audit=p.audit,
+        uow=p.uow,
+    )
 
 
 @cache

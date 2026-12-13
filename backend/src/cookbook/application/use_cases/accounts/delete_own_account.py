@@ -393,7 +393,7 @@ class DeleteOwnAccount:
         fates = self._fates(plan)
         offered = privacy.users_may_change_visibility and bool(plan.kept_online)
         handed, deleted = await self._account.list_fates(user)
-        retention = self._facts.backup_retention()
+        retention = await self._facts.backup_retention()
         return SelfDeletionImpact(
             recipes_kept_online=len(plan.kept_online),
             recipes_to_household=len(plan.to_household),

@@ -9,16 +9,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - The Storage and backup tab switches the file store: new uploads go to the chosen store at once and every other file moves there in the background, with progress, a list of files that could not be moved, and a check of every file against its checksum.
+- Backups through Ark, the backup sidecar shared by the DELOARTS web apps: the database and the files of every store every night, a dump before every migration, a weekly restore test, optional encryption and a cloud copy. The Storage and backup tab shows Ark's state, runs and backups, starts a backup, restore test or verification, and edits the schedule and retention. Ark's problems are mailed to the alert recipients. A restore runs Ark's one-shot `ark-restore` service (docs/OPERATIONS.md section 3).
 
 ### Changed
 
+- **`ARK_TOKEN`, `ARK_SECRET_KEY` and `ARK_DB_PASSWORD` are required in the env file** (docs/OPERATIONS.md section 2.5). The backend's entrypoint takes a dump through Ark before it migrates a database that holds data, and refuses to migrate without Ark unless `CUISINE_SKIP_PRE_MIGRATION_DUMP=true`.
+- The privacy statement draft and the deletion dialogs name Ark's schedule and retention, and say that the files are backed up with the database.
+- The storage switch pauses the backups while files move, and is refused while Ark cannot pause.
 - The active file store is kept in the database. `STORAGE__PROVIDER` only picks the store of a new database; an existing instance keeps the store it uses now.
 - The backend serves every file itself, also from SeaweedFS, which now stays on the internal network.
 - **`LOCAL_STORAGE__BASE_DIR` is now `STORAGE__LOCAL_DIR`.** The compose file sets it; an installation that set the old name in its env file must rename it.
 - The S3 store is called `s3`; `STORAGE__PROVIDER=seaweedfs` still works.
 
+### Fixed
+
+- A new `files` volume belonged to root, so the backend could not write the `local` store on a fresh installation. The image now creates `/app/files` for its own user.
+
 ### Removed
 
+- The `backup` sidecar with its `backups` and `backup_control` volumes, **Back up now**, the restore guidance, the `BACKUP__*`, `BACKUP_DIR`, `BACKUP_KEEP_DAYS` and `BACKUP_HOUR` keys, and the backup warnings of the Storage and backup tab. Existing dumps stay in the old volume or directory until removed by hand.
 - The storage command line (`storage copy`, `verify`, `remove-source`), the presigned file URLs, `STORAGE__PUBLIC_ENDPOINT_URL`, `STORAGE__USE_SSL`, `STORAGE__PRESIGNED_URL_SECONDS` and the `/objects/` location of the frontend's nginx.
 
 ## [0.4.0] - 2026-12-13

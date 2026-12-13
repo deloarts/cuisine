@@ -524,7 +524,7 @@ def get_delete_own_account(
         verifier=platform_deps.passkey_verifier(),
         tokens=platform_deps.tokens(),
         replay=replay,
-        facts=platform_deps.get_instance_facts(),
+        facts=platform_deps.instance_facts(c.platform.db),
         uow=c.uow,
         events=c.platform.webhooks,
     )

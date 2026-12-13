@@ -118,48 +118,20 @@ async def test_guard_checks_every_resolved_address() -> None:
 # ── Storage ───────────────────────────────────────────────────────────
 
 
-def test_postgres_provider_with_fresh_backup_only_warns_to_copy_backups_off() -> None:
-    warnings = storage_warnings(
-        provider="postgres",
-        endpoint_url=None,
-        backups_visible=True,
-        newest_backup=NOW - timedelta(hours=3),
-        now=NOW,
-    )
-    assert warnings == [StorageWarning.BACKUPS_ON_DATABASE_HOST]
+def test_the_database_store_earns_no_warning() -> None:
+    assert storage_warnings(provider="postgres", endpoint_url=None) == []
 
 
-def test_local_provider_warns_about_host_and_backup() -> None:
-    warnings = storage_warnings(
-        provider="local", endpoint_url=None, backups_visible=False, newest_backup=None, now=NOW
-    )
-    assert warnings == [
-        StorageWarning.FILES_ON_DATABASE_HOST,
-        StorageWarning.FILES_NOT_IN_BACKUP,
-        StorageWarning.BACKUPS_NOT_VISIBLE,
-    ]
+def test_the_local_store_is_on_the_database_host() -> None:
+    warnings = storage_warnings(provider="local", endpoint_url=None)
+    assert warnings == [StorageWarning.FILES_ON_DATABASE_HOST]
 
 
 def test_bundled_seaweedfs_is_on_the_database_host_but_a_remote_one_is_not() -> None:
-    bundled = storage_warnings(
-        provider="s3",
-        endpoint_url="http://seaweedfs:8333",
-        backups_visible=True,
-        newest_backup=NOW - timedelta(days=3),
-        now=NOW,
-    )
-    remote = storage_warnings(
-        provider="s3",
-        endpoint_url="https://s3.example.com",
-        backups_visible=True,
-        newest_backup=None,
-        now=NOW,
-    )
-    assert StorageWarning.FILES_ON_DATABASE_HOST in bundled
-    assert StorageWarning.BACKUP_STALE in bundled
-    assert StorageWarning.FILES_ON_DATABASE_HOST not in remote
-    assert StorageWarning.NO_BACKUP_YET in remote
-    assert StorageWarning.FILES_NOT_IN_BACKUP in remote
+    bundled = storage_warnings(provider="s3", endpoint_url="http://seaweedfs:8333")
+    remote = storage_warnings(provider="s3", endpoint_url="https://s3.example.com")
+    assert bundled == [StorageWarning.FILES_ON_DATABASE_HOST]
+    assert remote == []
 
 
 def _settings(**storage: object) -> Settings:

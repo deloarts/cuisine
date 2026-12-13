@@ -3,7 +3,6 @@ defaults) and Notifications tabs: webhooks, the banner and in-app notices."""
 
 from collections.abc import Sequence
 from io import BytesIO
-from pathlib import Path
 from typing import Any
 
 import httpx
@@ -13,7 +12,6 @@ from PIL import Image
 from src.bootstrap.webhook_worker import deliver_once
 from src.platform.adapters.inbound.api import deps
 from src.platform.adapters.outbound.external.webhook.target_guard import WebhookTargetGuard
-from src.platform.infrastructure.config.settings import cfg
 from src.platform.ports.outbound.webhook_sender import WebhookSendResult
 from tests.integration.conftest import CSRF
 from tests.integration.conftest import MakeUser
@@ -84,25 +82,17 @@ async def test_admin_readings_need_read_settings(
         assert (await other_client.get(f"{WEB}{path}")).status_code == 403
 
 
-async def test_storage_readings_and_backups(
-    admin: httpx.AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_storage_readings(admin: httpx.AsyncClient) -> None:
     await admin.post(f"{WEB}/files", headers=CSRF, files={"file": ("a.png", _png(), "image/png")})
-    unseen = (await admin.get(f"{WEB}/admin/storage")).json()
-    assert unseen["provider"] == "postgres"
-    assert unseen["provider_reachable"] is True
-    assert unseen["database"]["dialect"] == "sqlite"
-    assert unseen["files"]["count"] == 1
-    assert unseen["files"]["by_kind"][0]["kind"] == "image"
-    assert unseen["warnings"] == ["backups_not_visible"]
-
-    (tmp_path / "cuisine-20261121-030000.dump").write_bytes(b"dump")
-    monkeypatch.setattr(cfg.backup, "dir", str(tmp_path))
-    seen = (await admin.get(f"{WEB}/admin/storage")).json()
-    assert seen["backups"]["visible"] is True
-    assert seen["backups"]["files"][0]["name"] == "cuisine-20261121-030000.dump"
-    assert "backups_not_visible" not in seen["warnings"]
-    assert "backups_on_database_host" in seen["warnings"]
+    storage = (await admin.get(f"{WEB}/admin/storage")).json()
+    assert storage["provider"] == "postgres"
+    assert storage["provider_reachable"] is True
+    assert storage["database"]["dialect"] == "sqlite"
+    assert storage["files"]["count"] == 1
+    assert storage["files"]["by_kind"][0]["kind"] == "image"
+    # The backups' own problems come from Ark (test_backups.py).
+    assert storage["warnings"] == []
+    assert "backups" not in storage
 
 
 # ── General settings and branding ─────────────────────────────────────

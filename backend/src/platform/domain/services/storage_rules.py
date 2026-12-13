@@ -1,9 +1,6 @@
-"""Which warnings the storage and backup state earns, adapted from glados's
-backup rules."""
+"""Which warnings the storage state earns."""
 
 import ipaddress
-from datetime import datetime
-from datetime import timedelta
 from urllib.parse import urlparse
 
 from src.platform.domain.value_objects.storage_warning import StorageWarning
@@ -11,8 +8,6 @@ from src.platform.domain.value_objects.storage_warning import StorageWarning
 # Host names that put an object store on the database's own machine: the
 # bundled SeaweedFS by its service name, and the loopback names.
 _ON_HOST_NAMES = frozenset({"seaweedfs", "localhost"})
-# A nightly dump plus slack for a slow run.
-STALE_AFTER = timedelta(hours=26)
 
 
 def files_on_database_host(provider: str, endpoint_url: str | None) -> bool:
@@ -29,25 +24,8 @@ def files_on_database_host(provider: str, endpoint_url: str | None) -> bool:
     return False
 
 
-def storage_warnings(
-    *,
-    provider: str,
-    endpoint_url: str | None,
-    backups_visible: bool,
-    newest_backup: datetime | None,
-    now: datetime,
-) -> list[StorageWarning]:
-    warnings: list[StorageWarning] = []
+def storage_warnings(*, provider: str, endpoint_url: str | None) -> list[StorageWarning]:
+    """The backups themselves are Ark's; it reports their problems."""
     if files_on_database_host(provider, endpoint_url):
-        warnings.append(StorageWarning.FILES_ON_DATABASE_HOST)
-    if provider != "postgres":
-        warnings.append(StorageWarning.FILES_NOT_IN_BACKUP)
-    if not backups_visible:
-        warnings.append(StorageWarning.BACKUPS_NOT_VISIBLE)
-        return warnings
-    if newest_backup is None:
-        warnings.append(StorageWarning.NO_BACKUP_YET)
-    elif now - newest_backup > STALE_AFTER:
-        warnings.append(StorageWarning.BACKUP_STALE)
-    warnings.append(StorageWarning.BACKUPS_ON_DATABASE_HOST)
-    return warnings
+        return [StorageWarning.FILES_ON_DATABASE_HOST]
+    return []

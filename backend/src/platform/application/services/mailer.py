@@ -24,8 +24,8 @@ from src.platform.ports.outbound.repositories.settings_repository import ISettin
 
 ALERT_TITLES: dict[AlertKind, dict[str, str]] = {
     AlertKind.BACKUP_FAILED: {
-        "en-GB": "The database backup failed",
-        "de-AT": "Die Datenbanksicherung ist fehlgeschlagen",
+        "en-GB": "A backup problem needs attention",
+        "de-AT": "Ein Problem mit den Sicherungen braucht Aufmerksamkeit",
     },
     AlertKind.WEBHOOK_DISABLED: {
         "en-GB": "A webhook was switched off",

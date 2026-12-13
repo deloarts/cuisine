@@ -12,6 +12,7 @@ An ADR records one decision that shapes the code: the situation that forced it, 
 | [0004](0004-secret-encryption-at-rest.md) | Encrypt readable secrets at rest with a dedicated key | accepted |
 | [0005](0005-openvue-ui-library.md) | OpenVue as the UI component library | accepted |
 | [0006](0006-storage-switch-in-the-admin-area.md) | The active file store lives in the database and is switched in the admin area | accepted |
+| [0007](0007-backups-through-ark.md) | Backups run in Ark, the shared backup sidecar, not in a sidecar of Cuisine's own | accepted |
 
 ## writing a new ADR
 

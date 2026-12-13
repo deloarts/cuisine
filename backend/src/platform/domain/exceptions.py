@@ -348,13 +348,24 @@ class NoticeNotFoundError(NotFoundError):
 # ── Operations ────────────────────────────────────────────────────────
 
 
-class BackupAlreadyRequestedError(ConflictError):
-    """A backup was requested and the sidecar has not picked it up yet."""
+class BackupsDisabledError(ConflictError):
+    """ARK_URL is not set, so this server has no backup service."""
 
 
-class BackupControlUnavailableError(ServiceUnavailableError):
-    """The backup sidecar's control directory is not set up, so "back up
-    now" cannot reach it."""
+class BackupServiceUnavailableError(ServiceUnavailableError):
+    """Ark did not answer or failed; its own words go to the log."""
+
+
+class BackupRunInProgressError(ConflictError):
+    """Ark runs another backup, restore test or verification."""
+
+
+class BackupPausedError(ConflictError):
+    """Ark's backups are paused while the files change place."""
+
+
+class BackupNotFoundError(NotFoundError):
+    """Ark knows no run or source with this id."""
 
 
 class MaintenanceModeError(ServiceUnavailableError):

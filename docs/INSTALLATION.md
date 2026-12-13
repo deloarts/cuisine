@@ -10,7 +10,7 @@ How to set up a new Cuisine instance from the release images. It takes a Linux h
 
 ## 1 requirements
 
-- A Linux host with Docker Engine 24 or newer and the Compose plugin v2.20 or newer, on x86-64 or 64-bit ARM. The images are published for linux/amd64 and linux/arm64 under the same tags, so a Raspberry Pi 4 or 5 with a 64-bit OS pulls its own; a 32-bit OS is not supported. On a Raspberry Pi, a good SD card carries the household load for years; a USB SSD is faster and survives power cuts better. Either way, keep the nightly dumps on another device (`BACKUP_DIR`), since dumps on the same card fail with it.
+- A Linux host with Docker Engine 24 or newer and the Compose plugin v2.20 or newer, on x86-64 or 64-bit ARM. The images are published for linux/amd64 and linux/arm64 under the same tags, so a Raspberry Pi 4 or 5 with a 64-bit OS pulls its own; a 32-bit OS is not supported. On a Raspberry Pi, a good SD card carries the household load for years; a USB SSD is faster and survives power cuts better. Either way, copy the backups to another device ([OPERATIONS.md section 2.4](OPERATIONS.md#24-copying-backups-off-the-host)), since backups on the same card fail with it.
 - A domain name for the instance, served over https. Browsers only allow passkeys on https (and on localhost), and the backend refuses to start in production with a plain-http `DOMAIN`.
 - About 1 GB of RAM and enough disk for the database, which holds the photos too.
 
@@ -22,7 +22,7 @@ Copy `docker-compose.yml` and `.env.example` to a directory on the host, for exa
 python3 scripts/create_stack_env.py --domain https://cuisine.example.com --admin-mail you@example.com
 ```
 
-The script fills in a database password, the signing key, the encryption key and the first administrator's password, and prints that password once. Without a checkout, copy `.env.example` to `.env` and fill in the same values by hand; `openssl rand -hex 32` makes a key. The backend refuses to start with any sample value left in (`backend/src/platform/infrastructure/config/boot_guard.py`).
+The script fills in a database password, the signing key, the encryption key, the first administrator's password and the three keys of Ark, the backup sidecar (`ARK_TOKEN`, `ARK_SECRET_KEY`, `ARK_DB_PASSWORD`), and prints the administrator's password once. Without a checkout, copy `.env.example` to `.env` and fill in the same values by hand; `openssl rand -hex 32` makes a key. The backend refuses to start with any sample value left in (`backend/src/platform/infrastructure/config/boot_guard.py`).
 
 Keep a copy of `SECURITY__ENCRYPTION_KEY` somewhere apart from the server: the database stores TOTP secrets and the SMTP password encrypted with it, so a restored backup needs the same key.
 
@@ -35,7 +35,7 @@ docker compose up -d
 docker compose ps
 ```
 
-The backend applies pending migrations before it starts its workers, then seeds the system account from the `INIT__` values: the first start creates it, every later start syncs it back to them. The frontend listens on `127.0.0.1:8080` by default (`FRONTEND_BIND`, `FRONTEND_PORT`).
+The backend sets up Ark's database role and applies pending migrations before it starts its workers (on an existing database Ark takes a dump first), then seeds the system account from the `INIT__` values: the first start creates it, every later start syncs it back to them. The frontend listens on `127.0.0.1:8080` by default (`FRONTEND_BIND`, `FRONTEND_PORT`).
 
 ## 4 put it on the internet
 

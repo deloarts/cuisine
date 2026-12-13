@@ -47,8 +47,8 @@ MAIL_TEMPLATE_SPECS: dict[MailTemplateKind, MailTemplateSpec] = {
             "instance_name": "Cuisine",
             "domain": _SAMPLE_DOMAIN,
             "alert": "backup_failed",
-            "title": "The nightly backup failed",
-            "details": "pg_dump exited with an error at 03:00 UTC.",
+            "title": "A backup problem needs attention",
+            "details": "backup_failed: The last nightly backup failed.",
         },
     ),
     MailTemplateKind.USER_CREATED: MailTemplateSpec(

@@ -61,43 +61,11 @@ class FileReadingResponse(ResponseSchema):
     by_kind: list[FileKindCountResponse]
 
 
-class BackupFileResponse(ResponseSchema):
-    name: str
-    size_bytes: int
-    created: datetime
-
-
-class BackupReadingResponse(ResponseSchema):
-    visible: bool
-    keep_days: int
-    hour_utc: int
-    newest: datetime | None
-    files: list[BackupFileResponse]
-
-
 class StorageStatusResponse(ResponseSchema):
     # postgres, local or s3
     provider: str
     provider_reachable: bool
     database: DatabaseReadingResponse
     files: FileReadingResponse
-    backups: BackupReadingResponse
-    # files_on_database_host, files_not_in_backup, backups_not_visible,
-    # no_backup_yet, backup_stale, backups_on_database_host
+    # files_on_database_host; the backups' own problems come from Ark
     warnings: list[str]
-    # "Back up now": whether the sidecar is reachable, whether a request is
-    # waiting, and the sidecar's last run (scheduled or manual).
-    backup_now_available: bool
-    backup_requested: bool
-    last_run: "BackupRunStatusResponse | None"
-
-
-class BackupRunStatusResponse(ResponseSchema):
-    trigger: str
-    started: datetime
-    finished: datetime | None
-    ok: bool | None
-    file: str | None
-
-
-StorageStatusResponse.model_rebuild()

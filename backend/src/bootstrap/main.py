@@ -20,6 +20,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from starlette.routing import Route
 
+from src.bootstrap.backups import start_backup_loop
+from src.bootstrap.backups import stop_backup_loop
 from src.bootstrap.cookbook_hooks import register_cookbook_hooks
 from src.bootstrap.cookbook_seed import ensure_cookbook_resources
 from src.bootstrap.migrations import upgrade_to_head
@@ -74,6 +76,7 @@ from src.platform.adapters.inbound.api.schemas.misc_schema import HealthResponse
 from src.platform.adapters.inbound.api.v1.admin_router import router as admin_router
 from src.platform.adapters.inbound.api.v1.admin_system_router import router as admin_system_router
 from src.platform.adapters.inbound.api.v1.auth_router import router as auth_router
+from src.platform.adapters.inbound.api.v1.backups_router import router as backups_router
 from src.platform.adapters.inbound.api.v1.files_router import router as files_router
 from src.platform.adapters.inbound.api.v1.me_router import router as me_router
 from src.platform.adapters.inbound.api.v1.notifications_router import router as notifications_router
@@ -129,11 +132,13 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     # Every process runs a storage mover; the lease in the database lets one
     # work at a time, and another takes a run over when this process ends.
     start_storage_mover()
+    start_backup_loop()
     webhook_worker = start_webhook_worker()
     nightly = start_nightly_jobs()
     shopping = start_shopping_jobs()
     peer_channels = start_peer_channel_worker()
     yield
+    await stop_backup_loop()
     await stop_storage_mover()
     for task in (peer_channels, shopping, nightly, webhook_worker):
         await stop_worker(task)
@@ -153,6 +158,7 @@ def build_web_router() -> APIRouter:
     web.include_router(settings_router)
     web.include_router(admin_system_router)
     web.include_router(storage_router)
+    web.include_router(backups_router)
     web.include_router(notifications_router)
     web.include_router(peers_router)
     web.include_router(files_router)

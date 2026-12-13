@@ -236,6 +236,7 @@ export default {
       passkey_removed: 'Passkey entfernt',
       settings_changed: 'Einstellungen geändert',
       storage_switched: 'Speicher gewechselt',
+      backup_settings_changed: 'Sicherungseinstellungen geändert',
       peer_invitation_created: 'Einladung zum Verbinden erstellt',
       peer_invitation_revoked: 'Einladung zum Verbinden widerrufen',
       peer_paired: 'Instanz verbunden',

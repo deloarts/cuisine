@@ -42,19 +42,6 @@ class AlertResponse(ResponseSchema):
     description: str
 
 
-class BackupRunResponse(ResponseSchema):
-    trigger: str
-    started: datetime
-    finished: datetime | None
-    ok: bool | None
-    file: str | None
-
-
-class RestoreStepResponse(ResponseSchema):
-    text: str
-    command: str | None
-
-
 class LogEntryResponse(ResponseSchema):
     time: datetime
     level: str

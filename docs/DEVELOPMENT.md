@@ -39,6 +39,8 @@ Sign in at http://localhost:5173 as `system` with the `INIT__PASSWORD` of `.env.
 
 `docker compose -f docker-compose.dev.yml --env-file .env.dev up -d` runs everything in containers instead, with hot reload for both halves and Mailpit on http://localhost:8025 to catch outgoing mail (mail server `mailpit`, port 1025, no encryption).
 
+Backups run in Ark, the shared backup sidecar ([OPERATIONS.md section 2](OPERATIONS.md#2-storage-and-backups)). Without `ARK_URL` the backend runs without them and the Storage and backup tab says so. `docker compose -f docker-compose.dev.yml --env-file .env.dev --profile ark up -d ark` starts a dev Ark on http://localhost:8086; set the `ARK_` lines of `.env.dev.example` in `.env.dev` and restart the backend. With the host dev loop Ark backs up the database only, as it cannot see the host's files folder.
+
 | Service | URL |
 | ------- | --- |
 | Frontend | http://localhost:5173 |

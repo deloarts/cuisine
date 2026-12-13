@@ -96,20 +96,20 @@ class StorageSettings(BaseModel):
         return bool(self.endpoint_url and self.access_key and self.secret_key)
 
 
-class BackupSettings(BaseModel):
-    """What the backend knows about the backup sidecar, so the admin area can
-    show its state. The sidecar does the work; the backend only reads the
-    directory it writes to, mounted read-only. An empty dir means the
-    backend cannot see the backups."""
+class ArkSettings(BaseModel):
+    """The connection to Ark, the backup sidecar.
 
-    dir: str = ""
-    keep_days: int = 14
-    # The UTC hour of the nightly dump.
-    hour: int = 3
-    # A small directory the backend and the sidecar share, read-write: the
-    # backend drops a request file there for "back up now", the sidecar
-    # writes the status of its last run. Empty switches "back up now" off.
-    control_dir: str = ""
+    Read from Ark's own env keys (ARK_URL, ARK_TOKEN, ARK_DB_PASSWORD), which
+    the app's env file shares with the `ark` service. An empty `url` turns
+    every backup feature off, which only development may do."""
+
+    url: str = ""
+    token: str | None = None
+    db_password: str | None = None
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.url)
 
 
 class Settings(BaseSettings):
@@ -135,7 +135,15 @@ class Settings(BaseSettings):
     redis: RedisSettings
     init: InitSettings
     storage: StorageSettings = StorageSettings()
-    backup: BackupSettings = BackupSettings()
+    # Ark's keys are flat (ARK_URL, not ARK__URL), as Ark's own documentation
+    # names them.
+    ark_url: str = ""
+    ark_token: str | None = None
+    ark_db_password: str | None = None
+
+    @property
+    def ark(self) -> ArkSettings:
+        return ArkSettings(url=self.ark_url, token=self.ark_token, db_password=self.ark_db_password)
 
 
 cfg = Settings()

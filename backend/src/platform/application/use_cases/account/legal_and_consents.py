@@ -203,12 +203,12 @@ class ManageLegal:
         features = await self._settings.get_features()
         agents = await self._settings.get_agents()
         mail = await self._settings.get_mail()
-        backups = self._facts.backup_retention()
+        backups = await self._facts.backup_retention()
         return PrivacyFacts(
             instance_name=general.instance_name,
             storage_provider=(await self._active_storage.get()).value,
             backup_keep_days=backups.keep_days,
-            backup_hour_utc=self._facts.backup_hour_utc(),
+            backup_hour_utc=await self._facts.backup_hour_utc(),
             security_log_days=retention.security_log_days,
             agent_calls_days=retention.agent_calls_days,
             webhook_deliveries_days=retention.webhook_deliveries_days,
