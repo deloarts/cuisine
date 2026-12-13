@@ -1218,7 +1218,7 @@ files = [
 
 [package.dependencies]
 cffi = [
-    {version = ">=2.0.0", markers = "python_full_version < \"3.15.0\" and platform_python_implementation != \"PyPy\""},
+    {version = ">=2.0.0", markers = "platform_python_implementation != \"PyPy\""},
     {version = ">=2.1.1", markers = "python_full_version >= \"3.15.0\" and platform_python_implementation != \"PyPy\""},
 ]
 
@@ -2689,7 +2689,7 @@ description = "C parser in Python"
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
-markers = "platform_python_implementation != \"PyPy\" and implementation_name != \"PyPy\""
+markers = "implementation_name != \"PyPy\" and platform_python_implementation != \"PyPy\""
 files = [
     {file = "pycparser-3.12-py3-none-any.whl", hash = "sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"},
     {file = "pycparser-3.12.tar.gz", hash = "sha256:f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6"},
@@ -3619,14 +3619,14 @@ referencing = "*"
 
 [[package]]
 name = "types-psutil"
-version = "7.2.2.20261111"
+version = "7.2.2.20261206"
 description = "Typing stubs for psutil"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
 files = [
-    {file = "types_psutil-7.2.2.20261111-py3-none-any.whl", hash = "sha256:054f7b635fc908d3d27e49e8d274fbfed115a1a859f2edeae17519c0238286a1"},
-    {file = "types_psutil-7.2.2.20261111.tar.gz", hash = "sha256:d677119c44fb80cc9be41d8ac731f08bf89974bb1daa49b6688665a9d7224f42"},
+    {file = "types_psutil-7.2.2.20261206-py3-none-any.whl", hash = "sha256:fbcc8aae1e196d4c46d6f71d65af7a43b457be92fe51fb5360d72794c648c4e5"},
+    {file = "types_psutil-7.2.2.20261206.tar.gz", hash = "sha256:a65f97235ac33751c85cee0c5679f6aa4e70fb874b2913f6ded27e44a8b0c6b7"},
 ]
 
 [[package]]
@@ -3759,7 +3759,7 @@ description = "Fast implementation of asyncio event loop on top of libuv"
 optional = false
 python-versions = ">=3.8.1"
 groups = ["main"]
-markers = "platform_python_implementation != \"PyPy\" and sys_platform != \"win32\" and sys_platform != \"cygwin\""
+markers = "sys_platform != \"win32\" and sys_platform != \"cygwin\" and platform_python_implementation != \"PyPy\""
 files = [
     {file = "uvloop-0.23.0-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:ce17bc317d089f361b33521654c13e30eacfd3d2034fd34e613ca9c51c969686"},
     {file = "uvloop-0.23.0-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:53c2c5d7e2024e46776c2d90e6c637d01102126b61aaf5faa5edaf05f8b5722a"},
@@ -4080,4 +4080,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.13"
-content-hash = "bdefc6775101ae28fc02d6f0d0fcf1e5ceaa9f31a546839c8122fc00e5a19678"
+content-hash = "5f5afa8578ef232e27ccbb49fad90db585489c5dadb4a17bff1e43fe8afcf754"
