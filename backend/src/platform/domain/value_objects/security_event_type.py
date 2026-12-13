@@ -40,6 +40,7 @@ class SecurityEventType(StrValueEnum):
     PASSKEY_ADDED = "passkey_added"
     PASSKEY_REMOVED = "passkey_removed"
     SETTINGS_CHANGED = "settings_changed"
+    STORAGE_SWITCHED = "storage_switched"
     PEER_INVITATION_CREATED = "peer_invitation_created"
     PEER_INVITATION_REVOKED = "peer_invitation_revoked"
     PEER_PAIRED = "peer_paired"

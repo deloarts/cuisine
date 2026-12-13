@@ -178,12 +178,12 @@ def _storage(provider: str, locale: str) -> str:
         return {
             "postgres": "in der Datenbank der Instanz, gemeinsam mit allen anderen Daten",
             "local": "als Dateien auf einem Datenträger des Servers, getrennt von der Datenbank",
-            "seaweedfs": "in einem Objektspeicher (S3-Schnittstelle), getrennt von der Datenbank",
+            "s3": "in einem Objektspeicher (S3-Schnittstelle), getrennt von der Datenbank",
         }.get(provider, provider)
     return {
         "postgres": "in the instance's database, together with all other data",
         "local": "as files on a disk of the server, apart from the database",
-        "seaweedfs": "in an object store (S3 API), apart from the database",
+        "s3": "in an object store (S3 API), apart from the database",
     }.get(provider, provider)
 
 

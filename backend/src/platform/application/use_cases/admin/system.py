@@ -1,14 +1,18 @@
 """The Host and the Storage and backup readings of the admin area."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from uuid import UUID
 
+from src.platform.application.use_cases.admin.storage import UsabilityCache
+from src.platform.domain.entities.storage import StorageProvider
 from src.platform.domain.services.storage_rules import storage_warnings
 from src.platform.domain.value_objects.storage_warning import StorageWarning
 from src.platform.ports.outbound.backup_control import BackupRunStatus
 from src.platform.ports.outbound.backup_control import IBackupControl
 from src.platform.ports.outbound.file_content_store import IFileContentStore
 from src.platform.ports.outbound.repositories.settings_repository import ISettingsRepository
+from src.platform.ports.outbound.storage_moves import IActiveStorage
 from src.platform.ports.outbound.system_readings import BackupReading
 from src.platform.ports.outbound.system_readings import DatabaseReading
 from src.platform.ports.outbound.system_readings import FileReading
@@ -82,32 +86,36 @@ class ReadStorageStatus:
         *,
         stats: IStorageStatsReader,
         backups: IBackupReader,
-        content: IFileContentStore,
+        active: IActiveStorage,
+        stores: Mapping[StorageProvider, IFileContentStore],
+        usability: UsabilityCache,
         endpoint_url: str | None,
         control: IBackupControl | None = None,
     ) -> None:
         self._stats = stats
         self._backups = backups
-        self._content = content
+        self._active = active
+        self._stores = stores
+        self._usability = usability
         self._endpoint = endpoint_url
         self._control = control
 
     async def run(self) -> StorageStatus:
+        provider = await self._active.get()
         try:
-            await self._content.check()
-            reachable = True
+            reachable = await self._usability.usable(self._stores[provider])
         except Exception:
             reachable = False
         backups = await self._backups.read()
         newest = max((b.created for b in backups.files), default=None)
         return StorageStatus(
-            provider=self._content.provider,
+            provider=provider.value,
             provider_reachable=reachable,
             database=await self._stats.database(),
             files=await self._stats.files(),
             backups=backups,
             warnings=storage_warnings(
-                provider=self._content.provider,
+                provider=provider.value,
                 endpoint_url=self._endpoint,
                 backups_visible=backups.visible,
                 newest_backup=newest,

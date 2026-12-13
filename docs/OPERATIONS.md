@@ -4,8 +4,8 @@ How to keep a Cuisine instance running: backups, restores, updates, recovery and
 
 - [1 what holds the state](#1-what-holds-the-state)
 - [2 storage and backups](#2-storage-and-backups)
-  - [2.1 storage providers](#21-storage-providers)
-  - [2.2 moving files to another provider](#22-moving-files-to-another-provider)
+  - [2.1 stores](#21-stores)
+  - [2.2 moving files to another store](#22-moving-files-to-another-store)
   - [2.3 backups](#23-backups)
   - [2.4 copying backups off the host](#24-copying-backups-off-the-host)
 - [3 restore](#3-restore)
@@ -18,40 +18,31 @@ How to keep a Cuisine instance running: backups, restores, updates, recovery and
 
 ## 1 what holds the state
 
-Postgres holds accounts, settings, recipes, the security log and, with the default `postgres` storage provider, every uploaded photo and document ([ADR 0002](adr/0002-file-storage-providers.md)). Redis holds only login throttling counters, short-lived replay claims and live update messages, which may be lost at any time. With the default provider a database dump plus `SECURITY__ENCRYPTION_KEY` is therefore a complete backup; with the `local` or `seaweedfs` provider the file volume needs its own backup (section 2.1).
+Postgres holds accounts, settings, recipes, the security log and, while the `postgres` store holds them, every uploaded photo and document ([ADR 0006](adr/0006-storage-switch-in-the-admin-area.md)). Redis holds only login throttling counters, short-lived replay claims and live update messages, which may be lost at any time. While every file is in the `postgres` store a database dump plus `SECURITY__ENCRYPTION_KEY` is therefore a complete backup; files in the `local` or `s3` store need their own backup (section 2.1).
 
 ## 2 storage and backups
 
-The admin area's **Storage and backup** tab shows the active provider, the database and file sizes, the newest dumps and warnings for the setup below.
+The admin area's **Storage and backup** tab shows the database and file sizes, the stores with the storage switch, the newest dumps and warnings for the setup below.
 
-### 2.1 storage providers
+### 2.1 stores
 
-`STORAGE__PROVIDER` in the env file picks where the bytes of uploaded files go; the metadata always stays in Postgres. The exact rules are in [reference/file-storage.md section 4](reference/file-storage.md#4-storage-providers).
+The bytes of uploaded files go to one of three stores; the metadata always stays in Postgres. Which store takes new uploads is kept in the database and switched in the admin area (section 2.2). `STORAGE__PROVIDER` in the env file only picks the store a new database starts with. The exact rules are in [reference/file-storage.md section 4](reference/file-storage.md#4-stores).
 
-| Provider | Where | In the nightly dump | Pick it when |
-| -------- | ----- | ------------------- | ------------ |
+| Store | Where | In the nightly dump | Pick it when |
+| ----- | ----- | ------------------- | ------------ |
 | `postgres` (default) | the database | yes | a household instance; one dump is the whole state |
 | `local` | the `files` volume | no | the database should stay small and the machine's disks are backed up anyway |
-| `seaweedfs` | an S3 store, the bundled one with `--profile seaweedfs` | no | many photos, or an object store on other hardware |
+| `s3` | an S3 service, the bundled SeaweedFS with `--profile seaweedfs` | no | many photos, or an object store on other hardware |
 
-For the bundled SeaweedFS, set `SEAWEEDFS_ACCESS_KEY` and a `SEAWEEDFS_SECRET_KEY` of at least 24 characters, the same pair as `STORAGE__ACCESS_KEY` and `STORAGE__SECRET_KEY`, `STORAGE__ENDPOINT_URL=http://seaweedfs:8333` and `STORAGE__PUBLIC_ENDPOINT_URL` to the instance's own address, then start with `docker compose --profile seaweedfs up -d`. Browsers load files through the instance's address at `/objects/`, read-only.
+The connection settings come from the env file only and the tab shows them read-only: `STORAGE__LOCAL_DIR` for `local` (set by the compose file), and `STORAGE__ENDPOINT_URL`, `STORAGE__ACCESS_KEY` and `STORAGE__SECRET_KEY` (all three or none), `STORAGE__BUCKET_NAME` and `STORAGE__REGION` for `s3`. To change them, edit the env file (in Portainer the stack's env) and redeploy. For the bundled SeaweedFS, set `SEAWEEDFS_ACCESS_KEY` and a `SEAWEEDFS_SECRET_KEY` of at least 24 characters, the same pair as `STORAGE__ACCESS_KEY` and `STORAGE__SECRET_KEY`, and `STORAGE__ENDPOINT_URL=http://seaweedfs:8333`, then start with `docker compose --profile seaweedfs up -d`. SeaweedFS stays on the internal network; the backend serves every file itself.
 
-With `local` or `seaweedfs`, back up the `files` or `seaweedfs` volume, or the remote bucket, next to the dumps, and restore both together; the tab warns until then, and also when the files share the database's machine.
+Earlier versions read `LOCAL_STORAGE__BASE_DIR`, `STORAGE__PUBLIC_ENDPOINT_URL`, `STORAGE__USE_SSL` and `STORAGE__PRESIGNED_URL_SECONDS`, and called the S3 store `seaweedfs`. The first is now `STORAGE__LOCAL_DIR`, the others are gone, and `STORAGE__PROVIDER=seaweedfs` still means `s3`. The frontend's nginx no longer serves `/objects/`.
 
-### 2.2 moving files to another provider
+With files in `local` or `s3`, back up the `files` or `seaweedfs` volume, or the remote bucket, next to the dumps, and restore both together; the tab warns until then, and also when the files share the database's machine.
 
-Changing `STORAGE__PROVIDER` alone moves no file: files on the old provider become unreachable. Move them with the storage CLI, from the backend or the maintenance container:
+### 2.2 moving files to another store
 
-```bash
-docker compose exec backend /entrypoint.sh storage copy --to local
-# set STORAGE__PROVIDER=local in the env file, then
-docker compose up -d backend
-docker compose exec backend /entrypoint.sh storage copy --from postgres --to local
-docker compose exec backend /entrypoint.sh storage verify
-docker compose exec backend /entrypoint.sh storage remove-source --from postgres
-```
-
-`copy` checks every file against its hash on both sides and can run again; the second run catches files uploaded before the restart. `remove-source` deletes from the old provider only after `verify` found every file intact on the active one, and never touches the active provider. Take a dump on demand (section 2.3) first.
+In the Storage and backup tab, **Move files here** next to a store makes it the store of new uploads at once and moves every other file there in the background, with a progress bar. Every file stays visible while it moves: the backend serves each file from the store its row names, and a file changes store only once its copy was read back and matched its checksum. A file that cannot be moved stays where it is and is listed with the reason; **Move remaining files here** tries again. A restart of the backend resumes the move. **Check every file** reads every file from its store and compares its checksum, without changing anything. Moving needs `write:settings`; take a dump on demand (section 2.3) first.
 
 ### 2.3 backups
 

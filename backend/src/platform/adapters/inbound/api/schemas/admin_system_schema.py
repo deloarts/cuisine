@@ -76,7 +76,7 @@ class BackupReadingResponse(ResponseSchema):
 
 
 class StorageStatusResponse(ResponseSchema):
-    # postgres, local or seaweedfs
+    # postgres, local or s3
     provider: str
     provider_reachable: bool
     database: DatabaseReadingResponse

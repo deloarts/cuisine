@@ -8,6 +8,8 @@ guard are separate providers, so the test suite can swap them for the
 in-process versions.
 """
 
+import os
+import socket
 from collections.abc import AsyncIterator
 from collections.abc import Callable
 from functools import cache
@@ -33,6 +35,9 @@ from src.platform.adapters.outbound.external.system.service_probe import Service
 from src.platform.adapters.outbound.external.webhook.httpx_sender import HttpxWebhookSender
 from src.platform.adapters.outbound.external.webhook.target_guard import WebhookTargetGuard
 from src.platform.adapters.outbound.persistence.public_id_lookup import SqlAlchemyPublicIdResolver
+from src.platform.adapters.outbound.persistence.repositories.active_storage import (
+    SqlAlchemyActiveStorage,
+)
 from src.platform.adapters.outbound.persistence.repositories.agent_call_repository import (
     SqlAlchemyAgentCallRepository,
 )
@@ -81,8 +86,17 @@ from src.platform.adapters.outbound.persistence.repositories.security_repositori
 from src.platform.adapters.outbound.persistence.repositories.settings_repository import (
     SqlAlchemySettingsRepository,
 )
+from src.platform.adapters.outbound.persistence.repositories.storage_move_repository import (
+    SqlAlchemyStorageMoveRepository,
+)
+from src.platform.adapters.outbound.persistence.repositories.storage_move_repository import (
+    SqlMoveDatabase,
+)
 from src.platform.adapters.outbound.persistence.repositories.storage_stats_repository import (
     SqlAlchemyStorageStatsReader,
+)
+from src.platform.adapters.outbound.persistence.repositories.stored_file_registry import (
+    SqlAlchemyStoredFileRegistry,
 )
 from src.platform.adapters.outbound.persistence.repositories.stored_file_repository import (
     SqlAlchemyStoredFileRepository,
@@ -101,7 +115,11 @@ from src.platform.adapters.outbound.persistence.repositories.webhook_repository 
 )
 from src.platform.adapters.outbound.persistence.session import SessionLocal
 from src.platform.adapters.outbound.persistence.unit_of_work import SqlAlchemyUnitOfWork
-from src.platform.adapters.outbound.storage.factory import active_content_store
+from src.platform.adapters.outbound.storage.factory import outside_stores
+from src.platform.adapters.outbound.storage.factory import storage_connection
+from src.platform.adapters.outbound.storage.factory import stores_for
+from src.platform.adapters.outbound.storage.hooks import NoMoveHook
+from src.platform.adapters.outbound.storage.hooks import NoSwitchGuard
 from src.platform.application.dto.context import RequestContext
 from src.platform.application.services.file_access import FileAccess
 from src.platform.application.services.login_session import LoginSession
@@ -110,6 +128,7 @@ from src.platform.application.services.peer_calls import PeerCalls
 from src.platform.application.services.peer_channel import PeerChannel
 from src.platform.application.services.peering_identity import PeeringIdentity
 from src.platform.application.services.security_audit import SecurityAudit
+from src.platform.application.services.storage_mover import StorageMover
 from src.platform.application.services.webhook_publisher import WebhookPublisher
 from src.platform.application.use_cases.account.avatar import ManageOwnAvatar
 from src.platform.application.use_cases.account.legal_and_consents import ManageLegal
@@ -134,6 +153,8 @@ from src.platform.application.use_cases.admin.security_events import ListSecurit
 from src.platform.application.use_cases.admin.settings import FeaturesSavedHook
 from src.platform.application.use_cases.admin.settings import ManageSettings
 from src.platform.application.use_cases.admin.settings import PrivacySavedHook
+from src.platform.application.use_cases.admin.storage import ManageStorage
+from src.platform.application.use_cases.admin.storage import UsabilityCache
 from src.platform.application.use_cases.admin.system import ReadHostStatus
 from src.platform.application.use_cases.admin.system import ReadStorageStatus
 from src.platform.application.use_cases.admin.tokens import ManageApiKeys
@@ -175,6 +196,7 @@ from src.platform.const import NAME
 from src.platform.const import THUMBNAIL_MAX_EDGE
 from src.platform.const import VERSION
 from src.platform.domain.entities.peer import Peer
+from src.platform.domain.entities.storage import StorageProvider
 from src.platform.infrastructure.config.settings import cfg
 from src.platform.infrastructure.instance_facts import ConfiguredInstanceFacts
 from src.platform.infrastructure.logging.logger import recent_logs
@@ -188,6 +210,7 @@ from src.platform.infrastructure.security.webauthn import WebAuthnVerifier
 from src.platform.ports.outbound.authorization_codes import IAuthorizationCodeStore
 from src.platform.ports.outbound.feature_switches import IFeatureSwitches
 from src.platform.ports.outbound.file_access import IFileAccess
+from src.platform.ports.outbound.file_content_store import IFileContentStore
 from src.platform.ports.outbound.health_data_eraser import IHealthDataEraser
 from src.platform.ports.outbound.instance_facts import IInstanceFacts
 from src.platform.ports.outbound.login_attempts import ILoginAttemptTracker
@@ -197,6 +220,8 @@ from src.platform.ports.outbound.peer_content import IPeerContentProvider
 from src.platform.ports.outbound.replay_guard import IReplayGuard
 from src.platform.ports.outbound.repositories.public_id_resolver import IPublicIdAccess
 from src.platform.ports.outbound.request_rate_limiter import IRequestRateLimiter
+from src.platform.ports.outbound.storage_moves import IStorageMoveHook
+from src.platform.ports.outbound.storage_moves import IStorageSwitchGuard
 from src.platform.ports.outbound.webhook_sender import IWebhookSender
 from src.platform.ports.outbound.webhook_sender import IWebhookTargetGuard
 from src.shared_kernel.domain.services.clock import now_utc
@@ -207,6 +232,11 @@ from src.shared_kernel.domain.services.clock import now_utc
 async def get_db() -> AsyncIterator[AsyncSession]:
     async with SessionLocal() as session:
         yield session
+
+
+def content_stores(db: AsyncSession) -> dict[StorageProvider, IFileContentStore]:
+    """Every file store, the `postgres` one on the request's session."""
+    return stores_for(db)
 
 
 class Platform:
@@ -224,7 +254,8 @@ class Platform:
         self.api_keys = SqlAlchemyApiKeyRepository(db)
         self.security_events = SqlAlchemySecurityEventRepository(db)
         self.settings = SqlAlchemySettingsRepository(db)
-        self.files = SqlAlchemyStoredFileRepository(db, active_content_store(db))
+        self.active_storage = SqlAlchemyActiveStorage(db, StorageProvider(cfg.storage.provider))
+        self.files = SqlAlchemyStoredFileRepository(db, content_stores(db), self.active_storage)
         self.agent_calls = SqlAlchemyAgentCallRepository(db)
         self.oauth_clients = SqlAlchemyOAuthClientRepository(db)
         self.oauth_grants = SqlAlchemyOAuthGrantRepository(db)
@@ -604,6 +635,7 @@ def manage_legal(p: Platform) -> ManageLegal:
         settings_repo=p.settings,
         user_repo=p.users,
         facts=instance_facts(),
+        active_storage=p.active_storage,
         audit=p.audit,
         uow=p.uow,
         on_published=privacy_state.forget,
@@ -710,7 +742,9 @@ def read_storage_status(p: Platform) -> ReadStorageStatus:
         backups=BackupDirectoryReader(
             cfg.backup.dir, keep_days=cfg.backup.keep_days, hour_utc=cfg.backup.hour
         ),
-        content=active_content_store(p.db),
+        active=p.active_storage,
+        stores=content_stores(p.db),
+        usability=storage_usability(),
         endpoint_url=cfg.storage.endpoint_url,
         control=backup_control(),
     )
@@ -718,6 +752,53 @@ def read_storage_status(p: Platform) -> ReadStorageStatus:
 
 def get_read_storage_status(p: Platform = Depends(get_platform)) -> ReadStorageStatus:
     return read_storage_status(p)
+
+
+# ── Storage switch ───────────────────────────────────────────────────
+
+
+@cache
+def storage_usability() -> UsabilityCache:
+    return UsabilityCache()
+
+
+def storage_switch_guard() -> IStorageSwitchGuard:
+    """Pauses the backups before a switch; lets every switch through while
+    no backup service is connected."""
+    return NoSwitchGuard()
+
+
+def storage_move_hook() -> IStorageMoveHook:
+    return NoMoveHook()
+
+
+@cache
+def storage_mover() -> StorageMover:
+    """This process's mover. Every gunicorn worker runs one; the lease in
+    `storage_moves` lets one work at a time."""
+    return StorageMover(
+        SqlMoveDatabase(SessionLocal, outside_stores(), StorageProvider(cfg.storage.provider)),
+        storage_move_hook(),
+        owner=f"{socket.gethostname()}:{os.getpid()}",
+    )
+
+
+def get_storage_mover() -> StorageMover:
+    return storage_mover()
+
+
+def get_manage_storage(p: Platform = Depends(get_platform)) -> ManageStorage:
+    return ManageStorage(
+        files=SqlAlchemyStoredFileRegistry(p.db),
+        moves=SqlAlchemyStorageMoveRepository(p.db),
+        stores=content_stores(p.db),
+        active=p.active_storage,
+        audit=p.audit,
+        connection=storage_connection(cfg.storage),
+        usability=storage_usability(),
+        guard=storage_switch_guard(),
+        uow=p.uow,
+    )
 
 
 def get_manage_webhooks(

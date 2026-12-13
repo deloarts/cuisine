@@ -12,10 +12,6 @@ case "$1" in
     shift
     exec python -m src.bootstrap.cli.admin "$@"
     ;;
-  storage)
-    shift
-    exec python -m src.bootstrap.cli.storage "$@"
-    ;;
   maintenance)
     exec sleep infinity
     ;;

@@ -1,6 +1,6 @@
 # 0002 file content goes to one of three storage providers, Postgres by default
 
-- Status: accepted
+- Status: superseded by 0006
 - Date: 2026-11-21
 
 ## context

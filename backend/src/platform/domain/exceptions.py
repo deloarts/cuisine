@@ -288,6 +288,32 @@ class FileTypeNotAcceptedError(UnsupportedFileTypeError):
     content does not match its declared type."""
 
 
+# ── Storage ───────────────────────────────────────────────────────────
+
+
+class StorageUnavailableError(InvalidInputError):
+    """The store asked for is not configured or does not answer."""
+
+
+class StorageMoveRunningError(ConflictError):
+    """A storage move or check runs already."""
+
+
+class StorageAlreadyActiveError(ConflictError):
+    """Every file is in this store already, and it takes the uploads."""
+
+
+class StorageSwitchHeldError(ServiceUnavailableError):
+    """The switch first pauses the backups, and the backup service could
+    not pause."""
+
+
+class MoveNotReady(Exception):
+    """Raised by a move hook that holds the storage move back, such as while
+    a backup runs. No domain error: the mover handles it and no request
+    sees it."""
+
+
 # ── Mail ──────────────────────────────────────────────────────────────
 
 

@@ -235,6 +235,7 @@ export default {
       passkey_added: 'Passkey added',
       passkey_removed: 'Passkey removed',
       settings_changed: 'Settings changed',
+      storage_switched: 'Storage switched',
       peer_invitation_created: 'Peering invitation created',
       peer_invitation_revoked: 'Peering invitation revoked',
       peer_paired: 'Instance paired',

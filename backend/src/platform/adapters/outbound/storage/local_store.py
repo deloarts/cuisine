@@ -1,25 +1,32 @@
 """
-The `local` provider: one file per variant below LOCAL_STORAGE__BASE_DIR,
-at `files/<public id>/<variant>`, a Docker volume in production. Writes go
-to a temporary name and are renamed into place, so a reader never sees half
-a file. The file system calls run in a worker thread.
+The `local` store: one file per variant below STORAGE__LOCAL_DIR, at
+`files/<public id>/<variant>`, a Docker volume in production. Writes go to a
+temporary name and are renamed into place, so a reader never sees half a
+file. The file system calls run in a worker thread.
 """
 
 import contextlib
 import os
+from collections.abc import AsyncIterable
+from collections.abc import AsyncIterator
 from pathlib import Path
+from typing import BinaryIO
 
 from anyio import to_thread
 
-from src.platform.ports.outbound.file_content_store import ContentRef
-from src.platform.ports.outbound.file_content_store import ContentUrl
+from src.platform.domain.entities.storage import ContentRef
+from src.platform.domain.entities.storage import StorageProvider
+from src.platform.ports.outbound.file_content_store import CHUNK_SIZE
 
 
 class LocalContentStore:
-    provider = "local"
+    provider = StorageProvider.LOCAL
+    in_transaction = False
+    configured = True
 
-    def __init__(self, base_dir: str) -> None:
+    def __init__(self, base_dir: str | Path, *, require_mount: bool = False) -> None:
         self._base = Path(base_dir).resolve()
+        self._require_mount = require_mount
 
     def _path(self, ref: ContentRef) -> Path:
         path = (self._base / ref.key).resolve()
@@ -29,19 +36,39 @@ class LocalContentStore:
             raise ValueError("Content key escapes the storage directory.")
         return path
 
-    async def put(self, ref: ContentRef, data: bytes, content_type: str) -> None:
-        path = self._path(ref)
+    async def put(self, ref: ContentRef, data: bytes) -> None:
+        async def single() -> AsyncIterator[bytes]:
+            yield data
 
-        def write() -> None:
+        await self.put_stream(ref, single())
+
+    async def put_stream(self, ref: ContentRef, chunks: AsyncIterable[bytes]) -> None:
+        path = self._path(ref)
+        partial = path.with_name(path.name + ".partial")
+
+        def begin() -> BinaryIO:
+            # A directory that is not the mounted volume would lose the file
+            # when the container is recreated, so nothing is written there.
+            self.check()
             path.parent.mkdir(parents=True, exist_ok=True)
-            partial = path.with_name(path.name + ".partial")
-            with partial.open("wb") as handle:
-                handle.write(data)
+            return partial.open("wb")
+
+        handle = await to_thread.run_sync(begin)
+        try:
+            async for chunk in chunks:
+                await to_thread.run_sync(handle.write, chunk)
+
+            def finish() -> None:
                 handle.flush()
                 os.fsync(handle.fileno())
-            partial.replace(path)
+                handle.close()
+                partial.replace(path)
 
-        await to_thread.run_sync(write)
+            await to_thread.run_sync(finish)
+        finally:
+            # Only a failed write leaves the partial file behind.
+            handle.close()
+            await to_thread.run_sync(lambda: partial.unlink(missing_ok=True))
 
     async def get(self, ref: ContentRef) -> bytes | None:
         path = self._path(ref)
@@ -54,6 +81,28 @@ class LocalContentStore:
 
         return await to_thread.run_sync(read)
 
+    async def open(self, ref: ContentRef) -> AsyncIterator[bytes] | None:
+        path = self._path(ref)
+
+        def begin() -> BinaryIO | None:
+            try:
+                return path.open("rb")
+            except FileNotFoundError:
+                return None
+
+        handle = await to_thread.run_sync(begin)
+        if handle is None:
+            return None
+        return self._chunks(handle)
+
+    @staticmethod
+    async def _chunks(handle: BinaryIO) -> AsyncIterator[bytes]:
+        try:
+            while chunk := await to_thread.run_sync(handle.read, CHUNK_SIZE):
+                yield chunk
+        finally:
+            handle.close()
+
     async def delete(self, ref: ContentRef) -> None:
         path = self._path(ref)
 
@@ -65,19 +114,20 @@ class LocalContentStore:
 
         await to_thread.run_sync(remove)
 
-    async def exists(self, ref: ContentRef) -> bool:
-        path = self._path(ref)
-        return await to_thread.run_sync(path.is_file)
+    async def usable(self) -> bool:
+        try:
+            await to_thread.run_sync(self.check)
+        except OSError:
+            return False
+        return True
 
-    def url_for(
-        self, ref: ContentRef, *, file_name: str, content_type: str, inline: bool
-    ) -> ContentUrl | None:
-        return None
-
-    async def check(self) -> None:
-        def probe() -> None:
-            self._base.mkdir(parents=True, exist_ok=True)
-            if not os.access(self._base, os.W_OK):
-                raise OSError(f"{self._base} is not writable.")
-
-        await to_thread.run_sync(probe)
+    def check(self) -> None:
+        """Creates the directory and raises when the server cannot write to
+        it. In the image the directory must also be a mounted volume, because
+        files written into the container's own layer vanish when it is
+        recreated."""
+        self._base.mkdir(parents=True, exist_ok=True)
+        if self._require_mount and not os.path.ismount(self._base):
+            raise OSError(f"{self._base} is not a mounted volume")
+        if not os.access(self._base, os.W_OK):
+            raise OSError(f"{self._base} is not writable")

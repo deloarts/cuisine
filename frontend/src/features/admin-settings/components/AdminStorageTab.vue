@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
  * Where the data lives and how big it is: the database and its largest
- * tables, the stored files by kind, and the nightly backups the backup
- * sidecar writes, as far as the backend can see them, with the steps to
- * restore one.
+ * tables, the stored files by kind, the stores with the storage switch, and
+ * the nightly backups the backup sidecar writes, as far as the backend can
+ * see them, with the steps to restore one.
  */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -17,6 +17,7 @@ import {
   type StorageStatus,
 } from '@/features/admin-settings/api/system'
 import { formatBytes } from '@/features/admin-settings/format'
+import StorageSwitchSection from '@/features/admin-settings/components/StorageSwitchSection.vue'
 import { Permission } from '@/core/auth/permissions'
 import { useAppToast } from '@/core/composables/useAppToast'
 import { useCurrentUserStore } from '@/core/stores/currentUserStore'
@@ -112,16 +113,6 @@ onMounted(() => {
         </template>
         <template v-else>{{ BLANK }}</template>
       </p>
-      <p class="text-muted">
-        <template v-if="storage">
-          {{ t('adminArea.storage.provider', { name: storage.provider }) }}
-          <Tag
-            :value="storage.provider_reachable ? t('adminArea.storage.reachable') : t('adminArea.storage.unreachable')"
-            :severity="storage.provider_reachable ? 'success' : 'danger'"
-          />
-        </template>
-        <template v-else>{{ BLANK }}</template>
-      </p>
       <ul class="rows">
         <li v-for="kind in storage?.files.by_kind ?? []" :key="kind.kind" class="row">
           <span>{{ kind.kind }}</span>
@@ -129,6 +120,7 @@ onMounted(() => {
         </li>
       </ul>
     </section>
+    <StorageSwitchSection @changed="load" />
     <section class="block">
       <div class="section-head">
         <h3 class="panel-title">{{ t('adminArea.storage.backups') }}</h3>
@@ -188,7 +180,6 @@ onMounted(() => {
         <li>{{ t('adminArea.storage.restore2') }}</li>
         <li>{{ t('adminArea.storage.restore3') }}</li>
       </ol>
-      <p class="field-hint">{{ t('adminArea.storage.moveHint') }}</p>
       <p class="field-hint">{{ t('adminArea.storage.restoreDocs') }}</p>
     </section>
   </div>

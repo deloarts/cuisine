@@ -37,6 +37,8 @@
 # Maintenance (--profile maintenance): a do-nothing sidecar for running the
 # recovery commands without a host shell (docs/OPERATIONS.md).
 #
+# SeaweedFS (--profile seaweedfs): the bundled S3 service for the `s3` store.
+#
 # Cloudflare Tunnel (--profile cloudflare): publishes the frontend without
 # opening a port on the host (docs/INSTALLATION.md).
 # ─────────────────────────────────────────────────────────────
@@ -71,8 +73,10 @@ services:
       BACKUP__KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
       BACKUP__HOUR: ${BACKUP_HOUR:-3}
       BACKUP__CONTROL_DIR: /backup-control
-      # Where the `local` storage provider writes (STORAGE__PROVIDER=local).
-      LOCAL_STORAGE__BASE_DIR: /app/files
+      # Where the `local` store writes. It must be the mounted volume, or
+      # the backend refuses to write there.
+      STORAGE__LOCAL_DIR: /app/files
+      STORAGE__LOCAL_REQUIRE_MOUNT: "true"
     volumes:
       - ${BACKUP_DIR:-backups}:/backups:ro
       - files:/app/files
@@ -101,12 +105,6 @@ services:
     restart: "no"
     env_file: ${ENV_FILE:-.env}
     command: maintenance
-    environment:
-      LOCAL_STORAGE__BASE_DIR: /app/files
-    # The same file volume as the backend, so the storage CLI can move
-    # files from here.
-    volumes:
-      - files:/app/files
     depends_on:
       postgres:
         condition: service_healthy
@@ -114,8 +112,8 @@ services:
       - internal
 
   # ─── Postgres ───────────────────────────────────────────────
-  # Holds everything; with the default `postgres` storage provider also the
-  # uploaded images and documents (docs/adr/0002-file-storage-providers.md),
+  # Holds everything; while the `postgres` store is active also the
+  # uploaded images and documents (docs/adr/0006-storage-switch-in-the-admin-area.md),
   # so then its volume and the nightly dumps below are the whole state of
   # the instance.
   postgres:
@@ -230,10 +228,10 @@ services:
     logging: *logging
 
   # ─── SeaweedFS (optional, --profile seaweedfs) ──────────────
-  # An S3 API for the `seaweedfs` storage provider. The backend writes over
-  # the internal network; browsers read through the frontend's nginx at
-  # /objects/ (GET and HEAD only), with presigned URLs. seaweedfs-check
-  # refuses to start the profile with a missing or sample secret.
+  # An S3 service for the `s3` store, on the internal network only: the
+  # backend reads and writes it and serves every file itself, so no browser
+  # ever reaches it. seaweedfs-check refuses to start the profile with a
+  # missing or sample secret.
   seaweedfs-check:
     image: redis:7-alpine@sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf
     profiles: [ seaweedfs ]
@@ -246,6 +244,7 @@ services:
     command:
       - >-
         if [ -z "$$SEAWEEDFS_ACCESS_KEY" ] || [ "$$SEAWEEDFS_SECRET_KEY" = "change_me" ]
+        || [ "$${SEAWEEDFS_SECRET_KEY#<}" != "$$SEAWEEDFS_SECRET_KEY" ]
         || [ "$${#SEAWEEDFS_SECRET_KEY}" -lt 24 ]; then
         echo "The seaweedfs profile needs SEAWEEDFS_ACCESS_KEY and a SEAWEEDFS_SECRET_KEY of at least 24 characters that is not the sample value (docs/OPERATIONS.md section 2.1)." >&2;
         exit 1; fi
@@ -257,7 +256,7 @@ services:
     depends_on:
       seaweedfs-check:
         condition: service_completed_successfully
-    # Only the `objects` bucket exists, the one nginx serves.
+    # Only the `objects` bucket exists.
     command: mini -dir=/data -bucket=objects -s3.autoCreateBucket=false -admin.ui=false
     environment:
       AWS_ACCESS_KEY_ID: ${SEAWEEDFS_ACCESS_KEY:-}
@@ -272,7 +271,6 @@ services:
       start_period: 20s
     networks:
       - internal
-      - external
     logging: *logging
 
   # ─── Frontend ───────────────────────────────────────────────

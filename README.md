@@ -18,7 +18,7 @@ Cuisine comes batteries-included: a fresh instance starts with 622 ingredients i
 - **Sharing.** Recipe visibility per recipe, optional public recipe pages, `.cui` export and import, and pairing with other Cuisine instances to share recipes and catalogue suggestions.
 - **AI agents.** An MCP server lets Claude, ChatGPT and other agents import recipes from websites or PDFs as drafts, and search and read the cookbook ([docs/MCP_INTEGRATION.md](docs/MCP_INTEGRATION.md)).
 - **Accounts and security.** Groups with freely chosen permissions, passwords with two-factor authentication, passkeys, personal access tokens, API keys and a security log.
-- **Administration.** Branding, mail, webhooks, banners and notices, legal pages and consents, a log viewer, maintenance mode and backups. Photos are stored in the database as WebP without location data, so one database dump is the whole instance.
+- **Administration.** Branding, mail, webhooks, banners and notices, legal pages and consents, a log viewer, maintenance mode and backups. Photos are stored as WebP without location data, in the database by default, so one database dump is the whole instance; the admin area moves them to a files volume or an S3 store in the background.
 
 ![A short tour from the recipe list through a recipe with scaled servings and cook mode to the meal plan, the shopping list and the ingredient catalogue](docs/assets/cuisine-tour.webp)
 

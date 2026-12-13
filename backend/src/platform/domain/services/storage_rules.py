@@ -18,7 +18,7 @@ STALE_AFTER = timedelta(hours=26)
 def files_on_database_host(provider: str, endpoint_url: str | None) -> bool:
     if provider == "local":
         return True
-    if provider == "seaweedfs" and endpoint_url:
+    if provider == "s3" and endpoint_url:
         host = (urlparse(endpoint_url).hostname or "").lower()
         if host in _ON_HOST_NAMES:
             return True

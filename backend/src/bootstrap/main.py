@@ -35,6 +35,9 @@ from src.bootstrap.seed import ensure_instance_id
 from src.bootstrap.seed import ensure_system_user
 from src.bootstrap.shopping_jobs import start_shopping_jobs
 from src.bootstrap.startup_lock import startup_lock
+from src.bootstrap.storage import ensure_storage
+from src.bootstrap.storage import start_storage_mover
+from src.bootstrap.storage import stop_storage_mover
 from src.bootstrap.webhook_events import register_cookbook_webhook_events
 from src.bootstrap.webhook_worker import start_webhook_worker
 from src.bootstrap.worker_loop import stop_worker
@@ -83,6 +86,7 @@ from src.platform.adapters.inbound.api.v1.peering_router import router as peerin
 from src.platform.adapters.inbound.api.v1.peers_router import router as peers_router
 from src.platform.adapters.inbound.api.v1.resolve_router import router as resolve_router
 from src.platform.adapters.inbound.api.v1.settings_router import router as settings_router
+from src.platform.adapters.inbound.api.v1.storage_router import router as storage_router
 from src.platform.adapters.inbound.api.v1.surface_routers import key_router
 from src.platform.adapters.inbound.api.v1.surface_routers import pat_router
 from src.platform.adapters.inbound.api.v1.surface_routers import public_router
@@ -120,12 +124,17 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             await ensure_default_groups()
         await ensure_instance_id()
         await ensure_cookbook_resources()
+        await ensure_storage()
     log.info("%s %s started.", NAME, VERSION)
+    # Every process runs a storage mover; the lease in the database lets one
+    # work at a time, and another takes a run over when this process ends.
+    start_storage_mover()
     webhook_worker = start_webhook_worker()
     nightly = start_nightly_jobs()
     shopping = start_shopping_jobs()
     peer_channels = start_peer_channel_worker()
     yield
+    await stop_storage_mover()
     for task in (peer_channels, shopping, nightly, webhook_worker):
         await stop_worker(task)
     await close_redis()
@@ -143,6 +152,7 @@ def build_web_router() -> APIRouter:
     web.include_router(admin_router)
     web.include_router(settings_router)
     web.include_router(admin_system_router)
+    web.include_router(storage_router)
     web.include_router(notifications_router)
     web.include_router(peers_router)
     web.include_router(files_router)

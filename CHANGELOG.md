@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The Storage and backup tab switches the file store: new uploads go to the chosen store at once and every other file moves there in the background, with progress, a list of files that could not be moved, and a check of every file against its checksum.
+
+### Changed
+
+- The active file store is kept in the database. `STORAGE__PROVIDER` only picks the store of a new database; an existing instance keeps the store it uses now.
+- The backend serves every file itself, also from SeaweedFS, which now stays on the internal network.
+- **`LOCAL_STORAGE__BASE_DIR` is now `STORAGE__LOCAL_DIR`.** The compose file sets it; an installation that set the old name in its env file must rename it.
+- The S3 store is called `s3`; `STORAGE__PROVIDER=seaweedfs` still works.
+
+### Removed
+
+- The storage command line (`storage copy`, `verify`, `remove-source`), the presigned file URLs, `STORAGE__PUBLIC_ENDPOINT_URL`, `STORAGE__USE_SSL`, `STORAGE__PRESIGNED_URL_SECONDS` and the `/objects/` location of the frontend's nginx.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

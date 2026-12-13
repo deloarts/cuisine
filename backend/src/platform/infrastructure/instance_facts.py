@@ -12,8 +12,5 @@ class ConfiguredInstanceFacts:
     def backup_retention(self, deleted_on: date | None = None) -> BackupRetention:
         return backup_retention(cfg.backup.keep_days, deleted_on or now_utc().date())
 
-    def storage_provider(self) -> str:
-        return cfg.storage.provider
-
     def backup_hour_utc(self) -> int:
         return cfg.backup.hour

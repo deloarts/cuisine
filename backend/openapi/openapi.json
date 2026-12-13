@@ -5730,6 +5730,104 @@
         ]
       }
     },
+    "/api/v1/web/admin/storage/stores": {
+      "get": {
+        "tags": [
+          "admin-storage"
+        ],
+        "summary": "Read Stores",
+        "operationId": "read_stores_api_v1_web_admin_storage_stores_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageSwitchStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/web/admin/storage/switch": {
+      "post": {
+        "tags": [
+          "admin-storage"
+        ],
+        "summary": "Switch Storage",
+        "operationId": "switch_storage_api_v1_web_admin_storage_switch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorageSwitchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageSwitchStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/web/admin/storage/check": {
+      "post": {
+        "tags": [
+          "admin-storage"
+        ],
+        "summary": "Check Storage",
+        "operationId": "check_storage_api_v1_web_admin_storage_check_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageSwitchStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/web/admin/webhooks/events": {
       "get": {
         "tags": [
@@ -7113,9 +7211,6 @@
           },
           "304": {
             "description": "Not Modified"
-          },
-          "307": {
-            "description": "Temporary Redirect"
           },
           "422": {
             "description": "Validation Error",
@@ -15232,9 +15327,6 @@
           "304": {
             "description": "Not Modified"
           },
-          "307": {
-            "description": "Temporary Redirect"
-          },
           "404": {
             "description": "Not Found"
           },
@@ -15663,9 +15755,6 @@
           "304": {
             "description": "Not Modified"
           },
-          "307": {
-            "description": "Temporary Redirect"
-          },
           "404": {
             "description": "Not Found"
           },
@@ -15726,9 +15815,6 @@
           },
           "304": {
             "description": "Not Modified"
-          },
-          "307": {
-            "description": "Temporary Redirect"
           },
           "404": {
             "description": "Not Found"
@@ -22199,6 +22285,49 @@
         "title": "MirrorView",
         "description": "A mirror of a recipe a paired instance shares with this one. It is\nread only; `source_url` opens it at its source."
       },
+      "MoveFailureReason": {
+        "type": "string",
+        "enum": [
+          "missing",
+          "read_failed",
+          "write_failed",
+          "verify_failed",
+          "hash_mismatch"
+        ],
+        "title": "MoveFailureReason",
+        "description": "Why a file stayed on its old store or failed the check. The log has\nthe details."
+      },
+      "MoveFailureResponse": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/MoveFailureReason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "label",
+          "reason"
+        ],
+        "title": "MoveFailureResponse"
+      },
+      "MoveStatus": {
+        "type": "string",
+        "enum": [
+          "running",
+          "finished",
+          "superseded"
+        ],
+        "title": "MoveStatus"
+      },
       "MyHouseholdResponse": {
         "properties": {
           "household": {
@@ -27325,6 +27454,14 @@
         ],
         "title": "RetentionSettingsSchema"
       },
+      "RunKind": {
+        "type": "string",
+        "enum": [
+          "move",
+          "check"
+        ],
+        "title": "RunKind"
+      },
       "SecurityEventOutcome": {
         "type": "string",
         "enum": [
@@ -27474,6 +27611,7 @@
           "passkey_added",
           "passkey_removed",
           "settings_changed",
+          "storage_switched",
           "peer_invitation_created",
           "peer_invitation_revoked",
           "peer_paired",
@@ -29123,6 +29261,156 @@
         ],
         "title": "StepView"
       },
+      "StorageConnectionResponse": {
+        "properties": {
+          "local_dir": {
+            "type": "string",
+            "title": "Local Dir"
+          },
+          "endpoint_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint Url"
+          },
+          "bucket": {
+            "type": "string",
+            "title": "Bucket"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "access_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Key"
+          },
+          "secret_configured": {
+            "type": "boolean",
+            "title": "Secret Configured"
+          }
+        },
+        "type": "object",
+        "required": [
+          "local_dir",
+          "endpoint_url",
+          "bucket",
+          "region",
+          "access_key",
+          "secret_configured"
+        ],
+        "title": "StorageConnectionResponse",
+        "description": "The store settings from the environment, shown read-only; never the\nsecret."
+      },
+      "StorageMoveResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RunKind"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StorageProvider"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/MoveStatus"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "moved": {
+            "type": "integer",
+            "title": "Moved"
+          },
+          "remaining": {
+            "type": "integer",
+            "title": "Remaining"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/MoveFailureResponse"
+            },
+            "type": "array",
+            "title": "Failures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "target",
+          "status",
+          "started_at",
+          "finished_at",
+          "total",
+          "moved",
+          "remaining",
+          "current",
+          "failures"
+        ],
+        "title": "StorageMoveResponse"
+      },
+      "StorageProvider": {
+        "type": "string",
+        "enum": [
+          "postgres",
+          "local",
+          "s3"
+        ],
+        "title": "StorageProvider",
+        "description": "Where the bytes of a file live. `s3` is any S3 service, the bundled\nSeaweedFS by default."
+      },
       "StorageStatusResponse": {
         "properties": {
           "provider": {
@@ -29181,6 +29469,86 @@
           "last_run"
         ],
         "title": "StorageStatusResponse"
+      },
+      "StorageSwitchRequest": {
+        "properties": {
+          "provider": {
+            "$ref": "#/components/schemas/StorageProvider"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provider"
+        ],
+        "title": "StorageSwitchRequest"
+      },
+      "StorageSwitchStatusResponse": {
+        "properties": {
+          "active": {
+            "$ref": "#/components/schemas/StorageProvider"
+          },
+          "stores": {
+            "items": {
+              "$ref": "#/components/schemas/StoreResponse"
+            },
+            "type": "array",
+            "title": "Stores"
+          },
+          "connection": {
+            "$ref": "#/components/schemas/StorageConnectionResponse"
+          },
+          "move": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StorageMoveResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "active",
+          "stores",
+          "connection",
+          "move"
+        ],
+        "title": "StorageSwitchStatusResponse"
+      },
+      "StoreResponse": {
+        "properties": {
+          "provider": {
+            "$ref": "#/components/schemas/StorageProvider"
+          },
+          "files": {
+            "type": "integer",
+            "title": "Files"
+          },
+          "bytes": {
+            "type": "integer",
+            "title": "Bytes"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "usable": {
+            "type": "boolean",
+            "title": "Usable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "files",
+          "bytes",
+          "configured",
+          "usable"
+        ],
+        "title": "StoreResponse"
       },
       "StoredFileResponse": {
         "properties": {

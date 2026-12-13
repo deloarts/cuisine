@@ -32,6 +32,7 @@ from src.platform.ports.outbound.repositories.legal_repository import ILegalRepo
 from src.platform.ports.outbound.repositories.pat_repository import IPatRepository
 from src.platform.ports.outbound.repositories.settings_repository import ISettingsRepository
 from src.platform.ports.outbound.repositories.user_repository import IUserRepository
+from src.platform.ports.outbound.storage_moves import IActiveStorage
 from src.platform.ports.outbound.unit_of_work import IUnitOfWork
 from src.shared_kernel.domain.services.clock import now_utc
 
@@ -89,6 +90,7 @@ class ManageLegal:
         settings_repo: ISettingsRepository,
         user_repo: IUserRepository,
         facts: IInstanceFacts,
+        active_storage: IActiveStorage,
         audit: SecurityAudit,
         uow: IUnitOfWork,
         on_published: Callable[[], None] | None = None,
@@ -97,6 +99,7 @@ class ManageLegal:
         self._settings = settings_repo
         self._users = user_repo
         self._facts = facts
+        self._active_storage = active_storage
         self._audit = audit
         self._uow = uow
         self._on_published = on_published
@@ -203,7 +206,7 @@ class ManageLegal:
         backups = self._facts.backup_retention()
         return PrivacyFacts(
             instance_name=general.instance_name,
-            storage_provider=self._facts.storage_provider(),
+            storage_provider=(await self._active_storage.get()).value,
             backup_keep_days=backups.keep_days,
             backup_hour_utc=self._facts.backup_hour_utc(),
             security_log_days=retention.security_log_days,

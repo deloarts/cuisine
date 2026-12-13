@@ -34,9 +34,9 @@ The backend behind the admin area's Host, General, Storage and backup and Notifi
 
 ## 3 storage and backup
 
-1. `GET /api/v1/web/admin/storage` reports the active storage provider and whether it answers its check, the database size (and the largest tables on Postgres), file counts and bytes by kind, and the backup sidecar's dumps.
+1. `GET /api/v1/web/admin/storage` reports the active store and whether it answers, the database size (and the largest tables on Postgres), file counts and bytes by kind, and the backup sidecar's dumps. The stores, the storage switch and the check have their own routes under `/admin/storage` ([file-storage.md section 5](file-storage.md#5-the-storage-switch)), which the tab polls while a run is going.
 2. The backend sees the dumps through the `backups` volume mounted read-only at `BACKUP__DIR`; it never writes there. `BACKUP__KEEP_DAYS` and `BACKUP__HOUR` mirror the sidecar's settings for display. With `BACKUP__DIR` empty (the dev setup) the backups are not visible.
-3. The warnings, in the order `src/platform/domain/services/storage_rules.py` gives them: `files_on_database_host` (the `local` provider, or `seaweedfs` reached as `seaweedfs`, `localhost` or a loopback address), `files_not_in_backup` (any provider but `postgres`), `backups_not_visible`, and with visible backups `no_backup_yet` or `backup_stale` (the newest dump is older than 26 hours), then always `backups_on_database_host`, since the sidecar writes on the same machine.
+3. The warnings, in the order `src/platform/domain/services/storage_rules.py` gives them: `files_on_database_host` (the `local` store, or `s3` reached as `seaweedfs`, `localhost` or a loopback address), `files_not_in_backup` (any active store but `postgres`), `backups_not_visible`, and with visible backups `no_backup_yet` or `backup_stale` (the newest dump is older than 26 hours), then always `backups_on_database_host`, since the sidecar writes on the same machine.
 
 ## 4 general settings
 

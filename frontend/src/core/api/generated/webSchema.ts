@@ -3,7 +3,7 @@
  * Regenerate with: npm run generate:api-types
  *
  * Source: backend/openapi/openapi.json
- * Generated: 2026-12-13T16:27:16.845Z
+ * Generated: 2026-12-13T18:37:16.325Z
  */
 export interface paths {
     "/api/v1/auth/login": {
@@ -1696,6 +1696,57 @@ export interface paths {
         get: operations["read_storage_api_v1_web_admin_storage_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/storage/stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Stores */
+        get: operations["read_stores_api_v1_web_admin_storage_stores_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/storage/switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch Storage */
+        post: operations["switch_storage_api_v1_web_admin_storage_switch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/storage/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Storage */
+        post: operations["check_storage_api_v1_web_admin_storage_check_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6762,6 +6813,26 @@ export interface components {
             /** Unlinked Sub Recipes */
             unlinked_sub_recipes: components["schemas"]["MirrorUnlinkedSubRecipe"][];
         };
+        /**
+         * MoveFailureReason
+         * @description Why a file stayed on its old store or failed the check. The log has
+         *     the details.
+         * @enum {string}
+         */
+        MoveFailureReason: "missing" | "read_failed" | "write_failed" | "verify_failed" | "hash_mismatch";
+        /** MoveFailureResponse */
+        MoveFailureResponse: {
+            /** Item Id */
+            item_id: string;
+            /** Label */
+            label: string;
+            reason: components["schemas"]["MoveFailureReason"];
+        };
+        /**
+         * MoveStatus
+         * @enum {string}
+         */
+        MoveStatus: "running" | "finished" | "superseded";
         /** MyHouseholdResponse */
         MyHouseholdResponse: {
             household: components["schemas"]["HouseholdResponse"] | null;
@@ -8452,6 +8523,11 @@ export interface components {
             recipe_revisions_days: number;
         };
         /**
+         * RunKind
+         * @enum {string}
+         */
+        RunKind: "move" | "check";
+        /**
          * SecurityEventOutcome
          * @enum {string}
          */
@@ -8493,7 +8569,7 @@ export interface components {
          * SecurityEventType
          * @enum {string}
          */
-        SecurityEventType: "login" | "login_throttled" | "logout" | "password_confirmation" | "session_revoked" | "user_created" | "user_changed" | "user_deleted" | "user_deactivated" | "user_reactivated" | "user_permissions_changed" | "user_groups_changed" | "user_forced_logout" | "group_created" | "group_changed" | "group_deleted" | "pat_created" | "pat_revoked" | "api_key_created" | "api_key_revoked" | "password_changed" | "totp_enabled" | "totp_disabled" | "totp_reset" | "trusted_device_revoked" | "passkey_added" | "passkey_removed" | "settings_changed" | "peer_invitation_created" | "peer_invitation_revoked" | "peer_paired" | "peer_pairing_refused" | "peer_changed" | "peer_revoked" | "peer_auth_failed" | "oauth_client_registered" | "oauth_grant_approved" | "oauth_grant_denied" | "oauth_grant_revoked" | "oauth_token_reused";
+        SecurityEventType: "login" | "login_throttled" | "logout" | "password_confirmation" | "session_revoked" | "user_created" | "user_changed" | "user_deleted" | "user_deactivated" | "user_reactivated" | "user_permissions_changed" | "user_groups_changed" | "user_forced_logout" | "group_created" | "group_changed" | "group_deleted" | "pat_created" | "pat_revoked" | "api_key_created" | "api_key_revoked" | "password_changed" | "totp_enabled" | "totp_disabled" | "totp_reset" | "trusted_device_revoked" | "passkey_added" | "passkey_removed" | "settings_changed" | "storage_switched" | "peer_invitation_created" | "peer_invitation_revoked" | "peer_paired" | "peer_pairing_refused" | "peer_changed" | "peer_revoked" | "peer_auth_failed" | "oauth_client_registered" | "oauth_grant_approved" | "oauth_grant_denied" | "oauth_grant_revoked" | "oauth_token_reused";
         /** SecuritySettingsSchema */
         SecuritySettingsSchema: {
             /** Enforce Totp */
@@ -9053,6 +9129,60 @@ export interface components {
             /** Equipment */
             equipment: components["schemas"]["StepEquipmentView"][];
         };
+        /**
+         * StorageConnectionResponse
+         * @description The store settings from the environment, shown read-only; never the
+         *     secret.
+         */
+        StorageConnectionResponse: {
+            /** Local Dir */
+            local_dir: string;
+            /** Endpoint Url */
+            endpoint_url: string | null;
+            /** Bucket */
+            bucket: string;
+            /** Region */
+            region: string;
+            /** Access Key */
+            access_key: string | null;
+            /** Secret Configured */
+            secret_configured: boolean;
+        };
+        /** StorageMoveResponse */
+        StorageMoveResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["RunKind"];
+            target: components["schemas"]["StorageProvider"] | null;
+            status: components["schemas"]["MoveStatus"];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Total */
+            total: number;
+            /** Moved */
+            moved: number;
+            /** Remaining */
+            remaining: number;
+            /** Current */
+            current: string | null;
+            /** Failures */
+            failures: components["schemas"]["MoveFailureResponse"][];
+        };
+        /**
+         * StorageProvider
+         * @description Where the bytes of a file live. `s3` is any S3 service, the bundled
+         *     SeaweedFS by default.
+         * @enum {string}
+         */
+        StorageProvider: "postgres" | "local" | "s3";
         /** StorageStatusResponse */
         StorageStatusResponse: {
             /** Provider */
@@ -9069,6 +9199,30 @@ export interface components {
             /** Backup Requested */
             backup_requested: boolean;
             last_run: components["schemas"]["BackupRunStatusResponse"] | null;
+        };
+        /** StorageSwitchRequest */
+        StorageSwitchRequest: {
+            provider: components["schemas"]["StorageProvider"];
+        };
+        /** StorageSwitchStatusResponse */
+        StorageSwitchStatusResponse: {
+            active: components["schemas"]["StorageProvider"];
+            /** Stores */
+            stores: components["schemas"]["StoreResponse"][];
+            connection: components["schemas"]["StorageConnectionResponse"];
+            move: components["schemas"]["StorageMoveResponse"] | null;
+        };
+        /** StoreResponse */
+        StoreResponse: {
+            provider: components["schemas"]["StorageProvider"];
+            /** Files */
+            files: number;
+            /** Bytes */
+            bytes: number;
+            /** Configured */
+            configured: boolean;
+            /** Usable */
+            usable: boolean;
         };
         /** StoredFileResponse */
         StoredFileResponse: {
@@ -13449,6 +13603,79 @@ export interface operations {
             };
         };
     };
+    read_stores_api_v1_web_admin_storage_stores_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageSwitchStatusResponse"];
+                };
+            };
+        };
+    };
+    switch_storage_api_v1_web_admin_storage_switch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageSwitchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageSwitchStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_storage_api_v1_web_admin_storage_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageSwitchStatusResponse"];
+                };
+            };
+        };
+    };
     list_webhook_events_api_v1_web_admin_webhooks_events_get: {
         parameters: {
             query?: never;
@@ -14343,13 +14570,6 @@ export interface operations {
             };
             /** @description Not Modified */
             304: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Temporary Redirect */
-            307: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -18663,13 +18883,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Temporary Redirect */
-            307: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -18859,13 +19072,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Temporary Redirect */
-            307: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -18908,13 +19114,6 @@ export interface operations {
             };
             /** @description Not Modified */
             304: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Temporary Redirect */
-            307: {
                 headers: {
                     [name: string]: unknown;
                 };
