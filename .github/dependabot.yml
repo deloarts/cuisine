@@ -42,6 +42,14 @@ updates:
       frontend-security:
         applies-to: security-updates
         patterns: ["*"]
+    ignore:
+      # TypeScript 7 is the native compiler without the JavaScript API that
+      # vue-tsc and typescript-eslint load, so its major waits for both.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # The Node types follow the Node major in .nvmrc, not the newest release.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
