@@ -21,7 +21,7 @@ python = "^3.13"
 fastapi = "^0.162"
 uvicorn = {version = "^0.54", extras = ["standard"]}
 uvicorn-worker = "^0.4"
-gunicorn = ">=26.2,<27"
+gunicorn = ">=27.0.1,<28"
 
 # Database. SQLAlchemy's asyncio extension runs on greenlet.
 alembic = "^1.20.1"
@@ -39,7 +39,7 @@ pyjwt = "^2.10"
 python-multipart = "^0.0.32"
 pyotp = "^2.9"
 webauthn = "^3.0"
-cryptography = "^50.0"
+cryptography = "^51.0"
 
 # Login throttling, the TOTP replay guard and the live shopping list.
 redis = "^8.1"
