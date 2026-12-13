@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Cuisine runs on Postgres 18 instead of 16, on a new database volume. **An instance on 0.3 or earlier must move its data by hand before it updates**: a dump with the old stack and a restore into the new one, described in docs/OPERATIONS.md section 4.1. Without it the new stack starts on an empty database, while the old data stays in the old volume.
+
+### Removed
+
+- The Postgres client tools and the build-time compiler from the backend image, which never used them.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added

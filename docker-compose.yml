@@ -119,12 +119,16 @@ services:
   # so then its volume and the nightly dumps below are the whole state of
   # the instance.
   postgres:
-    image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
+    image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
     restart: unless-stopped
     command: ["postgres", "-c", "max_connections=60", "-c", "log_min_duration_statement=500"]
     env_file: ${ENV_FILE:-.env}
     volumes:
-      - postgres:/var/lib/postgresql/data
+      # Postgres 18 keeps its data in /var/lib/postgresql/18/docker and
+      # declares /var/lib/postgresql as its volume. The volume is named after
+      # the major, so a stack that still has a Postgres 16 volume never mounts
+      # it into the 18 server; docs/OPERATIONS.md section 4.1 moves the data.
+      - postgres18:/var/lib/postgresql
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
       interval: 5s
@@ -141,7 +145,7 @@ services:
   # docs/OPERATIONS.md. The dump holds the TOTP secrets and the SMTP
   # password encrypted, so a restore needs the same SECURITY__ENCRYPTION_KEY.
   backup:
-    image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
+    image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
     restart: unless-stopped
     env_file: ${ENV_FILE:-.env}
     environment:
@@ -330,7 +334,7 @@ networks:
           gateway: ${CUISINE_EXTERNAL_GATEWAY:-192.168.251.1}
 
 volumes:
-  postgres:
+  postgres18:
   redis:
   backups:
   files:

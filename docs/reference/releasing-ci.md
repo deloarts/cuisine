@@ -15,7 +15,7 @@ The CI jobs, the release workflow, the GHCR retention workflow and the release s
 | --- | ---- |
 | `backend` | ruff check and format, mypy strict, the OpenAPI snapshot check, the format schema check ([formats.md section 7](formats.md#7-schema-files-and-golden-fixtures)), pytest in parallel with coverage |
 | `backend-arm64` | pytest on linux/arm64 on a native arm64 runner: builds the backend Dockerfile's `dev` stage and runs the tests in it, mounted from the checkout. It runs only on pushes, which are the pushes to `release/**`; the release PR shares their commit, so it does not run there again |
-| `backend-migrations` | `alembic upgrade head`, `alembic check` and `alembic downgrade base` on an empty Postgres 16 service |
+| `backend-migrations` | `alembic upgrade head`, `alembic check` and `alembic downgrade base` on an empty Postgres 18 service |
 | `frontend` | `npm ci`, type-check, lint, unit tests, i18n parity, the API types check, the build |
 | `images` | builds both images for linux/amd64 and linux/arm64 without pushing, each platform natively on a runner of its own, so a broken Dockerfile or a dependency without an arm64 wheel fails the PR |
 | `gitleaks` | a secret scan over the full history with the pinned, checksum-verified binary, and a check that every tracked file starting with a shebang is committed executable (`100755`) |

@@ -150,7 +150,7 @@ jobs:
         working-directory: backend
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: cuisine_ci
           POSTGRES_PASSWORD: cuisine_ci

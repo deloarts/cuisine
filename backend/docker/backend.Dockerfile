@@ -7,13 +7,10 @@ FROM python:3.13-slim@sha256:7c61056e61ac89e852de05f3dc6fa51a6dd2181797bceed46aa
 
 WORKDIR /app
 
-# Build-scoped only: apt otherwise probes Dialog/Readline/Teletype and prints a
-# wall of "unable to initialize frontend" noise before falling back to this
-# anyway. An ENV would leak into the running container.
-ARG DEBIAN_FRONTEND=noninteractive
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
+# No compiler and no system libraries: every dependency in poetry.lock ships
+# a wheel for linux/amd64 and linux/arm64, and psycopg is the binary build
+# with its own libpq. A dependency that needs compiling fails this stage, and
+# with it the PR's image build, instead of growing the image unnoticed.
 
 # The same Poetry as CI (POETRY_VERSION in .github/workflows/ci.yml), the
 # version that wrote poetry.lock; bump both together.
@@ -29,9 +26,12 @@ RUN pip install --no-cache-dir "poetry==${POETRY_VERSION}" \
 # (uvicorn, alembic, python -m ...) run without a `poetry run` prefix,
 # same as prod.
 FROM builder AS dev
+# Build-scoped only: apt otherwise probes Dialog/Readline/Teletype and prints a
+# wall of "unable to initialize frontend" noise before falling back to this
+# anyway. An ENV would leak into the running container.
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl postgresql-client \
+    && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 RUN poetry install --no-root
 ENV PATH="/app/.venv/bin:$PATH"
@@ -52,16 +52,18 @@ USER cuisine
 EXPOSE 3000
 
 # ─── Prod stage ─────────────────────────────────────────────
-# Fresh base: no poetry, no pip toolchain, no gcc/libpq-dev -- just the
-# ready-made venv from the builder. curl serves the HEALTHCHECK and
-# postgresql-client provides pg_dump for manual dumps (and pulls in libpq5).
+# Fresh base: no poetry and no pip toolchain, just the ready-made venv from
+# the builder. curl serves the HEALTHCHECK. There is no Postgres client: the
+# backend never runs pg_dump, psql or pg_restore. Dumps run in the backup
+# sidecar and restores in the postgres container, whose tools always match
+# the server's major (docker-compose.yml).
 FROM python:3.13-slim@sha256:7c61056e61ac89e852de05f3dc6fa51a6dd2181797bceed46aa725dd7cb2cd3b AS prod
 
 WORKDIR /app
 
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl postgresql-client \
+    && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Same absolute path as in the builder, so the venv's shebangs and
