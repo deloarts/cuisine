@@ -29,7 +29,7 @@ from src.cookbook.ports.outbound.repositories.equipment_repository import Equipm
 from src.platform.adapters.outbound.persistence.repositories._common import parse_public_id
 
 
-def equipment_name_matches(search: str) -> CompoundSelect[tuple[int]]:
+def equipment_name_matches(search: str) -> CompoundSelect[int]:
     """The ids of equipment whose name or alias contains `search` in any
     locale, ignoring case."""
     pattern = contains_pattern(search)

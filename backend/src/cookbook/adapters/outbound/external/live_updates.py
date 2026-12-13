@@ -43,7 +43,7 @@ class RedisLivePublisher:
                     continue
         finally:
             await pubsub.unsubscribe(channel)
-            await pubsub.aclose()  # type: ignore[no-untyped-call]
+            await pubsub.aclose()
 
 
 class InMemoryLivePublisher:
