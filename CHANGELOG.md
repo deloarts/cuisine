@@ -6,9 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-13
+
+### Added
+
+- Nutrition for more base ingredients: Austrian and Italian flour types (W700, W1600, Tipo 00 and 0, Manitoba), spelt and rye flours, durum semolina and squid ink.
+
 ### Changed
 
 - Cuisine runs on Postgres 18 instead of 16, on a new database volume. **An instance on 0.3 or earlier must move its data by hand before it updates**: a dump with the old stack and a restore into the new one, described in docs/OPERATIONS.md section 4.1. Without it the new stack starts on an empty database, while the old data stays in the old volume.
+- On phones, dialogs show as rounded cards.
 
 ### Removed
 
