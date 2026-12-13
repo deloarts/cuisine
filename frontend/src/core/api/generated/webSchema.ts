@@ -3,7 +3,7 @@
  * Regenerate with: npm run generate:api-types
  *
  * Source: backend/openapi/openapi.json
- * Generated: 2026-12-04T10:34:13.763Z
+ * Generated: 2026-12-13T16:27:16.845Z
  */
 export interface paths {
     "/api/v1/auth/login": {
@@ -4738,6 +4738,7 @@ export interface components {
         Body_import_catalogue_api_v1_web_admin_catalogue_import_post: {
             /**
              * File
+             * Format: binary
              * @description A `cuisine-catalogue` JSON file.
              */
             file: string;
@@ -4754,13 +4755,17 @@ export interface components {
              * @enum {string}
              */
             locale: "en-GB" | "de-AT";
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_import_recipes_api_v1_web_recipes_import_post */
         Body_import_recipes_api_v1_web_recipes_import_post: {
             /**
              * File
+             * Format: binary
              * @description A `.cui` file or an older recipe archive.
              */
             file: string;
@@ -4774,6 +4779,7 @@ export interface components {
         Body_preview_catalogue_import_api_v1_web_admin_catalogue_import_preview_post: {
             /**
              * File
+             * Format: binary
              * @description A `cuisine-catalogue` JSON file.
              */
             file: string;
@@ -4782,23 +4788,33 @@ export interface components {
         Body_preview_import_api_v1_web_recipes_import_preview_post: {
             /**
              * File
+             * Format: binary
              * @description A `.cui` file or an older recipe archive.
              */
             file: string;
         };
         /** Body_replace_avatar_api_v1_web_users_me_avatar_put */
         Body_replace_avatar_api_v1_web_users_me_avatar_put: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_replace_user_avatar_api_v1_web_users__user_id__avatar_put */
         Body_replace_user_avatar_api_v1_web_users__user_id__avatar_put: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_file_api_v1_web_files_post */
         Body_upload_file_api_v1_web_files_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /**
