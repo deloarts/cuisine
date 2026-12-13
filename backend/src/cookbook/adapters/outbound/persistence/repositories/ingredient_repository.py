@@ -64,7 +64,7 @@ def _markers(values: list[str] | None) -> list[DietMarker]:
     return [DietMarker(v) for v in (values or []) if v in known]
 
 
-def name_matches(search: str) -> CompoundSelect[tuple[int]]:
+def name_matches(search: str) -> CompoundSelect[int]:
     """The ids of ingredients with a name or alias containing `search` in
     any locale, as a subquery."""
     pattern = contains_pattern(search)
@@ -355,14 +355,10 @@ class SqlAlchemyIngredientRepository:
                     )
                     .where(EquipmentTranslationModel.locale == locale)
                 )
-            )
-            .tuples()
-            .all()
+            ).all()
         )
         equipment_ids = dict(
-            (await self._db.execute(select(EquipmentModel.id, EquipmentModel.public_id)))
-            .tuples()
-            .all()
+            (await self._db.execute(select(EquipmentModel.id, EquipmentModel.public_id))).all()
         )
         for equipment_id, name in equipment_main.items():
             names.append(

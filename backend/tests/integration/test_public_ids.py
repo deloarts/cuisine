@@ -214,8 +214,10 @@ async def test_seeded_rows_get_the_deterministic_seed_id(resources: None) -> Non
         tags = (await db.execute(select(TagModel.seed_key, TagModel.public_id))).all()
     assert units and tags
     for key, public_id in units:
+        assert key is not None
         assert public_id == seeded_public_id("unit", key)
     for key, public_id in tags:
+        assert key is not None
         assert public_id == seeded_public_id("tag", key)
 
 
@@ -230,7 +232,9 @@ async def test_seeded_ingredients_get_the_deterministic_seed_id() -> None:
             )
         ).all()
     assert len(rows) > 100
-    assert all(public_id == seeded_public_id("ingredient", key) for key, public_id in rows)
+    for key, public_id in rows:
+        assert key is not None
+        assert public_id == seeded_public_id("ingredient", key)
 
 
 async def test_the_instance_id_is_created_once_and_never_changes(

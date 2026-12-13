@@ -104,7 +104,8 @@ class SqlAlchemyUsageRepository:
             )
             .group_by(column)
         )
-        return {int(item): int(n) for item, n in (await self._db.execute(stmt)).all()}
+        rows = (await self._db.execute(stmt)).all()
+        return {item: n for item, n in rows if item is not None}
 
     async def public_ids(self, kind: ResourceKind) -> dict[int, UUID]:
         model = _RESOURCES[kind]
