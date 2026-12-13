@@ -366,7 +366,7 @@ class SqlAlchemyRecipeRepository:
             RecipeModel.id.in_(by_declared),
         )
 
-    def _filtered(self, query: RecipeQuery) -> Select[tuple[RecipeModel]]:
+    def _filtered(self, query: RecipeQuery) -> Select[RecipeModel]:
         stmt = select(RecipeModel)
         visibility = RecipeModel.visibility
         if query.anonymous:
@@ -437,9 +437,7 @@ class SqlAlchemyRecipeRepository:
         aggregates that must count only what the viewer may see."""
         return self._filtered(query).with_only_columns(RecipeModel.id)
 
-    def _narrowed(
-        self, stmt: Select[tuple[RecipeModel]], query: RecipeQuery
-    ) -> Select[tuple[RecipeModel]]:
+    def _narrowed(self, stmt: Select[RecipeModel], query: RecipeQuery) -> Select[RecipeModel]:
         """Applies the query's filters to the recipes the viewer may see."""
         if query.search and query.search.strip():
             stmt = stmt.where(self._text_match(query.search))
