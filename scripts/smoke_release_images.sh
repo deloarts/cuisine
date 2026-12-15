@@ -87,6 +87,9 @@ SECURITY__ENCRYPTION_KEY=$(key)
 INIT__FULL_NAME=Smoke Test
 INIT__MAIL=smoke@example.com
 INIT__PASSWORD=$(key)
+ARK_TOKEN=$(key)
+ARK_SECRET_KEY=$(key)
+ARK_DB_PASSWORD=$(key)
 ENV
 
 # The release compose file names the images by tag; this override pins the
