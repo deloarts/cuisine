@@ -1500,7 +1500,7 @@
           "settings"
         ],
         "summary": "Read Backup Retention",
-        "description": "How long the nightly dumps keep deleted data, for every signed-in\nuser, since the deletion dialogs name it.",
+        "description": "How long the backups keep deleted data, for every signed-in user,\nsince the deletion dialogs name it.",
         "operationId": "read_backup_retention_api_v1_web_settings_backup_retention_get",
         "responses": {
           "200": {
@@ -1920,87 +1920,6 @@
             "description": "Successful Response",
             "content": {
               "text/html": {}
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/web/admin/backups/run": {
-      "post": {
-        "tags": [
-          "admin-system"
-        ],
-        "summary": "Back Up Now",
-        "description": "Asks the backup sidecar for a dump now; it starts within seconds.\n409 while a request is still waiting, 503 without the sidecar.",
-        "operationId": "back_up_now_api_v1_web_admin_backups_run_post",
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/web/admin/backups/restore-guidance": {
-      "get": {
-        "tags": [
-          "admin-system"
-        ],
-        "summary": "Read Restore Guidance",
-        "operationId": "read_restore_guidance_api_v1_web_admin_backups_restore_guidance_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "locale",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "en-GB",
-                "de-AT"
-              ],
-              "type": "string",
-              "default": "en-GB",
-              "title": "Locale"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RestoreStepResponse"
-                  },
-                  "title": "Response Read Restore Guidance Api V1 Web Admin Backups Restore Guidance Get"
-                }
-              }
             }
           },
           "422": {
@@ -5730,6 +5649,337 @@
         ]
       }
     },
+    "/api/v1/web/admin/storage/stores": {
+      "get": {
+        "tags": [
+          "admin-storage"
+        ],
+        "summary": "Read Stores",
+        "operationId": "read_stores_api_v1_web_admin_storage_stores_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageSwitchStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/web/admin/storage/switch": {
+      "post": {
+        "tags": [
+          "admin-storage"
+        ],
+        "summary": "Switch Storage",
+        "operationId": "switch_storage_api_v1_web_admin_storage_switch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorageSwitchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageSwitchStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/web/admin/storage/check": {
+      "post": {
+        "tags": [
+          "admin-storage"
+        ],
+        "summary": "Check Storage",
+        "operationId": "check_storage_api_v1_web_admin_storage_check_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageSwitchStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/web/admin/backups": {
+      "get": {
+        "tags": [
+          "admin-backups"
+        ],
+        "summary": "Read Backups",
+        "operationId": "read_backups_api_v1_web_admin_backups_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/web/admin/backups/config": {
+      "put": {
+        "tags": [
+          "admin-backups"
+        ],
+        "summary": "Update Backup Config",
+        "operationId": "update_backup_config_api_v1_web_admin_backups_config_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BackupConfigSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupConfigSchema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/web/admin/backups/runs": {
+      "post": {
+        "tags": [
+          "admin-backups"
+        ],
+        "summary": "Start Backup Run",
+        "operationId": "start_backup_run_api_v1_web_admin_backups_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BackupRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/web/admin/backups/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "admin-backups"
+        ],
+        "summary": "Read Backup Run",
+        "operationId": "read_backup_run_api_v1_web_admin_backups_runs__run_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9TZ:-]{1,40}$",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/web/admin/backups/sources/{source_id}/accept-shrink": {
+      "post": {
+        "tags": [
+          "admin-backups"
+        ],
+        "summary": "Accept Source Shrink",
+        "operationId": "accept_source_shrink_api_v1_web_admin_backups_sources__source_id__accept_shrink_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{1,32}$",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/web/admin/backups/cloud/test": {
+      "post": {
+        "tags": [
+          "admin-backups"
+        ],
+        "summary": "Test Backup Cloud",
+        "operationId": "test_backup_cloud_api_v1_web_admin_backups_cloud_test_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloudTestResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/web/admin/webhooks/events": {
       "get": {
         "tags": [
@@ -7113,9 +7363,6 @@
           },
           "304": {
             "description": "Not Modified"
-          },
-          "307": {
-            "description": "Temporary Redirect"
           },
           "422": {
             "description": "Validation Error",
@@ -15232,9 +15479,6 @@
           "304": {
             "description": "Not Modified"
           },
-          "307": {
-            "description": "Temporary Redirect"
-          },
           "404": {
             "description": "Not Found"
           },
@@ -15663,9 +15907,6 @@
           "304": {
             "description": "Not Modified"
           },
-          "307": {
-            "description": "Temporary Redirect"
-          },
           "404": {
             "description": "Not Found"
           },
@@ -15726,9 +15967,6 @@
           },
           "304": {
             "description": "Not Modified"
-          },
-          "307": {
-            "description": "Temporary Redirect"
           },
           "404": {
             "description": "Not Found"
@@ -16496,6 +16734,149 @@
         ],
         "title": "ApiKeyResponse"
       },
+      "ArkStatusResponse": {
+        "properties": {
+          "ark_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ark Version"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "healthy": {
+            "type": "boolean",
+            "title": "Healthy"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/ProblemResponse"
+            },
+            "type": "array",
+            "title": "Problems"
+          },
+          "running": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_success": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Success"
+          },
+          "last_restore_test_finished": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Restore Test Finished"
+          },
+          "last_restore_test_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Restore Test Ok"
+          },
+          "last_restore": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastRestoreResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paused": {
+            "$ref": "#/components/schemas/PauseResponse"
+          },
+          "sources_confirmed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources Confirmed"
+          },
+          "next_run": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Run"
+          },
+          "encryption": {
+            "$ref": "#/components/schemas/EncryptionResponse"
+          },
+          "cloud": {
+            "$ref": "#/components/schemas/CloudResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ark_version",
+          "configured",
+          "healthy",
+          "problems",
+          "running",
+          "last_run",
+          "last_success",
+          "last_restore_test_finished",
+          "last_restore_test_ok",
+          "last_restore",
+          "paused",
+          "sources_confirmed",
+          "next_run",
+          "encryption",
+          "cloud"
+        ],
+        "title": "ArkStatusResponse"
+      },
       "AuthorizationDecisionRequest": {
         "properties": {
           "request": {
@@ -16693,73 +17074,136 @@
         "title": "AuthorizationRequestSchema",
         "description": "The query of the authorization URL, which the consent page forwards\nas it received it."
       },
-      "BackupFileResponse": {
+      "BackupConfigSchema": {
         "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "size_bytes": {
+          "hour_utc": {
             "type": "integer",
-            "title": "Size Bytes"
-          },
-          "created": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "size_bytes",
-          "created"
-        ],
-        "title": "BackupFileResponse"
-      },
-      "BackupReadingResponse": {
-        "properties": {
-          "visible": {
-            "type": "boolean",
-            "title": "Visible"
+            "maximum": 23.0,
+            "minimum": 0.0,
+            "title": "Hour Utc"
           },
           "keep_days": {
             "type": "integer",
+            "maximum": 3650.0,
+            "minimum": 3.0,
             "title": "Keep Days"
           },
-          "hour_utc": {
+          "keep_min": {
             "type": "integer",
-            "title": "Hour Utc"
+            "maximum": 365.0,
+            "minimum": 3.0,
+            "title": "Keep Min"
           },
-          "newest": {
+          "pre_migration_revisions": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Pre Migration Revisions"
+          },
+          "restore_weekday": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Restore Weekday"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hour_utc",
+          "keep_days",
+          "keep_min",
+          "pre_migration_revisions",
+          "restore_weekday"
+        ],
+        "title": "BackupConfigSchema",
+        "description": "Ark's settings; the ranges are Ark's own, checked here so the tab gets\na field error."
+      },
+      "BackupResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "trigger": {
+            "type": "string",
+            "title": "Trigger"
+          },
+          "created": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Newest"
+            "title": "Created"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "dump_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dump Bytes"
+          },
+          "encrypted": {
+            "type": "boolean",
+            "title": "Encrypted"
           },
           "files": {
-            "items": {
-              "$ref": "#/components/schemas/BackupFileResponse"
-            },
-            "type": "array",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Files"
+          },
+          "restore_tested": {
+            "type": "boolean",
+            "title": "Restore Tested"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "in_cloud": {
+            "type": "boolean",
+            "title": "In Cloud"
           }
         },
         "type": "object",
         "required": [
-          "visible",
-          "keep_days",
-          "hour_utc",
-          "newest",
-          "files"
+          "id",
+          "trigger",
+          "created",
+          "revision",
+          "dump_bytes",
+          "encrypted",
+          "files",
+          "restore_tested",
+          "verified",
+          "in_cloud"
         ],
-        "title": "BackupReadingResponse"
+        "title": "BackupResponse"
       },
       "BackupRetentionResponse": {
         "properties": {
@@ -16779,61 +17223,81 @@
         ],
         "title": "BackupRetentionResponse"
       },
-      "BackupRunStatusResponse": {
+      "BackupRunRequest": {
         "properties": {
           "trigger": {
-            "type": "string",
-            "title": "Trigger"
+            "$ref": "#/components/schemas/RunTrigger"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trigger"
+        ],
+        "title": "BackupRunRequest"
+      },
+      "BackupsResponse": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
           },
-          "started": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Started"
-          },
-          "finished": {
+          "status": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "date-time"
+                "$ref": "#/components/schemas/ArkStatusResponse"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Finished"
+            ]
           },
-          "ok": {
+          "config": {
             "anyOf": [
               {
-                "type": "boolean"
+                "$ref": "#/components/schemas/BackupConfigSchema"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Ok"
+            ]
           },
-          "file": {
+          "sources": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/StoredSourcesResponse"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "File"
+            ]
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunResponse"
+            },
+            "type": "array",
+            "title": "Runs"
+          },
+          "backups": {
+            "items": {
+              "$ref": "#/components/schemas/BackupResponse"
+            },
+            "type": "array",
+            "title": "Backups"
           }
         },
         "type": "object",
         "required": [
-          "trigger",
-          "started",
-          "finished",
-          "ok",
-          "file"
+          "enabled",
+          "status",
+          "config",
+          "sources",
+          "runs",
+          "backups"
         ],
-        "title": "BackupRunStatusResponse"
+        "title": "BackupsResponse",
+        "description": "Everything the backup part of the tab shows; only `enabled` while Ark is\nnot set up."
       },
       "BannerSettingsSchema": {
         "properties": {
@@ -17534,6 +17998,104 @@
           "new_password"
         ],
         "title": "ChangePasswordRequest"
+      },
+      "CloudResponse": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint"
+          },
+          "bucket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bucket"
+          },
+          "prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prefix"
+          },
+          "lock_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lock Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "endpoint",
+          "bucket",
+          "prefix",
+          "lock_days"
+        ],
+        "title": "CloudResponse"
+      },
+      "CloudTestResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "code",
+          "message"
+        ],
+        "title": "CloudTestResponse"
       },
       "CoEditorsRequest": {
         "properties": {
@@ -18544,6 +19106,31 @@
         ],
         "title": "EarlierImportResponse",
         "description": "A recipe of the importer's that an earlier import of the same source\nrecipe created."
+      },
+      "EncryptionResponse": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "recipient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "recipient"
+        ],
+        "title": "EncryptionResponse"
       },
       "EquipmentDeletionImpact": {
         "properties": {
@@ -20987,6 +21574,74 @@
         ],
         "title": "Language"
       },
+      "LastRestoreResponse": {
+        "properties": {
+          "backup": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "started": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started"
+          },
+          "finished": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "backup",
+          "state",
+          "started",
+          "finished",
+          "error_message"
+        ],
+        "title": "LastRestoreResponse"
+      },
       "LegalDraftResponse": {
         "properties": {
           "locale": {
@@ -22199,6 +22854,49 @@
         "title": "MirrorView",
         "description": "A mirror of a recipe a paired instance shares with this one. It is\nread only; `source_url` opens it at its source."
       },
+      "MoveFailureReason": {
+        "type": "string",
+        "enum": [
+          "missing",
+          "read_failed",
+          "write_failed",
+          "verify_failed",
+          "hash_mismatch"
+        ],
+        "title": "MoveFailureReason",
+        "description": "Why a file stayed on its old store or failed the check. The log has\nthe details."
+      },
+      "MoveFailureResponse": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/MoveFailureReason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "label",
+          "reason"
+        ],
+        "title": "MoveFailureResponse"
+      },
+      "MoveStatus": {
+        "type": "string",
+        "enum": [
+          "running",
+          "finished",
+          "superseded"
+        ],
+        "title": "MoveStatus"
+      },
       "MyHouseholdResponse": {
         "properties": {
           "household": {
@@ -23330,6 +24028,60 @@
         ],
         "title": "PatResponse"
       },
+      "PauseResponse": {
+        "properties": {
+          "paused": {
+            "type": "boolean",
+            "title": "Paused"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "run_in_progress": {
+            "type": "boolean",
+            "title": "Run In Progress"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paused",
+          "since",
+          "until",
+          "reason",
+          "run_in_progress"
+        ],
+        "title": "PauseResponse"
+      },
       "PeerChannelResponse": {
         "properties": {
           "last_sent_seq": {
@@ -24187,6 +24939,29 @@
           "pending"
         ],
         "title": "PrivacyStatusResponse"
+      },
+      "ProblemResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "title": "ProblemResponse"
       },
       "PublicBannerResponse": {
         "properties": {
@@ -27254,31 +28029,6 @@
         "title": "ResourceUsageResponse",
         "description": "How often each resource is used. Tags, units and equipment count the\nrecipes the viewer may see that use them, each recipe once; categories\nand families count the ingredients in them. Every item is listed, zero\nincluded."
       },
-      "RestoreStepResponse": {
-        "properties": {
-          "text": {
-            "type": "string",
-            "title": "Text"
-          },
-          "command": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Command"
-          }
-        },
-        "type": "object",
-        "required": [
-          "text",
-          "command"
-        ],
-        "title": "RestoreStepResponse"
-      },
       "RestrictionKind": {
         "type": "string",
         "enum": [
@@ -27324,6 +28074,289 @@
           "recipe_revisions_days"
         ],
         "title": "RetentionSettingsSchema"
+      },
+      "RunIssueResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "source"
+        ],
+        "title": "RunIssueResponse"
+      },
+      "RunKind": {
+        "type": "string",
+        "enum": [
+          "move",
+          "check"
+        ],
+        "title": "RunKind"
+      },
+      "RunProgressResponse": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "files_done": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Files Done"
+          },
+          "files_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Files Total"
+          },
+          "bytes_done": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes Done"
+          },
+          "bytes_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes Total"
+          },
+          "estimate": {
+            "type": "boolean",
+            "title": "Estimate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "files_done",
+          "files_total",
+          "bytes_done",
+          "bytes_total",
+          "estimate"
+        ],
+        "title": "RunProgressResponse"
+      },
+      "RunResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "trigger": {
+            "type": "string",
+            "title": "Trigger"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          },
+          "started": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started"
+          },
+          "finished": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "files_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Files Total"
+          },
+          "files_new": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Files New"
+          },
+          "dump_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dump Bytes"
+          },
+          "restore_test": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restore Test"
+          },
+          "cloud": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloud"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/RunIssueResponse"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunProgressResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "trigger",
+          "state",
+          "phase",
+          "started",
+          "finished",
+          "error_code",
+          "error_message",
+          "files_total",
+          "files_new",
+          "dump_bytes",
+          "restore_test",
+          "cloud",
+          "issues",
+          "progress"
+        ],
+        "title": "RunResponse"
+      },
+      "RunTrigger": {
+        "type": "string",
+        "enum": [
+          "manual",
+          "restore-test",
+          "verify"
+        ],
+        "title": "RunTrigger",
+        "description": "The runs an admin may start from the admin area."
       },
       "SecurityEventOutcome": {
         "type": "string",
@@ -27474,6 +28507,8 @@
           "passkey_added",
           "passkey_removed",
           "settings_changed",
+          "storage_switched",
+          "backup_settings_changed",
           "peer_invitation_created",
           "peer_invitation_revoked",
           "peer_paired",
@@ -29123,6 +30158,156 @@
         ],
         "title": "StepView"
       },
+      "StorageConnectionResponse": {
+        "properties": {
+          "local_dir": {
+            "type": "string",
+            "title": "Local Dir"
+          },
+          "endpoint_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint Url"
+          },
+          "bucket": {
+            "type": "string",
+            "title": "Bucket"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "access_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Key"
+          },
+          "secret_configured": {
+            "type": "boolean",
+            "title": "Secret Configured"
+          }
+        },
+        "type": "object",
+        "required": [
+          "local_dir",
+          "endpoint_url",
+          "bucket",
+          "region",
+          "access_key",
+          "secret_configured"
+        ],
+        "title": "StorageConnectionResponse",
+        "description": "The store settings from the environment, shown read-only; never the\nsecret."
+      },
+      "StorageMoveResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RunKind"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StorageProvider"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/MoveStatus"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "moved": {
+            "type": "integer",
+            "title": "Moved"
+          },
+          "remaining": {
+            "type": "integer",
+            "title": "Remaining"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/MoveFailureResponse"
+            },
+            "type": "array",
+            "title": "Failures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "target",
+          "status",
+          "started_at",
+          "finished_at",
+          "total",
+          "moved",
+          "remaining",
+          "current",
+          "failures"
+        ],
+        "title": "StorageMoveResponse"
+      },
+      "StorageProvider": {
+        "type": "string",
+        "enum": [
+          "postgres",
+          "local",
+          "s3"
+        ],
+        "title": "StorageProvider",
+        "description": "Where the bytes of a file live. `s3` is any S3 service, the bundled\nSeaweedFS by default."
+      },
       "StorageStatusResponse": {
         "properties": {
           "provider": {
@@ -29139,28 +30324,56 @@
           "files": {
             "$ref": "#/components/schemas/FileReadingResponse"
           },
-          "backups": {
-            "$ref": "#/components/schemas/BackupReadingResponse"
-          },
           "warnings": {
             "items": {
               "type": "string"
             },
             "type": "array",
             "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "provider_reachable",
+          "database",
+          "files",
+          "warnings"
+        ],
+        "title": "StorageStatusResponse"
+      },
+      "StorageSwitchRequest": {
+        "properties": {
+          "provider": {
+            "$ref": "#/components/schemas/StorageProvider"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provider"
+        ],
+        "title": "StorageSwitchRequest"
+      },
+      "StorageSwitchStatusResponse": {
+        "properties": {
+          "active": {
+            "$ref": "#/components/schemas/StorageProvider"
           },
-          "backup_now_available": {
-            "type": "boolean",
-            "title": "Backup Now Available"
+          "stores": {
+            "items": {
+              "$ref": "#/components/schemas/StoreResponse"
+            },
+            "type": "array",
+            "title": "Stores"
           },
-          "backup_requested": {
-            "type": "boolean",
-            "title": "Backup Requested"
+          "connection": {
+            "$ref": "#/components/schemas/StorageConnectionResponse"
           },
-          "last_run": {
+          "move": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/BackupRunStatusResponse"
+                "$ref": "#/components/schemas/StorageMoveResponse"
               },
               {
                 "type": "null"
@@ -29170,17 +30383,44 @@
         },
         "type": "object",
         "required": [
-          "provider",
-          "provider_reachable",
-          "database",
-          "files",
-          "backups",
-          "warnings",
-          "backup_now_available",
-          "backup_requested",
-          "last_run"
+          "active",
+          "stores",
+          "connection",
+          "move"
         ],
-        "title": "StorageStatusResponse"
+        "title": "StorageSwitchStatusResponse"
+      },
+      "StoreResponse": {
+        "properties": {
+          "provider": {
+            "$ref": "#/components/schemas/StorageProvider"
+          },
+          "files": {
+            "type": "integer",
+            "title": "Files"
+          },
+          "bytes": {
+            "type": "integer",
+            "title": "Bytes"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "usable": {
+            "type": "boolean",
+            "title": "Usable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "files",
+          "bytes",
+          "configured",
+          "usable"
+        ],
+        "title": "StoreResponse"
       },
       "StoredFileResponse": {
         "properties": {
@@ -29245,6 +30485,113 @@
           "created"
         ],
         "title": "StoredFileResponse"
+      },
+      "StoredSourceResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "reachable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reachable"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "checked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "reachable",
+          "error",
+          "checked"
+        ],
+        "title": "StoredSourceResponse"
+      },
+      "StoredSourcesResponse": {
+        "properties": {
+          "generation": {
+            "type": "integer",
+            "title": "Generation"
+          },
+          "received": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received"
+          },
+          "confirmed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed"
+          },
+          "accept_shrink": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Accept Shrink"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/StoredSourceResponse"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "generation",
+          "received",
+          "confirmed",
+          "accept_shrink",
+          "sources"
+        ],
+        "title": "StoredSourcesResponse"
       },
       "SubRecipeNeed": {
         "properties": {

@@ -27,9 +27,7 @@ from src.platform.adapters.inbound.api.deps import get_manage_mail_templates
 from src.platform.adapters.inbound.api.deps import get_manage_own_consents
 from src.platform.adapters.inbound.api.deps import get_manage_settings
 from src.platform.adapters.inbound.api.deps import get_own_privacy
-from src.platform.adapters.inbound.api.deps import get_read_storage_status
 from src.platform.adapters.inbound.api.deps import get_recent_logs
-from src.platform.adapters.inbound.api.deps import get_request_backup_now
 from src.platform.adapters.inbound.api.schemas.operations_schema import AlertResponse
 from src.platform.adapters.inbound.api.schemas.operations_schema import BackupRetentionResponse
 from src.platform.adapters.inbound.api.schemas.operations_schema import ConsentResponse
@@ -49,7 +47,6 @@ from src.platform.adapters.inbound.api.schemas.operations_schema import (
 )
 from src.platform.adapters.inbound.api.schemas.operations_schema import PrivacyAcknowledgeRequest
 from src.platform.adapters.inbound.api.schemas.operations_schema import PrivacyStatusResponse
-from src.platform.adapters.inbound.api.schemas.operations_schema import RestoreStepResponse
 from src.platform.adapters.inbound.api.schemas.settings_schema import FeatureSettingsSchema
 from src.platform.adapters.inbound.api.schemas.settings_schema import MaintenanceRequest
 from src.platform.adapters.inbound.api.schemas.settings_schema import MaintenanceResponse
@@ -63,10 +60,7 @@ from src.platform.application.use_cases.account.legal_and_consents import OwnPri
 from src.platform.application.use_cases.account.legal_and_consents import PrivacyAcknowledgement
 from src.platform.application.use_cases.account.legal_and_consents import RenderedLegal
 from src.platform.application.use_cases.admin.mail_templates import ManageMailTemplates
-from src.platform.application.use_cases.admin.operations import RequestBackupNow
-from src.platform.application.use_cases.admin.operations import restore_guidance
 from src.platform.application.use_cases.admin.settings import ManageSettings
-from src.platform.application.use_cases.admin.system import ReadStorageStatus
 from src.platform.application.use_cases.auth.logout import Logout
 from src.platform.application.use_cases.auth.validate_web_token import WebIdentity
 from src.platform.domain.entities.legal import LegalKind
@@ -146,9 +140,9 @@ async def save_retention(
 async def read_backup_retention(
     _user: User = Depends(get_current_user), facts: IInstanceFacts = Depends(get_instance_facts)
 ) -> BackupRetentionResponse:
-    """How long the nightly dumps keep deleted data, for every signed-in
-    user, since the deletion dialogs name it."""
-    retention = facts.backup_retention()
+    """How long the backups keep deleted data, for every signed-in user,
+    since the deletion dialogs name it."""
+    retention = await facts.backup_retention()
     return BackupRetentionResponse(
         keep_days=retention.keep_days, gone_by=retention.gone_by.isoformat()
     )
@@ -304,34 +298,7 @@ async def export_mail_template(
     )
 
 
-# ── Backups and logs ──────────────────────────────────────────────────
-
-
-@router.post("/admin/backups/run", status_code=status.HTTP_202_ACCEPTED, tags=["admin-system"])
-async def back_up_now(
-    _actor: User = Depends(_write), use_case: RequestBackupNow = Depends(get_request_backup_now)
-) -> None:
-    """Asks the backup sidecar for a dump now; it starts within seconds.
-    409 while a request is still waiting, 503 without the sidecar."""
-    await use_case.run()
-
-
-@router.get(
-    "/admin/backups/restore-guidance",
-    response_model=list[RestoreStepResponse],
-    tags=["admin-system"],
-)
-async def read_restore_guidance(
-    locale: ContentLocale = Query("en-GB"),
-    _user: User = Depends(_read),
-    storage: ReadStorageStatus = Depends(get_read_storage_status),
-) -> list[RestoreStepResponse]:
-    status_ = await storage.run()
-    newest = status_.backups.files[0].name if status_.backups.files else None
-    return [
-        RestoreStepResponse(text=s.text, command=s.command)
-        for s in restore_guidance(locale, newest)
-    ]
+# ── Logs ──────────────────────────────────────────────────
 
 
 @router.get("/admin/logs", response_model=list[LogEntryResponse], tags=["admin-system"])

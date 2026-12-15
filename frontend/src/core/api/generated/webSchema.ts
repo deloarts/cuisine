@@ -3,7 +3,7 @@
  * Regenerate with: npm run generate:api-types
  *
  * Source: backend/openapi/openapi.json
- * Generated: 2026-12-13T16:27:16.845Z
+ * Generated: 2026-12-13T19:33:01.634Z
  */
 export interface paths {
     "/api/v1/auth/login": {
@@ -484,8 +484,8 @@ export interface paths {
         };
         /**
          * Read Backup Retention
-         * @description How long the nightly dumps keep deleted data, for every signed-in
-         *     user, since the deletion dialogs name it.
+         * @description How long the backups keep deleted data, for every signed-in user,
+         *     since the deletion dialogs name it.
          */
         get: operations["read_backup_retention_api_v1_web_settings_backup_retention_get"];
         put?: never;
@@ -637,44 +637,6 @@ export interface paths {
         };
         /** Export Mail Template */
         get: operations["export_mail_template_api_v1_web_settings_mail_templates__kind__export_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web/admin/backups/run": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Back Up Now
-         * @description Asks the backup sidecar for a dump now; it starts within seconds.
-         *     409 while a request is still waiting, 503 without the sidecar.
-         */
-        post: operations["back_up_now_api_v1_web_admin_backups_run_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/web/admin/backups/restore-guidance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read Restore Guidance */
-        get: operations["read_restore_guidance_api_v1_web_admin_backups_restore_guidance_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1696,6 +1658,159 @@ export interface paths {
         get: operations["read_storage_api_v1_web_admin_storage_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/storage/stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Stores */
+        get: operations["read_stores_api_v1_web_admin_storage_stores_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/storage/switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch Storage */
+        post: operations["switch_storage_api_v1_web_admin_storage_switch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/storage/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Storage */
+        post: operations["check_storage_api_v1_web_admin_storage_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Backups */
+        get: operations["read_backups_api_v1_web_admin_backups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/backups/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Backup Config */
+        put: operations["update_backup_config_api_v1_web_admin_backups_config_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/backups/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Backup Run */
+        post: operations["start_backup_run_api_v1_web_admin_backups_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/backups/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Backup Run */
+        get: operations["read_backup_run_api_v1_web_admin_backups_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/backups/sources/{source_id}/accept-shrink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Source Shrink */
+        post: operations["accept_source_shrink_api_v1_web_admin_backups_sources__source_id__accept_shrink_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/backups/cloud/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test Backup Cloud */
+        post: operations["test_backup_cloud_api_v1_web_admin_backups_cloud_test_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4602,6 +4717,33 @@ export interface components {
             /** Last Used At */
             last_used_at: string | null;
         };
+        /** ArkStatusResponse */
+        ArkStatusResponse: {
+            /** Ark Version */
+            ark_version: string | null;
+            /** Configured */
+            configured: boolean;
+            /** Healthy */
+            healthy: boolean;
+            /** Problems */
+            problems: components["schemas"]["ProblemResponse"][];
+            running: components["schemas"]["RunResponse"] | null;
+            last_run: components["schemas"]["RunResponse"] | null;
+            /** Last Success */
+            last_success: string | null;
+            /** Last Restore Test Finished */
+            last_restore_test_finished: string | null;
+            /** Last Restore Test Ok */
+            last_restore_test_ok: boolean | null;
+            last_restore: components["schemas"]["LastRestoreResponse"] | null;
+            paused: components["schemas"]["PauseResponse"];
+            /** Sources Confirmed */
+            sources_confirmed: string | null;
+            /** Next Run */
+            next_run: string | null;
+            encryption: components["schemas"]["EncryptionResponse"];
+            cloud: components["schemas"]["CloudResponse"];
+        };
         /** AuthorizationDecisionRequest */
         AuthorizationDecisionRequest: {
             request: components["schemas"]["AuthorizationRequestSchema"];
@@ -4653,30 +4795,45 @@ export interface components {
             /** Resource */
             resource?: string | null;
         };
-        /** BackupFileResponse */
-        BackupFileResponse: {
-            /** Name */
-            name: string;
-            /** Size Bytes */
-            size_bytes: number;
-            /**
-             * Created
-             * Format: date-time
-             */
-            created: string;
-        };
-        /** BackupReadingResponse */
-        BackupReadingResponse: {
-            /** Visible */
-            visible: boolean;
-            /** Keep Days */
-            keep_days: number;
+        /**
+         * BackupConfigSchema
+         * @description Ark's settings; the ranges are Ark's own, checked here so the tab gets
+         *     a field error.
+         */
+        BackupConfigSchema: {
             /** Hour Utc */
             hour_utc: number;
-            /** Newest */
-            newest: string | null;
+            /** Keep Days */
+            keep_days: number;
+            /** Keep Min */
+            keep_min: number;
+            /** Pre Migration Revisions */
+            pre_migration_revisions: number;
+            /** Restore Weekday */
+            restore_weekday: number;
+        };
+        /** BackupResponse */
+        BackupResponse: {
+            /** Id */
+            id: string;
+            /** Trigger */
+            trigger: string;
+            /** Created */
+            created: string | null;
+            /** Revision */
+            revision: string | null;
+            /** Dump Bytes */
+            dump_bytes: number | null;
+            /** Encrypted */
+            encrypted: boolean;
             /** Files */
-            files: components["schemas"]["BackupFileResponse"][];
+            files: number | null;
+            /** Restore Tested */
+            restore_tested: boolean;
+            /** Verified */
+            verified: boolean;
+            /** In Cloud */
+            in_cloud: boolean;
         };
         /** BackupRetentionResponse */
         BackupRetentionResponse: {
@@ -4685,21 +4842,25 @@ export interface components {
             /** Gone By */
             gone_by: string;
         };
-        /** BackupRunStatusResponse */
-        BackupRunStatusResponse: {
-            /** Trigger */
-            trigger: string;
-            /**
-             * Started
-             * Format: date-time
-             */
-            started: string;
-            /** Finished */
-            finished: string | null;
-            /** Ok */
-            ok: boolean | null;
-            /** File */
-            file: string | null;
+        /** BackupRunRequest */
+        BackupRunRequest: {
+            trigger: components["schemas"]["RunTrigger"];
+        };
+        /**
+         * BackupsResponse
+         * @description Everything the backup part of the tab shows; only `enabled` while Ark is
+         *     not set up.
+         */
+        BackupsResponse: {
+            /** Enabled */
+            enabled: boolean;
+            status: components["schemas"]["ArkStatusResponse"] | null;
+            config: components["schemas"]["BackupConfigSchema"] | null;
+            sources: components["schemas"]["StoredSourcesResponse"] | null;
+            /** Runs */
+            runs: components["schemas"]["RunResponse"][];
+            /** Backups */
+            backups: components["schemas"]["BackupResponse"][];
         };
         /** BannerSettingsSchema */
         BannerSettingsSchema: {
@@ -4997,6 +5158,28 @@ export interface components {
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /** CloudResponse */
+        CloudResponse: {
+            /** Enabled */
+            enabled: boolean;
+            /** Endpoint */
+            endpoint: string | null;
+            /** Bucket */
+            bucket: string | null;
+            /** Prefix */
+            prefix: string | null;
+            /** Lock Days */
+            lock_days: number | null;
+        };
+        /** CloudTestResponse */
+        CloudTestResponse: {
+            /** Ok */
+            ok: boolean;
+            /** Code */
+            code: string | null;
+            /** Message */
+            message: string | null;
         };
         /** CoEditorsRequest */
         CoEditorsRequest: {
@@ -5397,6 +5580,13 @@ export interface components {
              * @enum {string}
              */
             status: "draft" | "published";
+        };
+        /** EncryptionResponse */
+        EncryptionResponse: {
+            /** Enabled */
+            enabled: boolean;
+            /** Recipient */
+            recipient: string | null;
         };
         /** EquipmentDeletionImpact */
         EquipmentDeletionImpact: {
@@ -6289,6 +6479,19 @@ export interface components {
          * @enum {string}
          */
         Language: "deAT" | "enGB";
+        /** LastRestoreResponse */
+        LastRestoreResponse: {
+            /** Backup */
+            backup: string | null;
+            /** State */
+            state: string | null;
+            /** Started */
+            started: string | null;
+            /** Finished */
+            finished: string | null;
+            /** Error Message */
+            error_message: string | null;
+        };
         /** LegalDraftResponse */
         LegalDraftResponse: {
             /** Locale */
@@ -6762,6 +6965,26 @@ export interface components {
             /** Unlinked Sub Recipes */
             unlinked_sub_recipes: components["schemas"]["MirrorUnlinkedSubRecipe"][];
         };
+        /**
+         * MoveFailureReason
+         * @description Why a file stayed on its old store or failed the check. The log has
+         *     the details.
+         * @enum {string}
+         */
+        MoveFailureReason: "missing" | "read_failed" | "write_failed" | "verify_failed" | "hash_mismatch";
+        /** MoveFailureResponse */
+        MoveFailureResponse: {
+            /** Item Id */
+            item_id: string;
+            /** Label */
+            label: string;
+            reason: components["schemas"]["MoveFailureReason"];
+        };
+        /**
+         * MoveStatus
+         * @enum {string}
+         */
+        MoveStatus: "running" | "finished" | "superseded";
         /** MyHouseholdResponse */
         MyHouseholdResponse: {
             household: components["schemas"]["HouseholdResponse"] | null;
@@ -7169,6 +7392,19 @@ export interface components {
             /** Last Used At */
             last_used_at: string | null;
         };
+        /** PauseResponse */
+        PauseResponse: {
+            /** Paused */
+            paused: boolean;
+            /** Since */
+            since: string | null;
+            /** Until */
+            until: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Run In Progress */
+            run_in_progress: boolean;
+        };
         /**
          * PeerChannelResponse
          * @description The peer channel in both directions. Sequence numbers count the
@@ -7497,6 +7733,15 @@ export interface components {
             acknowledged_version: number | null;
             /** Pending */
             pending: boolean;
+        };
+        /** ProblemResponse */
+        ProblemResponse: {
+            /** Code */
+            code: string;
+            /** Severity */
+            severity: string;
+            /** Message */
+            message: string;
         };
         /** PublicBannerResponse */
         PublicBannerResponse: {
@@ -8428,13 +8673,6 @@ export interface components {
             /** Equipment */
             equipment: components["schemas"]["UsageCount"][];
         };
-        /** RestoreStepResponse */
-        RestoreStepResponse: {
-            /** Text */
-            text: string;
-            /** Command */
-            command: string | null;
-        };
         /**
          * RestrictionKind
          * @enum {string}
@@ -8451,6 +8689,73 @@ export interface components {
             /** Recipe Revisions Days */
             recipe_revisions_days: number;
         };
+        /** RunIssueResponse */
+        RunIssueResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Source */
+            source: string | null;
+        };
+        /**
+         * RunKind
+         * @enum {string}
+         */
+        RunKind: "move" | "check";
+        /** RunProgressResponse */
+        RunProgressResponse: {
+            /** Source */
+            source: string | null;
+            /** Files Done */
+            files_done: number | null;
+            /** Files Total */
+            files_total: number | null;
+            /** Bytes Done */
+            bytes_done: number | null;
+            /** Bytes Total */
+            bytes_total: number | null;
+            /** Estimate */
+            estimate: boolean;
+        };
+        /** RunResponse */
+        RunResponse: {
+            /** Id */
+            id: string;
+            /** Trigger */
+            trigger: string;
+            /** State */
+            state: string;
+            /** Phase */
+            phase: string | null;
+            /** Started */
+            started: string | null;
+            /** Finished */
+            finished: string | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Error Message */
+            error_message: string | null;
+            /** Files Total */
+            files_total: number | null;
+            /** Files New */
+            files_new: number | null;
+            /** Dump Bytes */
+            dump_bytes: number | null;
+            /** Restore Test */
+            restore_test: string | null;
+            /** Cloud */
+            cloud: string | null;
+            /** Issues */
+            issues: components["schemas"]["RunIssueResponse"][];
+            progress: components["schemas"]["RunProgressResponse"] | null;
+        };
+        /**
+         * RunTrigger
+         * @description The runs an admin may start from the admin area.
+         * @enum {string}
+         */
+        RunTrigger: "manual" | "restore-test" | "verify";
         /**
          * SecurityEventOutcome
          * @enum {string}
@@ -8493,7 +8798,7 @@ export interface components {
          * SecurityEventType
          * @enum {string}
          */
-        SecurityEventType: "login" | "login_throttled" | "logout" | "password_confirmation" | "session_revoked" | "user_created" | "user_changed" | "user_deleted" | "user_deactivated" | "user_reactivated" | "user_permissions_changed" | "user_groups_changed" | "user_forced_logout" | "group_created" | "group_changed" | "group_deleted" | "pat_created" | "pat_revoked" | "api_key_created" | "api_key_revoked" | "password_changed" | "totp_enabled" | "totp_disabled" | "totp_reset" | "trusted_device_revoked" | "passkey_added" | "passkey_removed" | "settings_changed" | "peer_invitation_created" | "peer_invitation_revoked" | "peer_paired" | "peer_pairing_refused" | "peer_changed" | "peer_revoked" | "peer_auth_failed" | "oauth_client_registered" | "oauth_grant_approved" | "oauth_grant_denied" | "oauth_grant_revoked" | "oauth_token_reused";
+        SecurityEventType: "login" | "login_throttled" | "logout" | "password_confirmation" | "session_revoked" | "user_created" | "user_changed" | "user_deleted" | "user_deactivated" | "user_reactivated" | "user_permissions_changed" | "user_groups_changed" | "user_forced_logout" | "group_created" | "group_changed" | "group_deleted" | "pat_created" | "pat_revoked" | "api_key_created" | "api_key_revoked" | "password_changed" | "totp_enabled" | "totp_disabled" | "totp_reset" | "trusted_device_revoked" | "passkey_added" | "passkey_removed" | "settings_changed" | "storage_switched" | "backup_settings_changed" | "peer_invitation_created" | "peer_invitation_revoked" | "peer_paired" | "peer_pairing_refused" | "peer_changed" | "peer_revoked" | "peer_auth_failed" | "oauth_client_registered" | "oauth_grant_approved" | "oauth_grant_denied" | "oauth_grant_revoked" | "oauth_token_reused";
         /** SecuritySettingsSchema */
         SecuritySettingsSchema: {
             /** Enforce Totp */
@@ -9053,6 +9358,60 @@ export interface components {
             /** Equipment */
             equipment: components["schemas"]["StepEquipmentView"][];
         };
+        /**
+         * StorageConnectionResponse
+         * @description The store settings from the environment, shown read-only; never the
+         *     secret.
+         */
+        StorageConnectionResponse: {
+            /** Local Dir */
+            local_dir: string;
+            /** Endpoint Url */
+            endpoint_url: string | null;
+            /** Bucket */
+            bucket: string;
+            /** Region */
+            region: string;
+            /** Access Key */
+            access_key: string | null;
+            /** Secret Configured */
+            secret_configured: boolean;
+        };
+        /** StorageMoveResponse */
+        StorageMoveResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["RunKind"];
+            target: components["schemas"]["StorageProvider"] | null;
+            status: components["schemas"]["MoveStatus"];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Total */
+            total: number;
+            /** Moved */
+            moved: number;
+            /** Remaining */
+            remaining: number;
+            /** Current */
+            current: string | null;
+            /** Failures */
+            failures: components["schemas"]["MoveFailureResponse"][];
+        };
+        /**
+         * StorageProvider
+         * @description Where the bytes of a file live. `s3` is any S3 service, the bundled
+         *     SeaweedFS by default.
+         * @enum {string}
+         */
+        StorageProvider: "postgres" | "local" | "s3";
         /** StorageStatusResponse */
         StorageStatusResponse: {
             /** Provider */
@@ -9061,14 +9420,32 @@ export interface components {
             provider_reachable: boolean;
             database: components["schemas"]["DatabaseReadingResponse"];
             files: components["schemas"]["FileReadingResponse"];
-            backups: components["schemas"]["BackupReadingResponse"];
             /** Warnings */
             warnings: string[];
-            /** Backup Now Available */
-            backup_now_available: boolean;
-            /** Backup Requested */
-            backup_requested: boolean;
-            last_run: components["schemas"]["BackupRunStatusResponse"] | null;
+        };
+        /** StorageSwitchRequest */
+        StorageSwitchRequest: {
+            provider: components["schemas"]["StorageProvider"];
+        };
+        /** StorageSwitchStatusResponse */
+        StorageSwitchStatusResponse: {
+            active: components["schemas"]["StorageProvider"];
+            /** Stores */
+            stores: components["schemas"]["StoreResponse"][];
+            connection: components["schemas"]["StorageConnectionResponse"];
+            move: components["schemas"]["StorageMoveResponse"] | null;
+        };
+        /** StoreResponse */
+        StoreResponse: {
+            provider: components["schemas"]["StorageProvider"];
+            /** Files */
+            files: number;
+            /** Bytes */
+            bytes: number;
+            /** Configured */
+            configured: boolean;
+            /** Usable */
+            usable: boolean;
         };
         /** StoredFileResponse */
         StoredFileResponse: {
@@ -9094,6 +9471,32 @@ export interface components {
              * Format: date-time
              */
             created: string;
+        };
+        /** StoredSourceResponse */
+        StoredSourceResponse: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Reachable */
+            reachable: boolean | null;
+            /** Error */
+            error: string | null;
+            /** Checked */
+            checked: string | null;
+        };
+        /** StoredSourcesResponse */
+        StoredSourcesResponse: {
+            /** Generation */
+            generation: number;
+            /** Received */
+            received: string | null;
+            /** Confirmed */
+            confirmed: string | null;
+            /** Accept Shrink */
+            accept_shrink: string[];
+            /** Sources */
+            sources: components["schemas"]["StoredSourceResponse"][];
         };
         /**
          * SubRecipeNeed
@@ -11239,57 +11642,6 @@ export interface operations {
                 };
                 content: {
                     "text/html": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    back_up_now_api_v1_web_admin_backups_run_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    read_restore_guidance_api_v1_web_admin_backups_restore_guidance_get: {
-        parameters: {
-            query?: {
-                locale?: "en-GB" | "de-AT";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RestoreStepResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -13449,6 +13801,245 @@ export interface operations {
             };
         };
     };
+    read_stores_api_v1_web_admin_storage_stores_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageSwitchStatusResponse"];
+                };
+            };
+        };
+    };
+    switch_storage_api_v1_web_admin_storage_switch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorageSwitchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageSwitchStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_storage_api_v1_web_admin_storage_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageSwitchStatusResponse"];
+                };
+            };
+        };
+    };
+    read_backups_api_v1_web_admin_backups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupsResponse"];
+                };
+            };
+        };
+    };
+    update_backup_config_api_v1_web_admin_backups_config_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupConfigSchema"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupConfigSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_backup_run_api_v1_web_admin_backups_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_backup_run_api_v1_web_admin_backups_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_source_shrink_api_v1_web_admin_backups_sources__source_id__accept_shrink_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_backup_cloud_api_v1_web_admin_backups_cloud_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloudTestResponse"];
+                };
+            };
+        };
+    };
     list_webhook_events_api_v1_web_admin_webhooks_events_get: {
         parameters: {
             query?: never;
@@ -14343,13 +14934,6 @@ export interface operations {
             };
             /** @description Not Modified */
             304: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Temporary Redirect */
-            307: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -18663,13 +19247,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Temporary Redirect */
-            307: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -18859,13 +19436,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Temporary Redirect */
-            307: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -18908,13 +19478,6 @@ export interface operations {
             };
             /** @description Not Modified */
             304: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Temporary Redirect */
-            307: {
                 headers: {
                     [name: string]: unknown;
                 };

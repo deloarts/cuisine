@@ -27,7 +27,9 @@ class AlertSpec:
 
 ALERTS: dict[AlertKind, AlertSpec] = {
     AlertKind.BACKUP_FAILED: AlertSpec(
-        AlertKind.BACKUP_FAILED, "The nightly or a manual database dump failed or is overdue."
+        AlertKind.BACKUP_FAILED,
+        "The backup service reports a problem, such as a failed backup or restore test, "
+        "or does not answer.",
     ),
     AlertKind.WEBHOOK_DISABLED: AlertSpec(
         AlertKind.WEBHOOK_DISABLED,

@@ -72,7 +72,6 @@ SETTINGS_PREFIXES = (
     "SECURITY__",
     "INIT__",
     "STORAGE__",
-    "LOCAL_STORAGE__",
     "BACKUP__",
 )
 WAIT_SECONDS = 90.0

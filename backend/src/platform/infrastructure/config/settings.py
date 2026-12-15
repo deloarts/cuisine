@@ -8,6 +8,7 @@ import os
 from typing import Literal
 
 from pydantic import BaseModel
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 from pydantic_settings import SettingsConfigDict
 
@@ -63,46 +64,52 @@ class InitSettings(BaseModel):
 
 
 class StorageSettings(BaseModel):
-    """Where stored file content goes. The metadata always lives in the
-    database; only the bytes move. `postgres` keeps them in the database
-    (the default), `local` writes them below LOCAL_STORAGE__BASE_DIR, and
-    `seaweedfs` talks to an S3 API such as the bundled SeaweedFS. Changing the
-    provider moves no file; the storage CLI does that."""
+    """Where stored file content can go. The metadata always lives in the
+    database; only the bytes move. `postgres` keeps them in the database,
+    `local` writes them below `local_dir`, and `s3` talks to an S3 service
+    such as the bundled SeaweedFS. `provider` only seeds the active store of
+    a database that has none yet; afterwards the admin area switches it and
+    moves the files, and this value is ignored."""
 
-    provider: Literal["postgres", "local", "seaweedfs"] = "postgres"
-    # The S3 endpoint the backend talks to, over the internal network.
+    provider: Literal["postgres", "local", "s3"] = "postgres"
+    # The directory the `local` store writes to; a volume in the image.
+    local_dir: str = "./files"
+    # In the image the directory must be a mounted volume, or files written
+    # into the container's own layer would vanish with it.
+    local_require_mount: bool = False
+    # The S3 endpoint the backend talks to, over the internal network. Its
+    # scheme decides between http and https.
     endpoint_url: str | None = None
-    # The origin the browser loads presigned URLs from: the deployment's own
-    # address, whose nginx forwards /objects/ to SeaweedFS.
-    public_endpoint_url: str | None = None
     bucket_name: str = "objects"
     access_key: str | None = None
     secret_key: str | None = None
     region: str = "us-east-1"
-    use_ssl: bool = False
-    # Lifetime of a presigned URL.
-    presigned_url_seconds: int = 3600
+
+    @field_validator("provider", mode="before")
+    @classmethod
+    def _old_provider_name(cls, value: object) -> object:
+        # Earlier versions called the S3 store `seaweedfs`.
+        return "s3" if value == "seaweedfs" else value
+
+    @property
+    def s3_configured(self) -> bool:
+        return bool(self.endpoint_url and self.access_key and self.secret_key)
 
 
-class LocalStorageSettings(BaseModel):
-    # The directory the `local` provider writes to; a volume in the image.
-    base_dir: str = "./files"
+class ArkSettings(BaseModel):
+    """The connection to Ark, the backup sidecar.
 
+    Read from Ark's own env keys (ARK_URL, ARK_TOKEN, ARK_DB_PASSWORD), which
+    the app's env file shares with the `ark` service. An empty `url` turns
+    every backup feature off, which only development may do."""
 
-class BackupSettings(BaseModel):
-    """What the backend knows about the backup sidecar, so the admin area can
-    show its state. The sidecar does the work; the backend only reads the
-    directory it writes to, mounted read-only. An empty dir means the
-    backend cannot see the backups."""
+    url: str = ""
+    token: str | None = None
+    db_password: str | None = None
 
-    dir: str = ""
-    keep_days: int = 14
-    # The UTC hour of the nightly dump.
-    hour: int = 3
-    # A small directory the backend and the sidecar share, read-write: the
-    # backend drops a request file there for "back up now", the sidecar
-    # writes the status of its last run. Empty switches "back up now" off.
-    control_dir: str = ""
+    @property
+    def enabled(self) -> bool:
+        return bool(self.url)
 
 
 class Settings(BaseSettings):
@@ -128,8 +135,15 @@ class Settings(BaseSettings):
     redis: RedisSettings
     init: InitSettings
     storage: StorageSettings = StorageSettings()
-    local_storage: LocalStorageSettings = LocalStorageSettings()
-    backup: BackupSettings = BackupSettings()
+    # Ark's keys are flat (ARK_URL, not ARK__URL), as Ark's own documentation
+    # names them.
+    ark_url: str = ""
+    ark_token: str | None = None
+    ark_db_password: str | None = None
+
+    @property
+    def ark(self) -> ArkSettings:
+        return ArkSettings(url=self.ark_url, token=self.ark_token, db_password=self.ark_db_password)
 
 
 cfg = Settings()

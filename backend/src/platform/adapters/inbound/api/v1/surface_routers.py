@@ -16,15 +16,15 @@ from fastapi import Response
 from fastapi import status
 from fastapi.responses import JSONResponse
 from fastapi.responses import PlainTextResponse
-from fastapi.responses import RedirectResponse
 
 from src.platform.adapters.inbound.api.auth_deps import get_api_key_user
 from src.platform.adapters.inbound.api.auth_deps import get_pat_user
 from src.platform.adapters.inbound.api.deps import Platform
 from src.platform.adapters.inbound.api.deps import get_manage_files
 from src.platform.adapters.inbound.api.deps import get_platform
+from src.platform.adapters.inbound.api.download_headers import build_download_headers
 from src.platform.adapters.inbound.api.download_headers import etag_matches
-from src.platform.adapters.inbound.api.download_headers import file_download_response
+from src.platform.adapters.inbound.api.download_headers import file_stream_response
 from src.platform.adapters.inbound.api.schemas.misc_schema import VersionResponse
 from src.platform.adapters.inbound.api.schemas.settings_schema import FeatureSettingsSchema
 from src.platform.adapters.inbound.api.schemas.settings_schema import PublicBannerResponse
@@ -194,7 +194,6 @@ async def public_banner(
 _BRANDING_RESPONSES: dict[int | str, dict[str, object]] = {
     200: {"content": {"image/webp": {}}},
     304: {},
-    307: {},
     404: {},
 }
 
@@ -220,22 +219,16 @@ async def _branding_image(
     public_id: str, if_none_match: str | None, files: ManageFiles
 ) -> Response:
     """Serves a branding image in full size, answering a matching ETag with
-    304 and redirecting to the storage provider when it hands out links."""
+    304."""
     stored = await files.get(public_id)
     etag = files.etag_of(stored, thumbnail=False)
+    headers = build_download_headers(
+        stored.file_name, content_type=stored.content_type, etag=etag, disposition="inline"
+    )
     if etag_matches(if_none_match, etag):
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers={"ETag": etag})
-    presigned = await files.content_url(stored, thumbnail=False, inline=True)
-    if presigned is not None:
-        return RedirectResponse(presigned.url, status_code=status.HTTP_307_TEMPORARY_REDIRECT)
-    content = await files.content(public_id, thumbnail=False)
-    return file_download_response(
-        content.data,
-        content.file_name,
-        content_type=content.content_type,
-        etag=content.etag,
-        disposition="inline",
-    )
+    content = await files.content(stored, thumbnail=False)
+    return file_stream_response(content.chunks, content_type=content.content_type, headers=headers)
 
 
 @pat_router.get("/version", response_model=VersionResponse)

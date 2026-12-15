@@ -8,13 +8,11 @@ from collections.abc import Sequence
 from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
-from uuid import uuid4
 
 import pytest
 
 from src.platform.adapters.outbound.external.webhook.httpx_sender import sign_payload
 from src.platform.adapters.outbound.external.webhook.target_guard import WebhookTargetGuard
-from src.platform.adapters.outbound.storage.s3_store import S3ContentStore
 from src.platform.domain.entities.notice import Notice
 from src.platform.domain.entities.notice import NoticeText
 from src.platform.domain.entities.settings import BannerSettings
@@ -36,7 +34,6 @@ from src.platform.domain.value_objects.webhook_event import is_webhook_event
 from src.platform.domain.value_objects.webhook_event import register_webhook_event
 from src.platform.infrastructure.config.boot_guard import storage_problems
 from src.platform.infrastructure.config.settings import Settings
-from src.platform.ports.outbound.file_content_store import ContentRef
 
 NOW = datetime(2026, 11, 21, 12, 0, tzinfo=UTC)
 
@@ -121,68 +118,20 @@ async def test_guard_checks_every_resolved_address() -> None:
 # ── Storage ───────────────────────────────────────────────────────────
 
 
-def test_postgres_provider_with_fresh_backup_only_warns_to_copy_backups_off() -> None:
-    warnings = storage_warnings(
-        provider="postgres",
-        endpoint_url=None,
-        backups_visible=True,
-        newest_backup=NOW - timedelta(hours=3),
-        now=NOW,
-    )
-    assert warnings == [StorageWarning.BACKUPS_ON_DATABASE_HOST]
+def test_the_database_store_earns_no_warning() -> None:
+    assert storage_warnings(provider="postgres", endpoint_url=None) == []
 
 
-def test_local_provider_warns_about_host_and_backup() -> None:
-    warnings = storage_warnings(
-        provider="local", endpoint_url=None, backups_visible=False, newest_backup=None, now=NOW
-    )
-    assert warnings == [
-        StorageWarning.FILES_ON_DATABASE_HOST,
-        StorageWarning.FILES_NOT_IN_BACKUP,
-        StorageWarning.BACKUPS_NOT_VISIBLE,
-    ]
+def test_the_local_store_is_on_the_database_host() -> None:
+    warnings = storage_warnings(provider="local", endpoint_url=None)
+    assert warnings == [StorageWarning.FILES_ON_DATABASE_HOST]
 
 
 def test_bundled_seaweedfs_is_on_the_database_host_but_a_remote_one_is_not() -> None:
-    bundled = storage_warnings(
-        provider="seaweedfs",
-        endpoint_url="http://seaweedfs:8333",
-        backups_visible=True,
-        newest_backup=NOW - timedelta(days=3),
-        now=NOW,
-    )
-    remote = storage_warnings(
-        provider="seaweedfs",
-        endpoint_url="https://s3.example.com",
-        backups_visible=True,
-        newest_backup=None,
-        now=NOW,
-    )
-    assert StorageWarning.FILES_ON_DATABASE_HOST in bundled
-    assert StorageWarning.BACKUP_STALE in bundled
-    assert StorageWarning.FILES_ON_DATABASE_HOST not in remote
-    assert StorageWarning.NO_BACKUP_YET in remote
-    assert StorageWarning.FILES_NOT_IN_BACKUP in remote
-
-
-def test_presigned_urls_are_signed_for_the_public_origin_and_keep_the_rules() -> None:
-    store = S3ContentStore(
-        bucket="objects",
-        access_key="cuisine",
-        secret_key="secret-secret-secret-secret",
-        endpoint_url="http://seaweedfs:8333",
-        public_endpoint_url="https://cuisine.example.com",
-        region="us-east-1",
-        use_ssl=False,
-    )
-    ref = ContentRef(file_id=1, public_id=uuid4())
-    image = store.url_for(ref, file_name="a.webp", content_type="image/webp", inline=True)
-    page = store.url_for(ref, file_name="a.html", content_type="text/html", inline=True)
-    assert image is not None and page is not None
-    assert image.url.startswith(f"https://cuisine.example.com/objects/{ref.key}?")
-    assert "inline" in image.url
-    # An unsafe type downloads even when inline was asked for.
-    assert "attachment" in page.url
+    bundled = storage_warnings(provider="s3", endpoint_url="http://seaweedfs:8333")
+    remote = storage_warnings(provider="s3", endpoint_url="https://s3.example.com")
+    assert bundled == [StorageWarning.FILES_ON_DATABASE_HOST]
+    assert remote == []
 
 
 def _settings(**storage: object) -> Settings:
@@ -196,21 +145,30 @@ def _settings(**storage: object) -> Settings:
     )
 
 
-def test_boot_guard_wants_a_complete_seaweedfs_configuration() -> None:
-    assert storage_problems(_settings(provider="postgres")) == []
-    found = storage_problems(_settings(provider="seaweedfs"))
-    assert any("ENDPOINT_URL" in p for p in found)
-    assert any("PUBLIC_ENDPOINT_URL" in p for p in found)
+def test_boot_guard_wants_the_s3_settings_complete_or_absent() -> None:
+    assert storage_problems(_settings()) == []
+    found = storage_problems(_settings(endpoint_url="http://seaweedfs:8333"))
+    assert any("set together" in p for p in found)
     complete = storage_problems(
         _settings(
-            provider="seaweedfs",
             endpoint_url="http://seaweedfs:8333",
-            public_endpoint_url="https://cuisine.example.com",
             access_key="cuisine",
             secret_key="a-long-enough-secret-value",
         )
     )
     assert complete == []
+    sample = storage_problems(
+        _settings(
+            endpoint_url="http://seaweedfs:8333",
+            access_key="cuisine",
+            secret_key="<seaweedfs-secret-key-change-me>",
+        )
+    )
+    assert any("sample value" in p for p in sample)
+
+
+def test_the_old_name_of_the_s3_store_still_seeds_it() -> None:
+    assert _settings(provider="seaweedfs").storage.provider == "s3"
 
 
 # ── Banner and notices ────────────────────────────────────────────────

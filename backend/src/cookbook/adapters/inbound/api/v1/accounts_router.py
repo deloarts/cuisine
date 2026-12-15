@@ -150,7 +150,7 @@ async def account_deletion_impact(
     facts: IInstanceFacts = Depends(get_instance_facts),
 ) -> AccountDeletionImpact:
     impact = await account.impact(await users.get(user_id))
-    retention = facts.backup_retention()
+    retention = await facts.backup_retention()
     return AccountDeletionImpact(
         recipes=impact.recipes,
         drafts=impact.drafts,

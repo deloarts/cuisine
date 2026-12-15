@@ -61,7 +61,7 @@ The web session is an httponly cookie backed by a session row, so every device c
 
 ### 3.6 file storage
 
-Images and PDFs keep their metadata in Postgres; their bytes go to the storage provider named by `STORAGE__PROVIDER`, Postgres by default, with `local` and `seaweedfs` as options ([ADR 0002](adr/0002-file-storage-providers.md)). Images are re-encoded to WebP, which strips their metadata. Details: [reference/file-storage.md](reference/file-storage.md).
+Images and PDFs keep their metadata in Postgres; their bytes go to one of three stores, `postgres`, `local` or `s3`, and each file's row names the store that holds it. The active store lives in the database and an administrator switches it in the admin area, which moves every file in the background ([ADR 0006](adr/0006-storage-switch-in-the-admin-area.md)). The backend serves every file itself. Images are re-encoded to WebP, which strips their metadata. Details: [reference/file-storage.md](reference/file-storage.md).
 
 ## 4 frontend conventions
 

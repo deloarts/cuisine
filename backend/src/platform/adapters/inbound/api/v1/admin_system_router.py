@@ -7,9 +7,6 @@ from fastapi import Depends
 from src.platform.adapters.inbound.api.auth_deps import require_permission
 from src.platform.adapters.inbound.api.deps import get_read_host_status
 from src.platform.adapters.inbound.api.deps import get_read_storage_status
-from src.platform.adapters.inbound.api.schemas.admin_system_schema import BackupFileResponse
-from src.platform.adapters.inbound.api.schemas.admin_system_schema import BackupReadingResponse
-from src.platform.adapters.inbound.api.schemas.admin_system_schema import BackupRunStatusResponse
 from src.platform.adapters.inbound.api.schemas.admin_system_schema import DatabaseReadingResponse
 from src.platform.adapters.inbound.api.schemas.admin_system_schema import FileKindCountResponse
 from src.platform.adapters.inbound.api.schemas.admin_system_schema import FileReadingResponse
@@ -69,7 +66,6 @@ async def read_storage(
     _user: User = Depends(_read), use_case: ReadStorageStatus = Depends(get_read_storage_status)
 ) -> StorageStatusResponse:
     status = await use_case.run()
-    backups = status.backups
     return StorageStatusResponse(
         provider=status.provider,
         provider_reachable=status.provider_reachable,
@@ -90,28 +86,5 @@ async def read_storage(
                 for k in status.files.by_kind
             ],
         ),
-        backups=BackupReadingResponse(
-            visible=backups.visible,
-            keep_days=backups.keep_days,
-            hour_utc=backups.hour_utc,
-            newest=max((b.created for b in backups.files), default=None),
-            files=[
-                BackupFileResponse(name=b.name, size_bytes=b.size_bytes, created=b.created)
-                for b in backups.files
-            ],
-        ),
         warnings=[w.value for w in status.warnings],
-        backup_now_available=status.backup_now_available,
-        backup_requested=status.backup_requested,
-        last_run=(
-            BackupRunStatusResponse(
-                trigger=status.last_run.trigger,
-                started=status.last_run.started,
-                finished=status.last_run.finished,
-                ok=status.last_run.ok,
-                file=status.last_run.file,
-            )
-            if status.last_run
-            else None
-        ),
     )

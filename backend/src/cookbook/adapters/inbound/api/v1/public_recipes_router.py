@@ -11,7 +11,6 @@ images are never meant to be indexed by themselves. Images come only in
 display size (the thumbnail), never as the original bytes.
 """
 
-from dataclasses import replace
 from typing import Literal
 
 from fastapi import APIRouter
@@ -20,7 +19,6 @@ from fastapi import Header
 from fastapi import Query
 from fastapi import Response
 from fastapi import status
-from fastapi.responses import RedirectResponse
 
 from src.cookbook.adapters.inbound.api.deps import Cookbook
 from src.cookbook.adapters.inbound.api.deps import get_cookbook
@@ -43,6 +41,7 @@ from src.cookbook.domain.value_objects.enums import Difficulty
 from src.platform.adapters.inbound.api.deps import get_manage_files
 from src.platform.adapters.inbound.api.download_headers import build_download_headers
 from src.platform.adapters.inbound.api.download_headers import etag_matches
+from src.platform.adapters.inbound.api.download_headers import file_stream_response
 from src.platform.adapters.inbound.api.rate_limit import limit_anonymous_requests
 from src.platform.adapters.inbound.api.schemas.base import Page
 from src.platform.application.use_cases.files.manage_files import ManageFiles
@@ -145,7 +144,7 @@ async def read_public_recipe(
 @router.get(
     "/{recipe_id}/images/{image_id}",
     response_class=Response,
-    responses={200: {"content": {"image/webp": {}}}, 304: {}, 307: {}, 404: {}},
+    responses={200: {"content": {"image/webp": {}}}, 304: {}, 404: {}},
 )
 async def read_public_recipe_image(
     recipe_id: str,
@@ -164,7 +163,7 @@ async def read_public_recipe_image(
 @router.get(
     "/{recipe_id}/author-avatar",
     response_class=Response,
-    responses={200: {"content": {"image/webp": {}}}, 304: {}, 307: {}, 404: {}},
+    responses={200: {"content": {"image/webp": {}}}, 304: {}, 404: {}},
 )
 async def read_public_recipe_author_avatar(
     recipe_id: str,
@@ -192,15 +191,5 @@ async def _public_thumbnail(
     headers["X-Robots-Tag"] = "noindex"
     if etag_matches(if_none_match, etag):
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
-    # The presigned URL repeats the file name, so it gets the neutral one.
-    presigned = await files.content_url(
-        replace(stored, file_name=_IMAGE_NAME), thumbnail=True, inline=True
-    )
-    if presigned is not None:
-        return RedirectResponse(
-            presigned.url,
-            status_code=status.HTTP_307_TEMPORARY_REDIRECT,
-            headers={"Cache-Control": "private, no-store", "X-Robots-Tag": "noindex"},
-        )
-    content = await files.content(image_id, thumbnail=True)
-    return Response(content=content.data, media_type=content.content_type, headers=headers)
+    content = await files.content(stored, thumbnail=True)
+    return file_stream_response(content.chunks, content_type=content.content_type, headers=headers)

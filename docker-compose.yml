@@ -29,13 +29,18 @@
 #                     frontend's nginx believes, or none (default: the
 #                     gateway, which a reverse proxy on the host connects
 #                     from, and the cloudflared tunnel)
-#   BACKUP_DIR        host directory the nightly database dumps go to
-#                     (default: the named volume `backups`)
-#   BACKUP_KEEP_DAYS  how many days of dumps the backup sidecar keeps
-#                     (default: 14)
+#
+# Backups: Ark (the ark service) dumps the database and copies the files
+# every night, takes a dump before every migration and runs a weekly restore
+# test. Set ARK_TOKEN, ARK_SECRET_KEY and ARK_DB_PASSWORD (see .env.example);
+# the backend configures Ark and shows it in the admin area's Storage and
+# backup tab. A restore runs the ark-restore service once, started by stack
+# variables (docs/OPERATIONS.md section 3).
 #
 # Maintenance (--profile maintenance): a do-nothing sidecar for running the
 # recovery commands without a host shell (docs/OPERATIONS.md).
+#
+# SeaweedFS (--profile seaweedfs): the bundled S3 service for the `s3` store.
 #
 # Cloudflare Tunnel (--profile cloudflare): publishes the frontend without
 # opening a port on the host (docs/INSTALLATION.md).
@@ -65,18 +70,14 @@ services:
       # not trusted. Set here rather than in the env file, so a stray value
       # there cannot widen the trust.
       NETWORK__TRUSTED_PROXIES: ${CUISINE_FRONTEND_IP:-192.168.251.250}
-      # The backup sidecar's directory, read-only, so the admin area can
-      # show the nightly dumps; the values mirror the sidecar's settings.
-      BACKUP__DIR: /backups
-      BACKUP__KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
-      BACKUP__HOUR: ${BACKUP_HOUR:-3}
-      BACKUP__CONTROL_DIR: /backup-control
-      # Where the `local` storage provider writes (STORAGE__PROVIDER=local).
-      LOCAL_STORAGE__BASE_DIR: /app/files
+      # ARK_TOKEN and ARK_DB_PASSWORD come from the env file.
+      ARK_URL: http://ark:8080
+      # Where the `local` store writes. It must be the mounted volume, or
+      # the backend refuses to write there.
+      STORAGE__LOCAL_DIR: /app/files
+      STORAGE__LOCAL_REQUIRE_MOUNT: "true"
     volumes:
-      - ${BACKUP_DIR:-backups}:/backups:ro
       - files:/app/files
-      - backup_control:/backup-control
     # Longer than gunicorn's 30s graceful_timeout, so a restart lets
     # in-flight requests finish.
     stop_grace_period: 35s
@@ -85,6 +86,10 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      ark:
+        # Never service_healthy: an unconfigured Ark is unhealthy, and the
+        # backend is what configures it.
+        condition: service_started
     networks:
       - internal
       - external
@@ -101,12 +106,6 @@ services:
     restart: "no"
     env_file: ${ENV_FILE:-.env}
     command: maintenance
-    environment:
-      LOCAL_STORAGE__BASE_DIR: /app/files
-    # The same file volume as the backend, so the storage CLI can move
-    # files from here.
-    volumes:
-      - files:/app/files
     depends_on:
       postgres:
         condition: service_healthy
@@ -114,10 +113,8 @@ services:
       - internal
 
   # ─── Postgres ───────────────────────────────────────────────
-  # Holds everything; with the default `postgres` storage provider also the
-  # uploaded images and documents (docs/adr/0002-file-storage-providers.md),
-  # so then its volume and the nightly dumps below are the whole state of
-  # the instance.
+  # Holds everything; while the `postgres` store is active also the
+  # uploaded images and documents (docs/adr/0006-storage-switch-in-the-admin-area.md).
   postgres:
     image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
     restart: unless-stopped
@@ -139,75 +136,102 @@ services:
       - internal
     logging: *logging
 
-  # ─── Nightly backups ────────────────────────────────────────
-  # A compressed pg_dump every night at BACKUP_HOUR (UTC), older dumps than
-  # BACKUP_KEEP_DAYS removed. Restoring one is described in
-  # docs/OPERATIONS.md. The dump holds the TOTP secrets and the SMTP
-  # password encrypted, so a restore needs the same SECURITY__ENCRYPTION_KEY.
-  backup:
-    image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+  # ─── Backups (Ark) ─────────────────────────────────────────
+  # Ark, the backup sidecar. Its port is never published; only the backend
+  # talks to it. It gets its own keys by name, never the whole env file, so
+  # it does not hold the app's secrets. The dumps hold the TOTP secrets and
+  # the SMTP password encrypted, so a restore needs the same
+  # SECURITY__ENCRYPTION_KEY.
+  ark:
+    image: ghcr.io/deloarts/ark:v0.1@sha256:d68f7a795b7137ed0a83f440ecf3354c28eac2779349adfffda81748d654ea63
     restart: unless-stopped
-    env_file: ${ENV_FILE:-.env}
-    environment:
+    read_only: true
+    tmpfs: [ /tmp ]
+    cap_drop: [ ALL ]
+    security_opt: [ "no-new-privileges:true" ]
+    environment: &ark-environment
+      ARK_APP: cuisine
+      ARK_TOKEN: ${ARK_TOKEN:?ARK_TOKEN is not set, see .env.example}
+      ARK_TOKEN_PREVIOUS: ${ARK_TOKEN_PREVIOUS:-}
+      ARK_SECRET_KEY: ${ARK_SECRET_KEY:?ARK_SECRET_KEY is not set, see .env.example}
+      ARK_SECRET_KEY_PREVIOUS: ${ARK_SECRET_KEY_PREVIOUS:-}
+      ARK_AGE_RECIPIENT: ${ARK_AGE_RECIPIENT:-}
+      ARK_CLOUD_ENDPOINT: ${ARK_CLOUD_ENDPOINT:-}
+      ARK_CLOUD_REGION: ${ARK_CLOUD_REGION:-}
+      ARK_CLOUD_BUCKET: ${ARK_CLOUD_BUCKET:-}
+      ARK_CLOUD_PREFIX: ${ARK_CLOUD_PREFIX:-}
+      ARK_CLOUD_ACCESS_KEY_ID: ${ARK_CLOUD_ACCESS_KEY_ID:-}
+      ARK_CLOUD_SECRET_ACCESS_KEY: ${ARK_CLOUD_SECRET_ACCESS_KEY:-}
+      ARK_CLOUD_LOCK_DAYS: ${ARK_CLOUD_LOCK_DAYS:-}
+      ARK_TRUSTED_SIGNING_KEYS: ${ARK_TRUSTED_SIGNING_KEYS:-}
+      ARK_LOG_LEVEL: ${ARK_LOG_LEVEL:-INFO}
+      # Lets Ark warn while a finished restore request is still set.
+      ARK_RESTORE_REQUEST: ${ARK_RESTORE_REQUEST:-}
       PGHOST: postgres
-      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
-      BACKUP_HOUR: ${BACKUP_HOUR:-3}
-    entrypoint: [ "/bin/sh", "-c" ]
-    # Every 15 seconds: run the nightly dump when its hour has come, or at
-    # once when the backend dropped /control/request ("back up now").
-    # /control/status.json tells the backend how the last run went.
-    command:
-      - |
-        set -eu
-        export PGUSER="$$POSTGRES_USER" PGPASSWORD="$$POSTGRES_PASSWORD" PGDATABASE="$$POSTGRES_DB"
-        echo "backup: nightly dumps at $$BACKUP_HOUR:00 UTC, keeping $$BACKUP_KEEP_DAYS days"
-        next_due() {
-          now=$$(date -u +%s)
-          hour=$$(printf '%02d' "$$BACKUP_HOUR")
-          next=$$(date -u -d "$$(date -u +%Y-%m-%d) $$hour:00:00" +%s)
-          [ "$$next" -le "$$now" ] && next=$$((next + 86400))
-          echo "$$next"
-        }
-        status() {
-          printf '{"trigger":"%s","started":"%s","finished":%s,"ok":%s,"file":%s}\n' \
-            "$$1" "$$2" "$$3" "$$4" "$$5" > /control/status.json.partial
-          mv /control/status.json.partial /control/status.json
-        }
-        run_dump() {
-          trigger="$$1"
-          started=$$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          status "$$trigger" "$$started" null null null
-          file="/backups/cuisine-$$(date -u +%Y%m%d-%H%M%S).dump"
-          if pg_dump --format=custom --file="$$file.partial"; then
-            mv "$$file.partial" "$$file"
-            echo "backup: wrote $$file"
-            status "$$trigger" "$$started" "\"$$(date -u +%Y-%m-%dT%H:%M:%SZ)\"" true "\"$$(basename "$$file")\""
-          else
-            rm -f "$$file.partial"
-            echo "backup: pg_dump failed" >&2
-            status "$$trigger" "$$started" "\"$$(date -u +%Y-%m-%dT%H:%M:%SZ)\"" false null
-          fi
-          find /backups -name 'cuisine-*.dump' -mtime +"$$BACKUP_KEEP_DAYS" -delete
-        }
-        due=$$(next_due)
-        while true; do
-          if [ -f /control/request ]; then
-            rm -f /control/request
-            run_dump manual
-          elif [ "$$(date -u +%s)" -ge "$$due" ]; then
-            run_dump scheduled
-            due=$$(next_due)
-          fi
-          sleep 15
-        done
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB:-cuisine}
+      PGUSER: ark_backup
+      PGPASSWORD: ${ARK_DB_PASSWORD:?ARK_DB_PASSWORD is not set, see .env.example}
     volumes:
-      - ${BACKUP_DIR:-backups}:/backups
-      - backup_control:/control
+      - ark_backups:/backups
+      - ark_state:/state
+      # The files of the `local` store, read-only.
+      - files:/sources/local:ro
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - internal
+      - egress
+    logging: *logging
+
+  # A restore, run once when the restore variables are set and the profile
+  # ark-restore is enabled (docs/OPERATIONS.md section 3). Never point the
+  # ark service at a restore instead: its restart policy would repeat it.
+  ark-restore:
+    image: ghcr.io/deloarts/ark:v0.1@sha256:d68f7a795b7137ed0a83f440ecf3354c28eac2779349adfffda81748d654ea63
+    profiles: [ ark-restore ]
+    restart: "no"
+    command: [ "restore-request" ]
+    # A one-shot job: the image's healthcheck asks the API, which this
+    # service does not run.
+    healthcheck:
+      disable: true
+    read_only: true
+    tmpfs: [ /tmp ]
+    cap_drop: [ ALL ]
+    security_opt: [ "no-new-privileges:true" ]
+    environment:
+      <<: *ark-environment
+      ARK_RESTORE_BACKUP: ${ARK_RESTORE_BACKUP:-}
+      ARK_RESTORE_CONFIRM: ${ARK_RESTORE_CONFIRM:-}
+      ARK_RESTORE_FILES: ${ARK_RESTORE_FILES:-}
+      ARK_RESTORE_SAFETY_BACKUP: ${ARK_RESTORE_SAFETY_BACKUP:-}
+      ARK_RESTORE_ALLOW_INCOMPLETE: ${ARK_RESTORE_ALLOW_INCOMPLETE:-}
+      ARK_RESTORE_FROM: ${ARK_RESTORE_FROM:-}
+      ARK_RESTORE_CLOUD_INDEX_SHA256: ${ARK_RESTORE_CLOUD_INDEX_SHA256:-}
+      # Where the files of the s3 store are written back: the storage
+      # connection of the env file, so a restore writes where Cuisine reads.
+      ARK_RESTORE_SOURCE_S3_ENDPOINT: ${STORAGE__ENDPOINT_URL:-}
+      ARK_RESTORE_SOURCE_S3_BUCKET: ${STORAGE__BUCKET_NAME:-objects}
+      ARK_RESTORE_SOURCE_S3_REGION: ${STORAGE__REGION:-us-east-1}
+      ARK_RESTORE_SOURCE_S3_ACCESS_KEY_ID: ${STORAGE__ACCESS_KEY:-}
+      ARK_RESTORE_SOURCE_S3_SECRET_ACCESS_KEY: ${STORAGE__SECRET_KEY:-}
+      # The database owner, since Ark's own role only reads.
+      RESTORE_PGUSER: ${POSTGRES_USER:-cuisine}
+      RESTORE_PGPASSWORD: ${POSTGRES_PASSWORD:-}
+      RESTORE_AGE_IDENTITY: ${RESTORE_AGE_IDENTITY:-}
+    volumes:
+      - ark_backups:/backups
+      - ark_state:/state
+      # Read-write here, at the same path as in the ark service.
+      - files:/sources/local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+      - egress
     logging: *logging
 
   # ─── Redis ──────────────────────────────────────────────────
@@ -230,10 +254,10 @@ services:
     logging: *logging
 
   # ─── SeaweedFS (optional, --profile seaweedfs) ──────────────
-  # An S3 API for the `seaweedfs` storage provider. The backend writes over
-  # the internal network; browsers read through the frontend's nginx at
-  # /objects/ (GET and HEAD only), with presigned URLs. seaweedfs-check
-  # refuses to start the profile with a missing or sample secret.
+  # An S3 service for the `s3` store, on the internal network only: the
+  # backend reads and writes it and serves every file itself, so no browser
+  # ever reaches it. seaweedfs-check refuses to start the profile with a
+  # missing or sample secret.
   seaweedfs-check:
     image: redis:7-alpine@sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf
     profiles: [ seaweedfs ]
@@ -246,6 +270,7 @@ services:
     command:
       - >-
         if [ -z "$$SEAWEEDFS_ACCESS_KEY" ] || [ "$$SEAWEEDFS_SECRET_KEY" = "change_me" ]
+        || [ "$${SEAWEEDFS_SECRET_KEY#<}" != "$$SEAWEEDFS_SECRET_KEY" ]
         || [ "$${#SEAWEEDFS_SECRET_KEY}" -lt 24 ]; then
         echo "The seaweedfs profile needs SEAWEEDFS_ACCESS_KEY and a SEAWEEDFS_SECRET_KEY of at least 24 characters that is not the sample value (docs/OPERATIONS.md section 2.1)." >&2;
         exit 1; fi
@@ -257,7 +282,7 @@ services:
     depends_on:
       seaweedfs-check:
         condition: service_completed_successfully
-    # Only the `objects` bucket exists, the one nginx serves.
+    # Only the `objects` bucket exists.
     command: mini -dir=/data -bucket=objects -s3.autoCreateBucket=false -admin.ui=false
     environment:
       AWS_ACCESS_KEY_ID: ${SEAWEEDFS_ACCESS_KEY:-}
@@ -272,7 +297,6 @@ services:
       start_period: 20s
     networks:
       - internal
-      - external
     logging: *logging
 
   # ─── Frontend ───────────────────────────────────────────────
@@ -316,9 +340,10 @@ services:
 
 # Pinned subnets and gateway, so the backend and the frontend's nginx can
 # name the addresses they trust forwarded headers from. The internal network
-# has no route out: Postgres, Redis, the backup and maintenance sidecars talk
-# only to each other and the backend, which reaches the outside (mail,
-# webhooks, peers) over the external network.
+# has no route out: Postgres, Redis and the maintenance sidecar talk only to
+# each other and the backend, which reaches the outside (mail, webhooks,
+# peers) over the external network. Ark reaches its cloud tier over egress,
+# which nothing else joins.
 networks:
   internal:
     driver: bridge
@@ -332,11 +357,15 @@ networks:
       config:
         - subnet: ${CUISINE_EXTERNAL_SUBNET:-192.168.251.0/24}
           gateway: ${CUISINE_EXTERNAL_GATEWAY:-192.168.251.1}
+  egress:
+    driver: bridge
 
 volumes:
   postgres18:
   redis:
-  backups:
   files:
   seaweedfs:
-  backup_control:
+  ark_backups:
+    # A fixed name, so the sync container of an off-site copy can mount it.
+    name: ark-backups-cuisine
+  ark_state:

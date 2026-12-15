@@ -69,22 +69,6 @@ class FileReading:
     by_kind: list[FileKindCount] = field(default_factory=list)
 
 
-@dataclass(frozen=True)
-class BackupFile:
-    name: str
-    size_bytes: int
-    created: datetime
-
-
-@dataclass(frozen=True)
-class BackupReading:
-    # Whether the backend can see the backup directory at all.
-    visible: bool
-    keep_days: int
-    hour_utc: int
-    files: list[BackupFile] = field(default_factory=list)
-
-
 class IHostReader(Protocol):
     def read(self) -> HostReading: ...
 
@@ -96,7 +80,3 @@ class IServiceProbe(Protocol):
 class IStorageStatsReader(Protocol):
     async def database(self) -> DatabaseReading: ...
     async def files(self) -> FileReading: ...
-
-
-class IBackupReader(Protocol):
-    async def read(self) -> BackupReading: ...

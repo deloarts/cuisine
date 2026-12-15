@@ -46,6 +46,11 @@ def main() -> int:
         "SECURITY__ENCRYPTION_KEY": secrets.token_hex(32),
         "INIT__MAIL": args.admin_mail,
         "INIT__PASSWORD": admin_password,
+        # Ark, the backup sidecar: its API token, its own key and the
+        # password of its read-only database role.
+        "ARK_TOKEN": secrets.token_hex(32),
+        "ARK_SECRET_KEY": secrets.token_hex(32),
+        "ARK_DB_PASSWORD": secrets.token_hex(32),
     }
     text = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
     for key, value in values.items():
@@ -56,7 +61,10 @@ def main() -> int:
     out.write_text(text, encoding="utf-8")
     out.chmod(0o600)
     print(f"Wrote {out}. The first administrator signs in as 'admin' with: {admin_password}")
-    print("Keep SECURITY__ENCRYPTION_KEY safe apart from the backups; a restore needs it.")
+    print(
+        "Keep SECURITY__ENCRYPTION_KEY and the ARK_ keys safe apart from the backups; "
+        "a restore needs them."
+    )
     return 0
 
 

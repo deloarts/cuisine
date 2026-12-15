@@ -2,9 +2,7 @@
 log viewer, feature switches, legal pages with the blocking privacy
 statement, consents and the groups directory."""
 
-import json
 from datetime import timedelta
-from pathlib import Path
 from typing import Any
 
 import httpx
@@ -12,7 +10,6 @@ import pytest
 
 from src.bootstrap.nightly_jobs import run_nightly_once
 from src.platform.adapters.inbound.api import deps
-from src.platform.adapters.outbound.external.system.backup_control import FileBackupControl
 from src.platform.adapters.outbound.persistence.repositories.security_repositories import (
     SqlAlchemySecurityEventRepository,
 )
@@ -262,42 +259,6 @@ async def test_nightly_purge_follows_the_retention(admin: httpx.AsyncClient) -> 
     assert await run_nightly_once() is False
     after = (await admin.get(f"{WEB}/security-events")).json()["total"]
     assert after == before - 1
-
-
-async def test_back_up_now_and_failed_backup_alert(
-    admin: httpx.AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mail: FakeMail
-) -> None:
-    assert (await admin.post(f"{WEB}/admin/backups/run", headers=CSRF)).status_code == 503
-    control = FileBackupControl(str(tmp_path))
-    monkeypatch.setattr(deps, "backup_control", lambda: control)
-    assert (await admin.post(f"{WEB}/admin/backups/run", headers=CSRF)).status_code == 202
-    assert (tmp_path / "request").is_file()
-    assert (await admin.post(f"{WEB}/admin/backups/run", headers=CSRF)).status_code == 409
-    storage = (await admin.get(f"{WEB}/admin/storage")).json()
-    assert storage["backup_now_available"] is True
-    assert storage["backup_requested"] is True
-
-    (tmp_path / "request").unlink()
-    (tmp_path / "status.json").write_text(
-        json.dumps(
-            {
-                "trigger": "manual",
-                "started": "2026-11-21T03:00:00Z",
-                "finished": None,
-                "ok": False,
-                "file": None,
-            }
-        )
-    )
-    await _enable_mail(admin)
-    await run_nightly_once(force=True)
-    alerts = [m for m in mail.sent if "database backup" in m["subject"].lower()]
-    assert alerts and alerts[0]["to"] == "ops@example.com"
-    await run_nightly_once(force=True)
-    assert len([m for m in mail.sent if "database backup" in m["subject"].lower()]) == 1
-
-    guidance = (await admin.get(f"{WEB}/admin/backups/restore-guidance")).json()
-    assert any(step["command"] and "pg_restore" in step["command"] for step in guidance)
 
 
 async def test_log_viewer_redacts_secrets(admin: httpx.AsyncClient) -> None:

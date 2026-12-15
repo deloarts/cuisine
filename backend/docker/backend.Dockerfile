@@ -54,9 +54,8 @@ EXPOSE 3000
 # ─── Prod stage ─────────────────────────────────────────────
 # Fresh base: no poetry and no pip toolchain, just the ready-made venv from
 # the builder. curl serves the HEALTHCHECK. There is no Postgres client: the
-# backend never runs pg_dump, psql or pg_restore. Dumps run in the backup
-# sidecar and restores in the postgres container, whose tools always match
-# the server's major (docker-compose.yml).
+# backend never runs pg_dump, psql or pg_restore; dumps and restores run in
+# Ark, the backup sidecar (docker-compose.yml).
 FROM python:3.13-slim@sha256:7c61056e61ac89e852de05f3dc6fa51a6dd2181797bceed46aa725dd7cb2cd3b AS prod
 
 WORKDIR /app
@@ -83,7 +82,11 @@ COPY alembic.ini ./
 # of it at import time, so every runtime entrypoint (gunicorn, alembic, the
 # CLI) dies with FileNotFoundError if it is missing.
 COPY pyproject.toml ./
+# /app/files is where the compose file mounts the files volume. Created here
+# and owned by the app user, so a new volume takes that ownership instead of
+# root's and the `local` store can write to it.
 RUN useradd --uid 1000 --create-home cuisine \
+    && mkdir -p /app/files \
     && chown -R cuisine:cuisine /app
 USER cuisine
 EXPOSE 3000

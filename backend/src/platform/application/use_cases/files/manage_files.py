@@ -9,6 +9,7 @@ images and the branding images.
 """
 
 import hashlib
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
 from src.platform.application.services.file_access import FileAccess
@@ -25,7 +26,6 @@ from src.platform.domain.services.content_types import DOCUMENT_CONTENT_TYPES
 from src.platform.domain.services.content_types import IMAGE_CONTENT_TYPES
 from src.platform.domain.services.content_types import normalise_content_type
 from src.platform.domain.services.content_types import safe_file_name
-from src.platform.ports.outbound.file_content_store import ContentUrl
 from src.platform.ports.outbound.image_processor import IImageProcessor
 from src.platform.ports.outbound.repositories.stored_file_repository import IStoredFileRepository
 from src.platform.ports.outbound.unit_of_work import IUnitOfWork
@@ -37,8 +37,11 @@ PDF_CONTENT_TYPE = "application/pdf"
 
 @dataclass(frozen=True)
 class FileContent:
+    """The content of a file in chunks, read from the store its row names.
+    The caller reads `chunks` to its end or closes it."""
+
     file: StoredFile
-    data: bytes
+    chunks: AsyncIterator[bytes]
     content_type: str
     etag: str
     file_name: str
@@ -144,28 +147,20 @@ class ManageFiles:
             return f'"{stored.thumbnail_hash}"'
         return f'"{stored.content_hash}"'
 
-    async def content(self, public_id: str, *, thumbnail: bool) -> FileContent:
-        stored = await self.get(public_id)
+    async def content(self, stored: StoredFile, *, thumbnail: bool) -> FileContent:
+        """The content of a file the caller has checked access to."""
         # A document has no thumbnail; asking for one serves the original.
         use_thumbnail = thumbnail and stored.thumbnail_hash is not None
-        data = await self._files.read_content(stored, thumbnail=use_thumbnail)
-        if data is None:
+        chunks = await self._files.open_content(stored, thumbnail=use_thumbnail)
+        if chunks is None:
             raise StoredFileNotFoundError("No such file.")
         return FileContent(
             file=stored,
-            data=data,
+            chunks=chunks,
             content_type=stored.content_type,
             etag=self.etag_of(stored, thumbnail=use_thumbnail),
             file_name=stored.file_name,
         )
-
-    async def content_url(
-        self, stored: StoredFile, *, thumbnail: bool, inline: bool
-    ) -> ContentUrl | None:
-        """A presigned URL when the storage provider serves content itself,
-        None when the backend streams it."""
-        use_thumbnail = thumbnail and stored.thumbnail_hash is not None
-        return self._files.content_url(stored, thumbnail=use_thumbnail, inline=inline)
 
     async def delete(self, actor: User, public_id: str) -> None:
         """Deletes an upload of the actor's own that nothing uses yet, such as

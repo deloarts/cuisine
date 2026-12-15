@@ -178,12 +178,12 @@ def _storage(provider: str, locale: str) -> str:
         return {
             "postgres": "in der Datenbank der Instanz, gemeinsam mit allen anderen Daten",
             "local": "als Dateien auf einem Datenträger des Servers, getrennt von der Datenbank",
-            "seaweedfs": "in einem Objektspeicher (S3-Schnittstelle), getrennt von der Datenbank",
+            "s3": "in einem Objektspeicher (S3-Schnittstelle), getrennt von der Datenbank",
         }.get(provider, provider)
     return {
         "postgres": "in the instance's database, together with all other data",
         "local": "as files on a disk of the server, apart from the database",
-        "seaweedfs": "in an object store (S3 API), apart from the database",
+        "s3": "in an object store (S3 API), apart from the database",
     }.get(provider, provider)
 
 
@@ -226,15 +226,10 @@ def _english(f: PrivacyFacts) -> str:
     )
     parts.append(
         "## Backups\n\n"
-        f"The database is backed up every night at {f.backup_hour_utc}:00 UTC. Backups are kept "
-        f"for {d(f.backup_keep_days)}; deleted data remains in the existing backups until they "
-        f"are rotated out, so it is gone from every backup {d(f.backup_keep_days + 1)} after its "
-        "deletion at the latest."
-        + (
-            ""
-            if f.storage_provider == "postgres"
-            else " Uploaded files are backed up separately by the administrator."
-        )
+        f"The database and the uploaded files are backed up every night at "
+        f"{f.backup_hour_utc}:00 UTC. Backups are kept for {d(f.backup_keep_days)}; deleted data "
+        "remains in the existing backups until they are rotated out, so it is gone from every "
+        f"backup {d(f.backup_keep_days + 1)} after its deletion at the latest."
     )
     parts.append(
         "## Logs\n\n"
@@ -346,15 +341,11 @@ def _german(f: PrivacyFacts) -> str:
     )
     parts.append(
         "## Sicherungen\n\n"
-        f"Die Datenbank wird jede Nacht um {f.backup_hour_utc}:00 UTC gesichert. Sicherungen "
-        f"werden {d(f.backup_keep_days)} aufbewahrt; gelöschte Daten bleiben in den bestehenden "
-        "Sicherungen, bis diese aussortiert werden, und sind spätestens "
-        f"{d(f.backup_keep_days + 1)} nach dem Löschen aus allen Sicherungen verschwunden."
-        + (
-            ""
-            if f.storage_provider == "postgres"
-            else " Hochgeladene Dateien sichert die Administration getrennt."
-        )
+        f"Die Datenbank und die hochgeladenen Dateien werden jede Nacht um "
+        f"{f.backup_hour_utc}:00 UTC gesichert. Sicherungen werden {d(f.backup_keep_days)} "
+        "aufbewahrt; gelöschte Daten bleiben in den bestehenden Sicherungen, bis diese "
+        f"aussortiert werden, und sind spätestens {d(f.backup_keep_days + 1)} nach dem Löschen "
+        "aus allen Sicherungen verschwunden."
     )
     parts.append(
         "## Protokolle\n\n"

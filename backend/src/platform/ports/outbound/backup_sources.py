@@ -1,0 +1,76 @@
+"""Where Ark's source list comes from, where its generation is kept, and the
+record and delivery of backup alerts."""
+
+from collections.abc import Collection
+from contextlib import AbstractAsyncContextManager
+from typing import Protocol
+
+from src.platform.domain.entities.ark import BackupConfig
+from src.platform.domain.entities.ark import MirroredConfig
+from src.platform.domain.entities.ark import Problem
+from src.platform.domain.entities.backup_sources import Source
+from src.platform.domain.services.backup_alerts import AlertBox
+
+
+class ISourceProvider(Protocol):
+    async def sources(self, *, also: Collection[str] = ()) -> list[Source]:
+        """Every place that holds files now, plus the stores named in `also`.
+
+        `also` adds the target of a storage switch before it commits, so the
+        list Ark holds covers both stores while files change place.
+        """
+        ...
+
+
+class ISourceGeneration(Protocol):
+    """The generation of the list and the fingerprint it was sent for, kept
+    with the data.
+
+    Each method runs in its own transaction and locks the stored value, so
+    processes that send at the same time agree on one number.
+    """
+
+    async def bump_if_changed(self, fingerprint: str) -> int:
+        """The generation for a list with `fingerprint`: the stored one, or
+        one more."""
+        ...
+
+    async def raise_to(self, generation: int, fingerprint: str) -> int:
+        """Stores at least `generation` for `fingerprint` and returns what is
+        stored."""
+        ...
+
+
+class IAlertLog(Protocol):
+    def locked(self) -> AbstractAsyncContextManager[AlertBox]:
+        """The stored record, locked; what the box holds on a clean exit is
+        stored."""
+        ...
+
+
+class IAlertNotifier(Protocol):
+    async def notify(self, problems: list[Problem], new: Collection[str]) -> None:
+        """Mails the problems to the alert recipients. Must not raise for
+        delivery problems."""
+        ...
+
+
+class IBackupConfigMirror(Protocol):
+    """A copy of Ark's settings in the database, so the texts that name the
+    backup schedule and retention (the privacy draft, the deletion dialogs)
+    read them without asking Ark."""
+
+    async def save(self, config: BackupConfig) -> None:
+        """Stores the copy; the request adapter in the caller's transaction,
+        the one of the background loop in a transaction of its own. The
+        restore mark stays as it is."""
+        ...
+
+    async def stored(self) -> MirroredConfig | None:
+        """The copy and its restore mark, or None before the first copy."""
+        ...
+
+    async def mark_restore(self, restore: str) -> None:
+        """Records that the copy was sent to Ark after the restore that
+        started at `restore`, so it is sent only once."""
+        ...

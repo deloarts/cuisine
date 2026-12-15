@@ -3,8 +3,9 @@
 follows `FileAccess`: an own upload, an avatar, a branding image or an
 image of a recipe the user may see; anything else answers 404 like an
 unknown id. Only the uploader deletes a file, and only while nothing uses
-it. Content answers 304 when the browser's ETag still matches, so an
-unchanged image is never sent twice.
+it. Content is streamed from the store the file's row names and answers 304
+when the browser's ETag still matches, so an unchanged image is never sent
+twice.
 """
 
 from typing import Literal
@@ -17,13 +18,12 @@ from fastapi import Query
 from fastapi import Response
 from fastapi import UploadFile
 from fastapi import status
-from fastapi.responses import RedirectResponse
 
 from src.platform.adapters.inbound.api.auth_deps import get_current_user
 from src.platform.adapters.inbound.api.deps import get_manage_files
 from src.platform.adapters.inbound.api.download_headers import build_download_headers
 from src.platform.adapters.inbound.api.download_headers import etag_matches
-from src.platform.adapters.inbound.api.download_headers import file_download_response
+from src.platform.adapters.inbound.api.download_headers import file_stream_response
 from src.platform.adapters.inbound.api.schemas.file_schema import StoredFileResponse
 from src.platform.application.use_cases.files.manage_files import ManageFiles
 from src.platform.const import MAX_DOCUMENT_UPLOAD_BYTES
@@ -83,7 +83,7 @@ async def read_file(
 @router.get(
     "/{file_id}/content",
     response_class=Response,
-    responses={200: {"content": {"application/octet-stream": {}}}, 304: {}, 307: {}},
+    responses={200: {"content": {"application/octet-stream": {}}}, 304: {}},
 )
 async def read_file_content(
     file_id: str,
@@ -96,30 +96,13 @@ async def read_file_content(
     thumbnail = variant == "thumbnail"
     stored = await use_case.get_for(user, file_id)
     etag = use_case.etag_of(stored, thumbnail=thumbnail)
+    headers = build_download_headers(
+        stored.file_name, content_type=stored.content_type, etag=etag, disposition=disposition
+    )
     if etag_matches(if_none_match, etag):
-        headers = build_download_headers(
-            stored.file_name, content_type=stored.content_type, etag=etag, disposition=disposition
-        )
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
-    # With an object store the browser loads the bytes from it directly,
-    # through a presigned URL that repeats the type and disposition rules.
-    presigned = await use_case.content_url(
-        stored, thumbnail=thumbnail, inline=disposition == "inline"
-    )
-    if presigned is not None:
-        return RedirectResponse(
-            presigned.url,
-            status_code=status.HTTP_307_TEMPORARY_REDIRECT,
-            headers={"Cache-Control": "private, no-store"},
-        )
-    content = await use_case.content(file_id, thumbnail=thumbnail)
-    return file_download_response(
-        content.data,
-        content.file_name,
-        content_type=content.content_type,
-        etag=content.etag,
-        disposition=disposition,
-    )
+    content = await use_case.content(stored, thumbnail=thumbnail)
+    return file_stream_response(content.chunks, content_type=content.content_type, headers=headers)
 
 
 @router.delete("/{file_id}", status_code=status.HTTP_204_NO_CONTENT)
