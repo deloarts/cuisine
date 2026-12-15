@@ -246,6 +246,10 @@ def test_the_password_reaches_the_driver_untouched(monkeypatch: pytest.MonkeyPat
 
 def test_the_example_env_holds_samples_for_every_ark_secret() -> None:
     example = Path(__file__).parents[3] / ".env.example"
+    if not example.is_file():
+        # The arm64 job runs the tests inside the backend image, which holds
+        # only the backend; the amd64 job runs on the whole checkout.
+        pytest.skip(".env.example lies outside the backend and is not mounted here")
     values = dict(
         line.split("=", 1)
         for line in example.read_text().splitlines()
