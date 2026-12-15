@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-15
+
 ### Added
 
 - The Storage and backup tab switches the file store: new uploads go to the chosen store at once and every other file moves there in the background, with progress, a list of files that could not be moved, and a check of every file against its checksum.
