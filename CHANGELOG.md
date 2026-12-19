@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-19
+
+- Ark is updated to 0.1.1.
+
 ## [0.5.0] - 2026-12-15
 
 ### Added
