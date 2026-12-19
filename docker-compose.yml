@@ -143,7 +143,7 @@ services:
   # the SMTP password encrypted, so a restore needs the same
   # SECURITY__ENCRYPTION_KEY.
   ark:
-    image: ghcr.io/deloarts/ark:v0.1@sha256:d68f7a795b7137ed0a83f440ecf3354c28eac2779349adfffda81748d654ea63
+    image: ghcr.io/deloarts/ark:v0.1@sha256:900b822a25a61e26fff2ae65124c56556d3de3feab917ecb82524ebea25b6d81
     restart: unless-stopped
     read_only: true
     tmpfs: [ /tmp ]
@@ -189,7 +189,7 @@ services:
   # ark-restore is enabled (docs/OPERATIONS.md section 3). Never point the
   # ark service at a restore instead: its restart policy would repeat it.
   ark-restore:
-    image: ghcr.io/deloarts/ark:v0.1@sha256:d68f7a795b7137ed0a83f440ecf3354c28eac2779349adfffda81748d654ea63
+    image: ghcr.io/deloarts/ark:v0.1@sha256:900b822a25a61e26fff2ae65124c56556d3de3feab917ecb82524ebea25b6d81
     profiles: [ ark-restore ]
     restart: "no"
     command: [ "restore-request" ]

@@ -135,7 +135,7 @@ services:
   # Ark, the backup sidecar for development (--profile ark). The host's dev
   # backend reaches it on port 8086.
   ark:
-    image: ghcr.io/deloarts/ark:v0.1@sha256:d68f7a795b7137ed0a83f440ecf3354c28eac2779349adfffda81748d654ea63
+    image: ghcr.io/deloarts/ark:v0.1@sha256:900b822a25a61e26fff2ae65124c56556d3de3feab917ecb82524ebea25b6d81
     restart: unless-stopped
     profiles: [ ark ]
     read_only: true
