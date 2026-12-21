@@ -75,7 +75,7 @@ aiosqlite = "^0.22"
 pytest-xdist = "^3.9"
 debugpy = "^1.8.22"
 types-pyyaml = "^6.0"
-types-psutil = "^7.2.2.20261206"
+types-psutil = "^7.2.2.20261217"
 boto3-stubs = {extras = ["s3"], version = "^1.44.23"}
 jsonschema = "^4.26.0"
 types-jsonschema = "^4.26.0.20261006"
