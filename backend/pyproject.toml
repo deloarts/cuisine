@@ -44,7 +44,7 @@ cryptography = "^51.0"
 # Login throttling, the TOTP replay guard and the live shopping list.
 redis = "^8.2"
 # The live shopping list stream (server-sent events).
-sse-starlette = "^3.7"
+sse-starlette = "^4.0"
 
 # Mail
 aiosmtplib = "^5.1"
