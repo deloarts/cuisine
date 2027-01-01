@@ -3,10 +3,10 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
+import LoginCard from '@/features/auth/components/LoginCard.vue'
 import RememberedAccounts from '@/features/auth/components/RememberedAccounts.vue'
 import TotpQrCode from '@/features/auth/components/TotpQrCode.vue'
 import UserAvatar from '@/shared/components/UserAvatar.vue'
-import LegalLinks from '@/shared/components/legal/LegalLinks.vue'
 import {
   confirmWithSetupToken,
   enrollWithSetupToken,
@@ -34,6 +34,7 @@ import {
 } from '@/features/auth/utils/webauthn'
 import type { CurrentUserResponse } from '@/core/types/user'
 import { useCurrentUserStore } from '@/core/stores/currentUserStore'
+import { playSignInExit, resetSignInExit } from '@/core/auth/signInExit'
 import { usePublicInfoStore } from '@/core/stores/publicInfoStore'
 import { errorMessage, errorStatus } from '@/core/utils/errors'
 
@@ -58,7 +59,6 @@ const trustedDeviceDays = ref(0)
 const setupToken = ref('')
 const enrolment = ref<TotpEnrolmentResponse | null>(null)
 
-const instanceName = computed(() => publicInfo.info?.instance_name ?? 'Cuisine')
 const canUsePasskey = passkeysSupported()
 const notice = computed(() => (route.query.expired ? t('auth.sessionExpired') : null))
 
@@ -167,6 +167,18 @@ async function finish() {
 }
 
 async function leave(user: CurrentUserResponse | null) {
+  // A real sign-in says goodbye before the app takes over.
+  if (user) await playSignInExit()
+  try {
+    await navigateAfterSignIn(user)
+  } finally {
+    // Still here when the navigation was refused or led back to this page,
+    // so the screen that has just said goodbye comes back.
+    if (route.name === 'login') resetSignInExit()
+  }
+}
+
+async function navigateAfterSignIn(user: CurrentUserResponse | null) {
   // The system account is for administration only, so it always lands in
   // the admin area, whatever the link asked for.
   if (user?.is_systemuser) {
@@ -255,6 +267,12 @@ async function signInSelected() {
   }
 }
 
+// The code is the only thing to type on its steps, so its field takes the
+// focus once the step has slid in.
+function onStepEnter(element: Element) {
+  if (step.value === 'totp' || step.value === 'setup') element.querySelector('input')?.focus()
+}
+
 function back() {
   step.value = 'password'
   error.value = null
@@ -263,48 +281,44 @@ function back() {
 </script>
 
 <template>
-  <div class="login-wrapper">
-    <div class="login-card">
-      <span class="brand-name">{{ instanceName }}</span>
-      <hr class="brand-divider" />
-
-      <Message v-if="notice && step === 'password'" severity="warn" :closable="false">
-        {{ notice }}
-      </Message>
-
-      <div v-if="step === 'password' && selected" class="login-form" data-testid="login-chooser">
+  <LoginCard>
+    <Transition name="step" mode="out-in" @after-enter="onStepEnter">
+      <div v-if="step === 'password' && selected" key="chooser" class="login-form" data-testid="login-chooser">
+        <Message v-if="notice" severity="warn" :closable="false">{{ notice }}</Message>
         <div class="chosen-account" data-testid="login-remembered-account">
           <UserAvatar class="chosen-avatar" :name="selected.displayName" :src="selected.avatar" />
           <span class="chosen-name">{{ selected.displayName }}</span>
           <span class="chosen-login">{{ selected.login }}</span>
         </div>
 
-        <form v-if="askPassword" class="login-form" @submit.prevent="submitPassword">
-          <p v-if="chooserHint" class="step-hint">{{ chooserHint }}</p>
-          <div class="field">
-            <label for="login-chooser-password">{{ t('auth.password') }}</label>
-            <!-- The address the password belongs to, for password managers. -->
-            <input :value="selected.login" type="hidden" autocomplete="username" />
-            <Password
-              v-model="password"
-              input-id="login-chooser-password"
-              :feedback="false"
-              toggle-mask
-              autocomplete="current-password"
-              autofocus
+        <Transition name="password">
+          <form v-if="askPassword" class="login-form" @submit.prevent="submitPassword">
+            <p v-if="chooserHint" class="step-hint">{{ chooserHint }}</p>
+            <div class="field">
+              <label for="login-chooser-password">{{ t('auth.password') }}</label>
+              <!-- The address the password belongs to, for password managers. -->
+              <input :value="selected.login" type="hidden" autocomplete="username" />
+              <Password
+                v-model="password"
+                input-id="login-chooser-password"
+                :feedback="false"
+                toggle-mask
+                autocomplete="current-password"
+                autofocus
+              />
+            </div>
+            <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
+            <Button
+              type="submit"
+              :label="t('auth.signIn')"
+              :loading="loading"
+              :disabled="!password"
+              class="login-submit"
             />
-          </div>
-          <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
-          <Button
-            type="submit"
-            :label="t('auth.signIn')"
-            :loading="loading"
-            :disabled="!password"
-            class="login-submit"
-          />
-        </form>
+          </form>
+        </Transition>
 
-        <template v-else>
+        <template v-if="!askPassword">
           <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
           <Button
             type="button"
@@ -343,7 +357,8 @@ function back() {
         <RememberedAccounts :accounts="others" :disabled="loading" @select="selectAccount" />
       </div>
 
-      <form v-else-if="step === 'password'" class="login-form" @submit.prevent="submitPassword">
+      <form v-else-if="step === 'password'" key="credentials" class="login-form" @submit.prevent="submitPassword">
+        <Message v-if="notice" severity="warn" :closable="false">{{ notice }}</Message>
         <div class="field">
           <label for="login-email">{{ t('auth.email') }}</label>
           <!--
@@ -402,7 +417,7 @@ function back() {
         />
       </form>
 
-      <form v-else-if="step === 'totp'" class="login-form" @submit.prevent="submitTotp">
+      <form v-else-if="step === 'totp'" key="totp" class="login-form" @submit.prevent="submitTotp">
         <p class="step-hint">{{ t('auth.totpHint') }}</p>
         <div class="field otp-field">
           <label for="login-totp">{{ t('auth.totpCode') }}</label>
@@ -427,7 +442,7 @@ function back() {
         <Button type="button" :label="t('common.back')" text class="login-back" @click="back" />
       </form>
 
-      <div v-else-if="step === 'passkey'" class="login-form" data-testid="login-passkey-offer">
+      <div v-else-if="step === 'passkey'" key="passkey" class="login-form" data-testid="login-passkey-offer">
         <span class="mdi mdi-fingerprint offer-icon" aria-hidden="true" />
         <p class="step-hint">{{ t('auth.passkeyOffer.description') }}</p>
         <Message v-if="offerError" severity="warn" :closable="false">{{ offerError }}</Message>
@@ -451,7 +466,7 @@ function back() {
         />
       </div>
 
-      <form v-else class="login-form" @submit.prevent="submitSetup">
+      <form v-else key="setup" class="login-form" @submit.prevent="submitSetup">
         <p class="step-hint">{{ t('auth.setupHint') }}</p>
         <TotpQrCode
           v-if="enrolment"
@@ -475,60 +490,23 @@ function back() {
         />
         <Button type="button" :label="t('common.back')" text class="login-back" @click="back" />
       </form>
-    </div>
-    <RouterLink
-      v-if="publicInfo.info?.allow_public_recipes"
-      :to="{ name: 'public-recipes' }"
-      class="login-public"
-      data-testid="login-public-recipes"
-    >
-      <span class="mdi mdi-earth" aria-hidden="true" />
-      {{ t('auth.browsePublic') }}
-    </RouterLink>
-    <LegalLinks class="login-legal" />
-  </div>
+    </Transition>
+    <template #footer>
+      <RouterLink
+        v-if="publicInfo.info?.allow_public_recipes"
+        :to="{ name: 'public-recipes' }"
+        class="login-public"
+        data-testid="login-public-recipes"
+      >
+        <span class="mdi mdi-earth" aria-hidden="true" />
+        {{ t('auth.browsePublic') }}
+      </RouterLink>
+    </template>
+  </LoginCard>
 </template>
 
 <style scoped lang="scss">
-// This screen does not follow the app theme: it renders before a session
-// exists, so there is no preference to read, and always shows the same dark
-// card over the warm backdrop of AuthLayout.
-.login-wrapper {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: var(--space-4);
-  animation: appear 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.login-card {
-  width: min(22rem, 100%);
-  padding: var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  background: var(--auth-card);
-  backdrop-filter: blur(32px) saturate(1.6);
-  border-radius: 18px;
-  box-shadow: var(--auth-card-shadow);
-}
-
-.brand-name {
-  font-family: var(--font-brand);
-  font-size: var(--font-size-4xl);
-  letter-spacing: 0.03em;
-  text-align: center;
-  color: var(--auth-ink);
-}
-
-.brand-divider {
-  border: none;
-  height: 1px;
-  margin: 0;
-  background: linear-gradient(90deg, transparent, var(--auth-line), transparent);
-}
-
+// The card around the steps is LoginCard, and the colours come from AuthLayout.
 .login-form {
   display: flex;
   flex-direction: column;
@@ -646,10 +624,36 @@ function back() {
   font-family: var(--font-head);
   font-weight: 700;
   letter-spacing: 0.07em;
+  position: relative;
+  overflow: hidden;
   box-shadow: var(--auth-submit-shadow);
+  transition:
+    background 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.14s ease;
+
+  // A sheen that sweeps across while the pointer is on the button.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, var(--auth-sheen) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.55s ease;
+    pointer-events: none;
+  }
 
   &:hover:not(:disabled) {
     box-shadow: var(--auth-submit-shadow-hover);
+    transform: translateY(-1px);
+
+    &::after {
+      transform: translateX(100%);
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: none;
   }
 }
 
@@ -660,6 +664,10 @@ function back() {
   --p-button-outlined-primary-hover-background: var(--auth-focus-fill);
 }
 
+.login-back {
+  --p-button-text-primary-color: var(--auth-text-muted);
+}
+
 .login-public {
   display: inline-flex;
   align-items: center;
@@ -668,18 +676,6 @@ function back() {
   margin-top: var(--space-3);
   color: var(--auth-accent-text);
   font-weight: 700;
-}
-
-.login-legal {
-  margin-top: var(--space-3);
-
-  :deep(a) {
-    color: var(--auth-text-muted);
-  }
-}
-
-.login-back {
-  --p-button-text-primary-color: var(--auth-text-muted);
 }
 
 // The fingerprint above the passkey offer.
@@ -725,15 +721,44 @@ function back() {
   gap: var(--space-1);
 }
 
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
-  }
+// The password field fades in under a remembered account while the card opens
+// for it. It is a transition, so it stays out of the card's own entrance, which
+// an animation on the form would replay at its end.
+.password-enter-active {
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-  to {
-    opacity: 1;
-    transform: none;
+.password-enter-from {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.step-enter-active,
+.step-leave-active {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.step-enter-from {
+  opacity: 0;
+  transform: translateX(16px);
+}
+
+.step-leave-to {
+  opacity: 0;
+  transform: translateX(-16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .password-enter-active,
+  .step-enter-active,
+  .step-leave-active,
+  .login-submit,
+  .login-submit::after {
+    transition: none;
   }
 }
 </style>

@@ -3,7 +3,7 @@
  * Regenerate with: npm run generate:api-types
  *
  * Source: backend/openapi/openapi.json
- * Generated: 2026-12-13T19:33:01.634Z
+ * Generated: 2027-01-01T15:31:18.520Z
  */
 export interface paths {
     "/api/v1/auth/login": {
@@ -5917,7 +5917,7 @@ export interface components {
             login_background_file_id?: string | null;
             /**
              * Login Steam
-             * @default true
+             * @default false
              */
             login_steam: boolean;
             /** @default metric */
