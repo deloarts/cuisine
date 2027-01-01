@@ -50,7 +50,8 @@ async def _add(client: httpx.AsyncClient, list_id: str, text: str) -> dict[str, 
         f"{WEB}/shopping-lists/{list_id}/items", headers=CSRF, json={"text": text}
     )
     assert response.status_code == 200, response.text
-    return next(i for i in response.json()["items"] if i["text"] == text)
+    item: dict[str, Any] = next(i for i in response.json()["items"] if i["text"] == text)
+    return item
 
 
 async def _tick(client: httpx.AsyncClient, list_id: str, item_id: str) -> dict[str, Any]:

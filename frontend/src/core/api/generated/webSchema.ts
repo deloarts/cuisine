@@ -3,7 +3,7 @@
  * Regenerate with: npm run generate:api-types
  *
  * Source: backend/openapi/openapi.json
- * Generated: 2027-01-01T15:31:18.520Z
+ * Generated: 2027-01-01T20:31:36.284Z
  */
 export interface paths {
     "/api/v1/auth/login": {
@@ -18609,7 +18609,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "text/event-stream": string;
+                };
             };
             /** @description Validation Error */
             422: {

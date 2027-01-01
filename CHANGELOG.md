@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The sign-in card grows and shrinks smoothly with its content, its steps slide in and out, and its button shows a sheen on hover.
 - The steam behind the sign-in card is off by default. An instance where an administrator saved the General settings keeps its choice, and the switch in the General tab turns it on.
+- The Cloudflare Tunnel runs cloudflared 2026.12.2.
 
 ## [0.5.1] - 2026-12-19
 
