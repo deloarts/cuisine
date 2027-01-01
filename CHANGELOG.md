@@ -9,10 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - A loading screen: while the app loads, the instance's name writes itself in Lobster over a loading bar, in the look of the last visit. On the sign-in page the name then moves into the sign-in card, which opens around it, and the backdrop fades in behind it.
+- Without a background photo, the sign-in page shows ingredients and kitchen tools drawn in bold lines behind the card, in a new arrangement on every visit. They unfold from the middle of the screen as the page comes in and then sway gently, unless the device asks for reduced motion.
 
 ### Changed
 
 - The sign-in card grows and shrinks smoothly with its content, its steps slide in and out, and its button shows a sheen on hover.
+- The steam behind the sign-in card is off by default. An instance where an administrator saved the General settings keeps its choice, and the switch in the General tab turns it on.
 
 ## [0.5.1] - 2026-12-19
 

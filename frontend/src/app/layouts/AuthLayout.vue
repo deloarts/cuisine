@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
+import PantryBackdrop from '@/app/layouts/PantryBackdrop.vue'
 import SteamBackdrop from '@/app/layouts/SteamBackdrop.vue'
 import { signInBackdropShown } from '@/core/boot/introScreen'
 import { usePublicInfoStore } from '@/core/stores/publicInfoStore'
@@ -13,7 +14,7 @@ const backgroundUrl = computed(() => {
   const key = publicInfo.info?.login_background_key
   return key ? `${import.meta.env.VITE_API_URL ?? ''}/api/v1/public/branding/login-background?v=${key}` : null
 })
-// The steam is on unless the administrator turned it off; until the public
+// The steam is off unless the administrator turned it on; until the public
 // info has arrived it waits, so it never flashes up on an instance without it.
 const showSteam = computed(() => publicInfo.info?.login_steam === true)
 const loaded = ref(false)
@@ -25,7 +26,10 @@ watch(backgroundUrl, () => {
 <template>
   <div class="auth-layout">
     <div class="auth-scene" :class="{ shown: signInBackdropShown }">
-      <div v-if="!backgroundUrl" class="auth-glow" />
+      <template v-if="!backgroundUrl">
+        <div class="auth-glow" />
+        <PantryBackdrop :shown="signInBackdropShown" />
+      </template>
       <div v-else class="auth-photo" :class="{ loaded }">
         <img :src="backgroundUrl" alt="" @load="loaded = true" />
       </div>
@@ -39,10 +43,10 @@ watch(backgroundUrl, () => {
 // The sign-in screens are dark in every theme, so they carry their own
 // palette. The views and steps rendered inside the layout inherit it.
 .auth-layout {
-  --auth-backdrop: #0c0806;
-  --auth-glow-a: rgb(194 65 12 / 35%);
-  --auth-glow-b: rgb(251 146 60 / 12%);
-  --auth-glow: radial-gradient(circle at 30% 70%, var(--auth-glow-a), transparent 45%);
+  --auth-backdrop: #170f0a;
+  --auth-glow-a: rgb(194 65 12 / 45%);
+  --auth-glow-b: rgb(251 146 60 / 16%);
+  --auth-glow: radial-gradient(circle at 50% 50%, var(--auth-glow-a), transparent 45%);
   --auth-glow-far: radial-gradient(circle at 70% 30%, var(--auth-glow-b), transparent 40%);
   --auth-photo-shade:
     radial-gradient(ellipse at center, rgb(12 8 6 / 45%), rgb(12 8 6 / 25%) 60%, rgb(12 8 6 / 70%));
@@ -60,6 +64,8 @@ watch(backgroundUrl, () => {
   --auth-accent-hover: #dc5a1e;
   --auth-accent-active: #9a3412;
   --auth-accent-text: rgb(251 146 60 / 90%);
+  --auth-doodle: rgb(251 146 60 / 14%);
+  --auth-doodle-strong: rgb(251 146 60 / 27%);
   --auth-focus-fill: rgb(194 65 12 / 8%);
   --auth-hover-border: rgb(234 88 12 / 30%);
   --auth-focus-border: rgb(251 146 60 / 70%);

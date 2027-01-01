@@ -47,18 +47,18 @@ async def test_general_settings_round_trip(
     assert (await client.get("/api/v1/public/info")).json()["instance_name"] == "Omas Küche"
 
 
-async def test_login_steam_is_on_by_default_and_can_be_turned_off(
+async def test_login_steam_is_off_by_default_and_can_be_turned_on(
     admin: httpx.AsyncClient, client: httpx.AsyncClient
 ) -> None:
-    assert (await client.get("/api/v1/public/info")).json()["login_steam"] is True
+    assert (await client.get("/api/v1/public/info")).json()["login_steam"] is False
 
     saved = await admin.put(
         "/api/v1/web/settings/general",
         headers=CSRF,
-        json={"instance_name": "Cuisine", "default_language": "enGB", "login_steam": False},
+        json={"instance_name": "Cuisine", "default_language": "enGB", "login_steam": True},
     )
-    assert saved.json()["login_steam"] is False
-    assert (await client.get("/api/v1/public/info")).json()["login_steam"] is False
+    assert saved.json()["login_steam"] is True
+    assert (await client.get("/api/v1/public/info")).json()["login_steam"] is True
 
 
 async def test_out_of_range_security_setting_is_refused(admin: httpx.AsyncClient) -> None:
