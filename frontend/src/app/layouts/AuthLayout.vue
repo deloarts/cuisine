@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 
 import SteamBackdrop from '@/app/layouts/SteamBackdrop.vue'
+import { signInBackdropShown } from '@/core/boot/introScreen'
 import { usePublicInfoStore } from '@/core/stores/publicInfoStore'
 
 const publicInfo = usePublicInfoStore()
@@ -23,11 +24,13 @@ watch(backgroundUrl, () => {
 
 <template>
   <div class="auth-layout">
-    <div v-if="!backgroundUrl" class="auth-glow" />
-    <div v-else class="auth-photo" :class="{ loaded }">
-      <img :src="backgroundUrl" alt="" @load="loaded = true" />
+    <div class="auth-scene" :class="{ shown: signInBackdropShown }">
+      <div v-if="!backgroundUrl" class="auth-glow" />
+      <div v-else class="auth-photo" :class="{ loaded }">
+        <img :src="backgroundUrl" alt="" @load="loaded = true" />
+      </div>
+      <SteamBackdrop v-if="showSteam" />
     </div>
-    <SteamBackdrop v-if="showSteam" />
     <RouterView />
   </div>
 </template>
@@ -74,6 +77,21 @@ watch(backgroundUrl, () => {
   justify-content: center;
   background: var(--auth-backdrop);
   overflow: auto;
+}
+
+// Everything behind the card. On a fresh page load it comes in once the card
+// has opened from the loading screen, which has the same plain background.
+.auth-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 2s ease;
+  pointer-events: none;
+
+  &.shown {
+    opacity: 1;
+  }
 }
 
 // A slow, warm glow behind the card, like embers under a pan. Its two warm
@@ -150,6 +168,7 @@ watch(backgroundUrl, () => {
     animation: none;
   }
 
+  .auth-scene,
   .auth-photo {
     transition: none;
   }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
+import { useEventListener } from '@vueuse/core'
 import { START_LOCATION, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
@@ -7,6 +8,7 @@ import AppLayout from '@/app/layouts/AppLayout.vue'
 import AppPrivacyGate from '@/app/layouts/AppPrivacyGate.vue'
 import AuthLayout from '@/app/layouts/AuthLayout.vue'
 import GuestLayout from '@/app/layouts/GuestLayout.vue'
+import { dismissIntro, rememberIntro } from '@/core/boot/introScreen'
 import { privacyPending } from '@/core/privacy/privacyGate'
 import { useCurrentUserStore } from '@/core/stores/currentUserStore'
 import { useLayoutStore } from '@/core/stores/layoutStore'
@@ -28,6 +30,21 @@ const layout = computed(() => route.meta.layout ?? 'app')
 const gated = computed(
   () => layout.value !== 'auth' && layout.value !== 'guest' && privacyPending(currentUser.user),
 )
+
+// The loading screen makes way once the first page is on screen. The sign-in
+// card ends it itself, because the name moves from there into the card.
+watch(
+  firstRouteResolved,
+  (resolved) => {
+    if (resolved && layout.value !== 'auth') dismissIntro()
+  },
+  { immediate: true, flush: 'post' },
+)
+
+// The next visit opens in the look and with the name this one ends with.
+useEventListener(window, 'pagehide', () => {
+  rememberIntro(layout.value === 'auth', publicInfo.info?.instance_name)
+})
 
 // The browser title: the page, then the instance name.
 watch(

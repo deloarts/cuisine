@@ -15,8 +15,153 @@
     <!-- The 500 shade of the "cuisine" primary palette (src/core/config/colorPalettes.ts). -->
     <meta name="theme-color" content="#c2410c">
     <title>Cuisine</title>
+    <!--
+      The loading screen (public/intro.js): the name writes itself over a loading
+      bar until the app takes over (src/core/boot/introScreen.ts). Its styles are
+      here so it paints before the app's own have arrived.
+    -->
+    <script src="/intro.js"></script>
+    <style>
+      /* The app's root size (main.scss), so nothing changes size when its styles arrive. */
+      html {
+        font-size: 14px;
+      }
+      app-intro {
+        /* The "cuisine" palette, 500 on light and 400 on dark, over the app's surface. */
+        --bg: #fafafa;
+        --ink: #c2410c;
+        --runner: #c2410c;
+        --track: rgb(194 65 12 / 14%);
+        --bar-delay: 0.75s;
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        cursor: progress;
+        background: var(--bg);
+        transition:
+          opacity 0.2s ease,
+          background-color 0.6s ease;
+      }
+      html[data-intro='dark'] app-intro {
+        --bg: #0a0a0a;
+        --ink: #fb923c;
+        --runner: #fb923c;
+        --track: rgb(251 146 60 / 16%);
+      }
+      /* The colours of the sign-in screen (AuthLayout.vue). */
+      html[data-intro='login'] app-intro {
+        --bg: #0c0806;
+        --ink: #fff;
+        --runner: #fb923c;
+        --track: rgb(255 255 255 / 12%);
+      }
+      app-intro.leaving {
+        opacity: 0;
+        pointer-events: none;
+      }
+      /* The name moves into the sign-in card, and the backdrop clears behind it. */
+      app-intro.landing {
+        background-color: transparent;
+        cursor: default;
+        pointer-events: none;
+      }
+      .intro-stack {
+        display: grid;
+        justify-items: center;
+        gap: 1.25rem;
+        max-width: 90vw;
+      }
+      .intro-word {
+        display: block;
+        max-width: 100%;
+        overflow: visible;
+        color: var(--ink);
+        font: 2.5rem sans-serif;
+        text-align: center;
+      }
+      /* Every letter the same way, one after another: the outline, then the fill. */
+      .intro-word path {
+        fill: var(--ink);
+        fill-opacity: 0;
+        stroke: var(--ink);
+        stroke-width: 28;
+        stroke-linejoin: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation:
+          intro-draw 0.4s cubic-bezier(0.65, 0, 0.35, 1) var(--delay) forwards,
+          intro-fill 0.2s ease calc(var(--delay) + 0.3s) forwards;
+      }
+      .intro-bar {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        height: 2px;
+        border-radius: 1px;
+        background: var(--track);
+        opacity: 0;
+        animation: intro-show 0.25s ease var(--bar-delay) forwards;
+      }
+      .intro-bar::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 35%;
+        border-radius: inherit;
+        background: var(--runner);
+        transform: translateX(-100%);
+        animation: intro-run 1.1s cubic-bezier(0.45, 0, 0.55, 1) var(--bar-delay) infinite;
+      }
+      @keyframes intro-draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      /* The outline goes as the fill comes, so the letters keep their weight. */
+      @keyframes intro-fill {
+        to {
+          fill-opacity: 1;
+          stroke-opacity: 0;
+        }
+      }
+      @keyframes intro-show {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes intro-run {
+        to {
+          transform: translateX(290%);
+        }
+      }
+      @keyframes intro-pulse {
+        from {
+          opacity: 0.25;
+        }
+        to {
+          opacity: 0.8;
+        }
+      }
+      /* Without motion: the finished name, and the bar as a quiet pulse. */
+      @media (prefers-reduced-motion: reduce) {
+        .intro-word path {
+          animation: none;
+          fill-opacity: 1;
+          stroke-opacity: 0;
+        }
+        .intro-bar::after {
+          width: 100%;
+          transform: none;
+          animation: intro-pulse 1.6s ease-in-out infinite alternate;
+        }
+      }
+    </style>
   </head>
   <body>
+    <app-intro name="Cuisine"></app-intro>
     <div id="app"></div>
     <noscript>This application requires JavaScript to run. Please enable JavaScript in your browser.</noscript>
     <script type="module" src="/src/main.ts"></script>

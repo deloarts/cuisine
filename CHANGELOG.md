@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A loading screen: while the app loads, the instance's name writes itself in Lobster over a loading bar, in the look of the last visit. On the sign-in page the name then moves into the sign-in card, which opens around it, and the backdrop fades in behind it.
+
+### Changed
+
+- The sign-in card grows and shrinks smoothly with its content, its steps slide in and out, and its button shows a sheen on hover.
+
 ## [0.5.1] - 2026-12-19
 
 - Ark is updated to 0.1.1.

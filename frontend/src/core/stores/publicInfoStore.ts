@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 import { publicApi } from '@/core/api/auth'
@@ -9,6 +9,9 @@ import { setDisplayFormats } from '@/core/utils/displayFormats'
 
 type PublicInfoResponse = Schemas['PublicInfoResponse']
 
+/** The name shown until the instance's own name has loaded, or when it cannot be read. */
+export const DEFAULT_INSTANCE_NAME = 'Cuisine'
+
 /**
  * The instance name, default language and display defaults, readable before
  * sign-in. Loading it also sets the date formats and the week start, and,
@@ -17,6 +20,7 @@ type PublicInfoResponse = Schemas['PublicInfoResponse']
  */
 export const usePublicInfoStore = defineStore('publicInfo', () => {
   const info = ref<PublicInfoResponse | null>(null)
+  const instanceName = computed(() => info.value?.instance_name || DEFAULT_INSTANCE_NAME)
 
   async function fetch(): Promise<void> {
     try {
@@ -34,5 +38,5 @@ export const usePublicInfoStore = defineStore('publicInfo', () => {
     }
   }
 
-  return { info, fetch }
+  return { info, instanceName, fetch }
 })
