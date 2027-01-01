@@ -50,6 +50,10 @@ updates:
       # The Node types follow the Node major in .nvmrc, not the newest release.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # Vite declares sass-embedded ^1 as its optional peer, so npm refuses
+      # sass-embedded 2 until a Vite release accepts it.
+      - dependency-name: sass-embedded
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
