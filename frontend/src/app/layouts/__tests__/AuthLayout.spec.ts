@@ -29,6 +29,14 @@ describe('AuthLayout', () => {
     expect(wrapper.find('.auth-glow').exists()).toBe(true)
   })
 
+  it('draws the ingredients behind the card only when no photo is set', () => {
+    withBackground(null)
+    expect(mountLayout().find('[data-testid="pantry-backdrop"]').exists()).toBe(true)
+
+    withBackground('abc123')
+    expect(mountLayout().find('[data-testid="pantry-backdrop"]').exists()).toBe(false)
+  })
+
   it('keeps the photo hidden until it has loaded, then fades it in', async () => {
     withBackground('abc123')
     const wrapper = mountLayout()

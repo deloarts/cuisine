@@ -29,9 +29,10 @@ class GeneralSettings:
     # session.
     accent_color: str = ""
     login_background_file_id: str | None = None
-    # The faint steam rising behind the sign-in card. Visitors who ask their
-    # browser for reduced motion never see it either way.
-    login_steam: bool = True
+    # The faint steam rising behind the sign-in card, off until an
+    # administrator turns it on. Visitors who ask their browser for reduced
+    # motion never see it either way.
+    login_steam: bool = False
     # Display defaults every user sees.
     unit_system: UnitSystem = UnitSystem.METRIC
     date_format: DateFormat = DateFormat.DMY_DOT

@@ -3626,14 +3626,14 @@ referencing = "*"
 
 [[package]]
 name = "types-psutil"
-version = "7.2.2.20261206"
+version = "7.2.2.20261217"
 description = "Typing stubs for psutil"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
 files = [
-    {file = "types_psutil-7.2.2.20261206-py3-none-any.whl", hash = "sha256:fbcc8aae1e196d4c46d6f71d65af7a43b457be92fe51fb5360d72794c648c4e5"},
-    {file = "types_psutil-7.2.2.20261206.tar.gz", hash = "sha256:a65f97235ac33751c85cee0c5679f6aa4e70fb874b2913f6ded27e44a8b0c6b7"},
+    {file = "types_psutil-7.2.2.20261217-py3-none-any.whl", hash = "sha256:395153efd176eecfb0b1e5661e52cb7053f46bcceb22dfe52183c07d99968512"},
+    {file = "types_psutil-7.2.2.20261217.tar.gz", hash = "sha256:750b33c29a19f4932df8de26f583c29220c2b830261a682310dc09520d468697"},
 ]
 
 [[package]]
@@ -4087,4 +4087,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.13"
-content-hash = "463e82f1b6ecc6b42260e27aecc27c98fa13fbc1f5b3c6923615aab24aa882c9"
+content-hash = "2d285c9acbc50f4576ed6462f82938db2810963cbf92a3ca06ad3e5f748f2754"

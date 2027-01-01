@@ -10,11 +10,12 @@
 # Ark, the backup sidecar (--profile ark): `--profile ark up -d ark`, then
 # set the ARK_ lines of .env.dev.example. Without ARK_URL the backend runs
 # without backups. With the host dev loop Ark backs up the database only: it
-# cannot see the host's files folder or reach SeaweedFS through localhost.
-# Every published port binds to 127.0.0.1 only: the dev credentials are
-# well known and Redis has no password, so nothing here may be reachable
-# from the LAN. Running the stack on another machine needs an override file
-# that publishes the ports it wants elsewhere.
+# cannot see the host's files folder or reach SeaweedFS through the host's address.
+# Every published port binds to DEV_BIND of .env.dev, an address of this
+# machine only (127.0.0.1 without it): the dev credentials are well known
+# and Redis has no password, so nothing here may be reachable from the LAN.
+# Running the stack on another machine needs an override file that
+# publishes the ports it wants elsewhere.
 # Redis data lives in ./.volumes (gitignored). Postgres uses the named volume
 # postgres18_data instead, because initdb must chmod its data directory, which
 # a bind mount on a Windows drive under WSL (/mnt/...) refuses.
@@ -31,7 +32,7 @@ services:
     restart: unless-stopped
     env_file: .env.dev
     environment:
-      # The dev env file points at localhost for the host loop; inside the
+      # The dev env file points at the host for the host loop; inside the
       # stack the services are reached by name.
       DATABASE__URL: postgresql+psycopg://${POSTGRES_USER:-cuisine}:${POSTGRES_PASSWORD:-cuisine}@postgres:5432/${POSTGRES_DB:-cuisine}
       REDIS__URL: redis://redis:6379/0
@@ -39,7 +40,7 @@ services:
       - ./backend/src:/app/src # hot reload
       - ./backend/alembic:/app/alembic # migration changes reflected live
     ports:
-      - "127.0.0.1:3000:3000"
+      - "${DEV_BIND:-127.0.0.1}:3000:3000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -62,7 +63,7 @@ services:
       - ./frontend:/app
       - frontend_node_modules:/app/node_modules
     ports:
-      - "127.0.0.1:5173:5173"
+      - "${DEV_BIND:-127.0.0.1}:5173:5173"
     depends_on:
       - backend
     networks:
@@ -78,7 +79,7 @@ services:
       - postgres18_data:/var/lib/postgresql
     ports:
       # 5433 and 6380 on the host, so the stack runs next to Glados's dev stack.
-      - "127.0.0.1:5433:5432" # local DB clients (DBeaver, psql)
+      - "${DEV_BIND:-127.0.0.1}:5433:5432" # local DB clients (DBeaver, psql)
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
       interval: 5s
@@ -95,7 +96,7 @@ services:
     volumes:
       - ./.volumes/redis:/data
     ports:
-      - "127.0.0.1:6380:6379" # redis-cli
+      - "${DEV_BIND:-127.0.0.1}:6380:6379" # redis-cli
     healthcheck:
       test: [ "CMD", "redis-cli", "ping" ]
       interval: 5s
@@ -105,13 +106,14 @@ services:
       - internal
 
   # A local SMTP catcher: point the mail settings at host `mailpit`,
-  # port 1025, security none, and read the mail on http://localhost:8025.
+  # port 1025, security none, and read the mail on port 8025 of DEV_BIND
+  # (http://127.0.0.2:8025).
   mailpit:
     image: axllent/mailpit:v1.27
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8025:8025"
-      - "127.0.0.1:1025:1025"
+      - "${DEV_BIND:-127.0.0.1}:8025:8025"
+      - "${DEV_BIND:-127.0.0.1}:1025:1025"
     networks:
       - internal
 
@@ -128,7 +130,7 @@ services:
     volumes:
       - seaweedfs_data:/data
     ports:
-      - "127.0.0.1:8333:8333"
+      - "${DEV_BIND:-127.0.0.1}:8333:8333"
     networks:
       - internal
 
@@ -153,7 +155,7 @@ services:
       PGUSER: ark_backup
       PGPASSWORD: ${ARK_DB_PASSWORD:-cuisine-dev-ark-db}
     ports:
-      - "127.0.0.1:8086:8080"
+      - "${DEV_BIND:-127.0.0.1}:8086:8080"
     volumes:
       - ark_backups:/backups
       - ark_state:/state

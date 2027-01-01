@@ -26,7 +26,7 @@ const { form, loaded, adopt, value } = useSettingsForm<Schemas['GeneralSettingsS
     instance_name: null,
     default_language: null,
     accent_color: null,
-    login_steam: true,
+    login_steam: false,
     unit_system: null,
     date_format: null,
     time_format: null,
