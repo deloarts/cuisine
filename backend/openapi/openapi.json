@@ -19983,7 +19983,7 @@
           "login_steam": {
             "type": "boolean",
             "title": "Login Steam",
-            "default": true
+            "default": false
           },
           "unit_system": {
             "$ref": "#/components/schemas/UnitSystem",

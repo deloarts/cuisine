@@ -21,7 +21,7 @@ class GeneralSettingsSchema(RequestSchema):
     # an uploaded image (POST /files) or null.
     accent_color: str = Field(default="", max_length=7)
     login_background_file_id: str | None = Field(default=None, max_length=64)
-    login_steam: bool = True
+    login_steam: bool = False
     unit_system: UnitSystem = UnitSystem.METRIC
     date_format: DateFormat = DateFormat.DMY_DOT
     time_format: TimeFormat = TimeFormat.H24

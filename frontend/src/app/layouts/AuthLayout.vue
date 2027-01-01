@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
+import PantryBackdrop from '@/app/layouts/PantryBackdrop.vue'
 import SteamBackdrop from '@/app/layouts/SteamBackdrop.vue'
+import { signInBackdropShown } from '@/core/boot/introScreen'
+import { resetSignInExit, signInLeaving } from '@/core/auth/signInExit'
 import { usePublicInfoStore } from '@/core/stores/publicInfoStore'
 
 const publicInfo = usePublicInfoStore()
@@ -12,22 +15,29 @@ const backgroundUrl = computed(() => {
   const key = publicInfo.info?.login_background_key
   return key ? `${import.meta.env.VITE_API_URL ?? ''}/api/v1/public/branding/login-background?v=${key}` : null
 })
-// The steam is on unless the administrator turned it off; until the public
+// The steam is off unless the administrator turned it on; until the public
 // info has arrived it waits, so it never flashes up on an instance without it.
 const showSteam = computed(() => publicInfo.info?.login_steam === true)
 const loaded = ref(false)
 watch(backgroundUrl, () => {
   loaded.value = false
 })
+// A sign-in screen shown again, after signing out, starts at rest.
+onMounted(resetSignInExit)
 </script>
 
 <template>
   <div class="auth-layout">
-    <div v-if="!backgroundUrl" class="auth-glow" />
-    <div v-else class="auth-photo" :class="{ loaded }">
-      <img :src="backgroundUrl" alt="" @load="loaded = true" />
+    <div class="auth-scene" :class="{ shown: signInBackdropShown, leaving: signInLeaving }">
+      <template v-if="!backgroundUrl">
+        <div class="auth-glow" />
+        <PantryBackdrop :shown="signInBackdropShown" :leaving="signInLeaving" />
+      </template>
+      <div v-else class="auth-photo" :class="{ loaded }">
+        <img :src="backgroundUrl" alt="" @load="loaded = true" />
+      </div>
+      <SteamBackdrop v-if="showSteam" />
     </div>
-    <SteamBackdrop v-if="showSteam" />
     <RouterView />
   </div>
 </template>
@@ -36,10 +46,10 @@ watch(backgroundUrl, () => {
 // The sign-in screens are dark in every theme, so they carry their own
 // palette. The views and steps rendered inside the layout inherit it.
 .auth-layout {
-  --auth-backdrop: #0c0806;
-  --auth-glow-a: rgb(194 65 12 / 35%);
-  --auth-glow-b: rgb(251 146 60 / 12%);
-  --auth-glow: radial-gradient(circle at 30% 70%, var(--auth-glow-a), transparent 45%);
+  --auth-backdrop: #170f0a;
+  --auth-glow-a: rgb(194 65 12 / 45%);
+  --auth-glow-b: rgb(251 146 60 / 16%);
+  --auth-glow: radial-gradient(circle at 50% 50%, var(--auth-glow-a), transparent 45%);
   --auth-glow-far: radial-gradient(circle at 70% 30%, var(--auth-glow-b), transparent 40%);
   --auth-photo-shade:
     radial-gradient(ellipse at center, rgb(12 8 6 / 45%), rgb(12 8 6 / 25%) 60%, rgb(12 8 6 / 70%));
@@ -57,6 +67,9 @@ watch(backgroundUrl, () => {
   --auth-accent-hover: #dc5a1e;
   --auth-accent-active: #9a3412;
   --auth-accent-text: rgb(251 146 60 / 90%);
+  --auth-doodle: rgb(251 146 60 / 14%);
+  --auth-doodle-strong: rgb(251 146 60 / 27%);
+  --auth-doodle-hit: rgb(251 146 60 / 80%);
   --auth-focus-fill: rgb(194 65 12 / 8%);
   --auth-hover-border: rgb(234 88 12 / 30%);
   --auth-focus-border: rgb(251 146 60 / 70%);
@@ -76,6 +89,21 @@ watch(backgroundUrl, () => {
   overflow: auto;
 }
 
+// Everything behind the card. On a fresh page load it comes in once the card
+// has opened from the loading screen, which has the same plain background.
+.auth-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 2s ease;
+  pointer-events: none;
+
+  &.shown {
+    opacity: 1;
+  }
+}
+
 // A slow, warm glow behind the card, like embers under a pan. Its two warm
 // spots drift on their own rhythms, slowly growing, shrinking and moving
 // closer together and apart; the movement is kept faint on purpose.
@@ -93,6 +121,19 @@ watch(backgroundUrl, () => {
     background: var(--auth-glow-far);
     animation: drift-far 37s ease-in-out -11s infinite alternate;
   }
+}
+
+// After a successful sign-in the glow swells and brightens, then fades with
+// the drawings. It grows through `scale`, which adds to the transform of its
+// drift instead of replacing it.
+.auth-scene.leaving .auth-glow {
+  scale: 1.35;
+  opacity: 0;
+  filter: brightness(1.4);
+  transition:
+    scale 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.25s ease-out,
+    opacity 0.45s ease-in 0.15s;
 }
 
 // The background photo starts black and fades in only once it has loaded, so a
@@ -150,6 +191,7 @@ watch(backgroundUrl, () => {
     animation: none;
   }
 
+  .auth-scene,
   .auth-photo {
     transition: none;
   }
