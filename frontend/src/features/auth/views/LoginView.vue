@@ -34,6 +34,7 @@ import {
 } from '@/features/auth/utils/webauthn'
 import type { CurrentUserResponse } from '@/core/types/user'
 import { useCurrentUserStore } from '@/core/stores/currentUserStore'
+import { playSignInExit, resetSignInExit } from '@/core/auth/signInExit'
 import { usePublicInfoStore } from '@/core/stores/publicInfoStore'
 import { errorMessage, errorStatus } from '@/core/utils/errors'
 
@@ -166,6 +167,18 @@ async function finish() {
 }
 
 async function leave(user: CurrentUserResponse | null) {
+  // A real sign-in says goodbye before the app takes over.
+  if (user) await playSignInExit()
+  try {
+    await navigateAfterSignIn(user)
+  } finally {
+    // Still here when the navigation was refused or led back to this page,
+    // so the screen that has just said goodbye comes back.
+    if (route.name === 'login') resetSignInExit()
+  }
+}
+
+async function navigateAfterSignIn(user: CurrentUserResponse | null) {
   // The system account is for administration only, so it always lands in
   // the admin area, whatever the link asked for.
   if (user?.is_systemuser) {

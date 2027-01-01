@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import PantryBackdrop from '@/app/layouts/PantryBackdrop.vue'
 import SteamBackdrop from '@/app/layouts/SteamBackdrop.vue'
 import { signInBackdropShown } from '@/core/boot/introScreen'
+import { resetSignInExit, signInLeaving } from '@/core/auth/signInExit'
 import { usePublicInfoStore } from '@/core/stores/publicInfoStore'
 
 const publicInfo = usePublicInfoStore()
@@ -21,14 +22,16 @@ const loaded = ref(false)
 watch(backgroundUrl, () => {
   loaded.value = false
 })
+// A sign-in screen shown again, after signing out, starts at rest.
+onMounted(resetSignInExit)
 </script>
 
 <template>
   <div class="auth-layout">
-    <div class="auth-scene" :class="{ shown: signInBackdropShown }">
+    <div class="auth-scene" :class="{ shown: signInBackdropShown, leaving: signInLeaving }">
       <template v-if="!backgroundUrl">
         <div class="auth-glow" />
-        <PantryBackdrop :shown="signInBackdropShown" />
+        <PantryBackdrop :shown="signInBackdropShown" :leaving="signInLeaving" />
       </template>
       <div v-else class="auth-photo" :class="{ loaded }">
         <img :src="backgroundUrl" alt="" @load="loaded = true" />
@@ -66,6 +69,7 @@ watch(backgroundUrl, () => {
   --auth-accent-text: rgb(251 146 60 / 90%);
   --auth-doodle: rgb(251 146 60 / 14%);
   --auth-doodle-strong: rgb(251 146 60 / 27%);
+  --auth-doodle-hit: rgb(251 146 60 / 80%);
   --auth-focus-fill: rgb(194 65 12 / 8%);
   --auth-hover-border: rgb(234 88 12 / 30%);
   --auth-focus-border: rgb(251 146 60 / 70%);
@@ -117,6 +121,19 @@ watch(backgroundUrl, () => {
     background: var(--auth-glow-far);
     animation: drift-far 37s ease-in-out -11s infinite alternate;
   }
+}
+
+// After a successful sign-in the glow swells and brightens, then fades with
+// the drawings. It grows through `scale`, which adds to the transform of its
+// drift instead of replacing it.
+.auth-scene.leaving .auth-glow {
+  scale: 1.35;
+  opacity: 0;
+  filter: brightness(1.4);
+  transition:
+    scale 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.25s ease-out,
+    opacity 0.45s ease-in 0.15s;
 }
 
 // The background photo starts black and fades in only once it has loaded, so a

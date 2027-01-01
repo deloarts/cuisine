@@ -5,6 +5,7 @@ import { useResizeObserver } from '@vueuse/core'
 import LegalLinks from '@/shared/components/legal/LegalLinks.vue'
 import { useLoginEntrance } from '@/features/auth/composables/useLoginEntrance'
 import { usePublicInfoStore } from '@/core/stores/publicInfoStore'
+import { signInLeaving } from '@/core/auth/signInExit'
 
 /**
  * The sign-in card: the frosted surface, the instance's name and a divider,
@@ -31,7 +32,7 @@ useResizeObserver(content, () => {
 </script>
 
 <template>
-  <div class="login-wrapper" :class="`is-${entrance}`">
+  <div class="login-wrapper" :class="[`is-${entrance}`, { 'is-leaving': signInLeaving }]">
     <div ref="card" class="login-card">
       <div class="login-surface" />
       <span ref="brand" class="brand-name">{{ publicInfo.instanceName }}</span>
@@ -183,6 +184,18 @@ useResizeObserver(content, () => {
 
 .is-landed .brand-divider {
   animation: divider-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
+}
+
+// After a successful sign-in the card lifts a little, grows a touch and
+// fades with a soft blur, as if it breathed out.
+.login-wrapper.is-leaving {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(-10px) scale(1.03);
+  transition:
+    opacity 0.45s ease-in,
+    filter 0.45s ease-in,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

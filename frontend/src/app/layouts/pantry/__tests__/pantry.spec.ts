@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { INGREDIENTS } from '@/app/layouts/pantry/ingredients'
-import { scatterIngredients } from '@/app/layouts/pantry/pantry'
+import { rippleFrom, scatterIngredients } from '@/app/layouts/pantry/pantry'
 import { TOOLS } from '@/app/layouts/pantry/tools'
 
 describe('the ingredients behind the sign-in card', () => {
@@ -48,5 +48,45 @@ describe('the ingredients behind the sign-in card', () => {
       expect(item.scale).toBeGreaterThanOrEqual(0.5)
       expect(item.scale).toBeLessThanOrEqual(0.75)
     }
+  })
+})
+
+describe('poking a drawing', () => {
+  const table = scatterIngredients(11, 1440, 900)
+  const middle = table.reduce((best, item, index) =>
+    Math.hypot(item.x - 720, item.y - 450) < Math.hypot(table[best]!.x - 720, table[best]!.y - 450) ? index : best, 0)
+
+  it('pushes only the neighbours within reach, never the drawing itself', () => {
+    const pushes = rippleFrom(table, middle)
+    const poked = table[middle]!
+
+    expect(pushes.length).toBeGreaterThan(0)
+    expect(pushes.some((push) => push.index === middle)).toBe(false)
+    for (const push of pushes) {
+      const item = table[push.index]!
+      expect(Math.hypot(item.x - poked.x, item.y - poked.y)).toBeLessThan(260)
+    }
+  })
+
+  it('pushes away from the poke, the nearer the harder and the sooner', () => {
+    const poked = table[middle]!
+    const pushes = rippleFrom(table, middle)
+    const distance = (push: (typeof pushes)[number]) =>
+      Math.hypot(table[push.index]!.x - poked.x, table[push.index]!.y - poked.y)
+    const sorted = [...pushes].sort((a, b) => distance(a) - distance(b))
+    const nearest = sorted[0]!
+    const farthest = sorted.at(-1)!
+
+    expect(Math.hypot(nearest.dx, nearest.dy)).toBeGreaterThan(Math.hypot(farthest.dx, farthest.dy))
+    expect(nearest.delay).toBeLessThan(farthest.delay)
+    for (const push of pushes) {
+      const item = table[push.index]!
+      // Pointing from the poked drawing towards the pushed one.
+      expect(push.dx * (item.x - poked.x) + push.dy * (item.y - poked.y)).toBeGreaterThan(0)
+    }
+  })
+
+  it('has nothing to push for a drawing that is not on the table', () => {
+    expect(rippleFrom(table, table.length)).toEqual([])
   })
 })

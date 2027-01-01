@@ -126,3 +126,57 @@ export function scatterIngredients(seed: number, width: number, height: number):
   }
   return placed
 }
+
+/** How far a poke reaches, and how far it pushes the nearest neighbour, in units of the backdrop. */
+const RIPPLE_REACH = 260
+const RIPPLE_PUSH = 22
+/** How fast the push travels outwards, in milliseconds per unit. */
+const RIPPLE_PACE = 1.1
+
+export interface Push {
+  /** The drawing pushed, by its place in the table. */
+  index: number
+  /** Away from the poked drawing, in units of the backdrop. */
+  dx: number
+  dy: number
+  /** When the push reaches it, in milliseconds. */
+  delay: number
+}
+
+/**
+ * The neighbours a poke on the drawing at `index` pushes aside: every one
+ * within reach, away from it, the nearer the harder and the sooner.
+ */
+export function rippleFrom(table: readonly PlacedIngredient[], index: number): Push[] {
+  const poked = table[index]
+  if (!poked) return []
+  const pushes: Push[] = []
+  table.forEach((item, other) => {
+    if (other === index) return
+    const distance = Math.hypot(item.x - poked.x, item.y - poked.y)
+    if (distance === 0 || distance >= RIPPLE_REACH) return
+    const strength = RIPPLE_PUSH * (1 - distance / RIPPLE_REACH) ** 1.5
+    pushes.push({
+      index: other,
+      dx: ((item.x - poked.x) / distance) * strength,
+      dy: ((item.y - poked.y) / distance) * strength,
+      delay: distance * RIPPLE_PACE,
+    })
+  })
+  return pushes
+}
+
+/** Short marks all around a poked drawing, as path data around 0, 0 in its box's units. */
+export function drawBurst(random: () => number = Math.random): string {
+  const count = 10
+  let path = ''
+  for (let index = 0; index < count; index++) {
+    const angle = ((index + random() * 0.4) / count) * Math.PI * 2
+    const inner = 52 + random() * 4
+    const outer = inner + 10 + random() * 6
+    path +=
+      `M${(Math.cos(angle) * inner).toFixed(1)} ${(Math.sin(angle) * inner).toFixed(1)}` +
+      `L${(Math.cos(angle) * outer).toFixed(1)} ${(Math.sin(angle) * outer).toFixed(1)}`
+  }
+  return path
+}

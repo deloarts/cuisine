@@ -9,6 +9,7 @@ import AppPrivacyGate from '@/app/layouts/AppPrivacyGate.vue'
 import AuthLayout from '@/app/layouts/AuthLayout.vue'
 import GuestLayout from '@/app/layouts/GuestLayout.vue'
 import { dismissIntro, rememberIntro } from '@/core/boot/introScreen'
+import { SIGN_IN_FADE_MS, signInLeaving } from '@/core/auth/signInExit'
 import { privacyPending } from '@/core/privacy/privacyGate'
 import { useCurrentUserStore } from '@/core/stores/currentUserStore'
 import { useLayoutStore } from '@/core/stores/layoutStore'
@@ -46,6 +47,21 @@ useEventListener(window, 'pagehide', () => {
   rememberIntro(layout.value === 'auth', publicInfo.info?.instance_name)
 })
 
+// After a successful sign-in the sign-in screen fades away over the app
+// instead of vanishing. Every other change of layout stays instant.
+function onLayoutLeave(element: Element, done: () => void) {
+  if (!(element instanceof HTMLElement) || !signInLeaving.value || !element.classList.contains('auth-layout')) {
+    done()
+    return
+  }
+  // Above the app's header and sidebar, and out of the way of the pointer.
+  element.style.zIndex = '1500'
+  element.style.pointerEvents = 'none'
+  element
+    .animate([{ opacity: 1 }, { opacity: 0 }], { duration: SIGN_IN_FADE_MS, easing: 'ease-out', fill: 'forwards' })
+    .finished.then(done, done)
+}
+
 // The browser title: the page, then the instance name.
 watch(
   [() => route.meta.title, () => publicInfo.info?.instance_name],
@@ -76,7 +92,7 @@ onMounted(() => {
   <Toast />
   <ConfirmDialog />
 
-  <template v-if="firstRouteResolved">
+  <Transition v-if="firstRouteResolved" :css="false" @leave="onLayoutLeave">
     <AuthLayout v-if="layout === 'auth'" />
     <GuestLayout v-else-if="layout === 'guest'" />
     <AppPrivacyGate v-else-if="gated" />
@@ -89,7 +105,7 @@ onMounted(() => {
       </div>
     </main>
     <AppLayout v-else />
-  </template>
+  </Transition>
 </template>
 
 <style scoped lang="scss">
