@@ -169,3 +169,31 @@ describe('HomeView food fact', () => {
     expect(wrapper.find('[data-testid="home-foodFact"]').exists()).toBe(false)
   })
 })
+
+describe('HomeView card menu', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    getShoppingLists.mockResolvedValue([])
+  })
+  afterEach(() => {
+    vi.clearAllMocks()
+    document.body.innerHTML = ''
+  })
+
+  it('favourites a recipe from the menu and flips its heart in every row', async () => {
+    getHome.mockResolvedValue({ ...home, newest: [{ ...recipe }], in_season: [{ ...recipe }] })
+    const wrapper = await open()
+    await flushPromises()
+    wrapper.get('[data-testid="home-newest"] [data-testid="recipe-card-r1"]').element.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+    )
+    await flushPromises()
+    document.body
+      .querySelector<HTMLElement>('[role="menuitem"][aria-label="Add to favourites"]')!
+      .querySelector<HTMLElement>('a, div')!
+      .click()
+    await flushPromises()
+    const hearts = wrapper.findAll('.recipe-card-heart').map((h) => h.attributes('aria-pressed'))
+    expect(hearts).toEqual(['true', 'true'])
+  })
+})

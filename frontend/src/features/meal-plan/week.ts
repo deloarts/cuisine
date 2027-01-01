@@ -6,7 +6,7 @@ import type { MealSlot } from '@/shared/cookbook/types'
 
 export { addDays, isoDate, parseIsoDate, startOfWeek } from '@/shared/cookbook/dates'
 
-export const SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snack']
+export { MEAL_SLOTS as SLOTS } from '@/shared/cookbook/mealSlots'
 
 /** The seven dates of the week that starts on `first`. */
 export function weekDays(first: string): string[] {

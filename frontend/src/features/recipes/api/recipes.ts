@@ -150,37 +150,9 @@ export function listGroups() {
   return webApi.get('/groups/directory')
 }
 
-export function listShoppingLists() {
-  return webApi.get('/shopping-lists')
-}
-
-export function addRecipeToList(
-  listId: string,
-  recipeId: string,
-  servings: number,
-  boughtSubRecipeIds: string[],
-) {
-  return webApi.post('/shopping-lists/{list_id}/recipes', {
-    path: { list_id: listId },
-    body: { recipe_id: recipeId, servings, bought_sub_recipe_ids: boughtSubRecipeIds },
-  })
-}
-
 /** The viewer's household with its members and whether they come to dinner by default. */
 export function getMyHousehold() {
   return webApi.get('/households/mine')
-}
-
-export function logCookEvent(
-  recipeId: string,
-  cookedOn: string,
-  servings: number,
-  note: string,
-  variationId: string | null = null,
-) {
-  return webApi.post('/cook-events', {
-    body: { recipe_id: recipeId, variation_id: variationId, cooked_on: cookedOn, servings, note },
-  })
 }
 
 /**

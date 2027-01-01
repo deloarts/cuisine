@@ -161,6 +161,15 @@ export default {
       rating: '{avg} ({count})',
       needs: 'Braucht {name}',
       needsMore: 'Braucht {name} und {n} weitere',
+      menu: {
+        label: 'Aktionen für {title}',
+        cookNow: 'Jetzt kochen',
+        shoppingList: 'Auf die Einkaufsliste',
+        mealPlan: 'In den Essensplan',
+        cooked: 'Hab ich gekocht',
+        cookedToday: 'Heute gekocht',
+        planned: '{title} steht im Essensplan.',
+      },
     },
     equipment: {
       title: 'Du brauchst',

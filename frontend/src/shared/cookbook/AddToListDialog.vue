@@ -1,21 +1,20 @@
 <script setup lang="ts">
 /**
  * Puts a recipe's ingredients on a shopping list, scaled to the servings
- * chosen on the recipe page. A sub-recipe can be marked "I'll buy it": it
- * then goes on the list as one item instead of its own ingredients.
+ * chosen on the recipe page or the recipe's own servings from a card. A
+ * sub-recipe can be marked "I'll buy it": it then goes on the list as one
+ * item instead of its own ingredients. The recipe page hands over the
+ * sub-recipes it already knows; without them the dialog reads them itself.
  */
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useAppToast } from '@/core/composables/useAppToast'
-import {
-  addRecipeToList,
-  listShoppingLists,
-  type SubRecipeNeed,
-} from '@/features/recipes/api/recipes'
+import { addRecipeToList, getSubRecipeNeeds, listShoppingLists } from '@/shared/api/recipeActions'
+import type { SubRecipeNeed } from '@/shared/cookbook/subRecipes'
 
 const visible = defineModel<boolean>('visible', { required: true })
-const props = defineProps<{ recipeId: string; servings: number; needs: SubRecipeNeed[] }>()
+const props = defineProps<{ recipeId: string; servings: number; needs?: SubRecipeNeed[] }>()
 
 const { t } = useI18n()
 const toast = useAppToast()
@@ -24,16 +23,28 @@ const lists = ref<{ id: string; name: string }[]>([])
 const listId = ref<string | null>(null)
 const bought = ref<string[]>([])
 const saving = ref(false)
+const loadedNeeds = ref<SubRecipeNeed[]>([])
 
 // Only sub-recipes the reader can see can be bought instead; a hidden one
 // is always expanded into its ingredients.
 const buyable = computed(() =>
-  props.needs.filter((n) => n.sub_recipe.accessible && n.sub_recipe.id),
+  (props.needs ?? loadedNeeds.value).filter((n) => n.sub_recipe.accessible && n.sub_recipe.id),
 )
 
 watch(visible, async (open) => {
   if (!open) return
   bought.value = []
+  if (!props.needs) {
+    // A failed read only means no sub-recipe is offered to buy instead, and
+    // an answer for a recipe the dialog no longer shows is dropped.
+    const recipeId = props.recipeId
+    loadedNeeds.value = []
+    getSubRecipeNeeds(recipeId)
+      .then((needs) => {
+        if (props.recipeId === recipeId) loadedNeeds.value = needs
+      })
+      .catch(() => undefined)
+  }
   try {
     const all = await listShoppingLists()
     lists.value = all.map((l) => ({ id: l.id, name: l.name }))

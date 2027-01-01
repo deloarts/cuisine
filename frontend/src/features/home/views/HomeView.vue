@@ -5,7 +5,8 @@
  * shopping lists, then the newest recipes, what is in season now and the
  * reader's favourites. One request fills the cooking and recipe sections and
  * a second one the shopping lists; until they answer, the sections stand with
- * their titles and skeleton rows and cards.
+ * their titles and skeleton rows and cards. A right click or a long press on
+ * a recipe card opens its quick actions.
  */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -25,6 +26,7 @@ import ShoppingListItem from '@/features/home/components/ShoppingListItem.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import RecipeCard from '@/shared/components/recipes/RecipeCard.vue'
 import RecipeCardSkeleton from '@/shared/components/recipes/RecipeCardSkeleton.vue'
+import RecipeQuickActions from '@/shared/components/recipes/RecipeQuickActions.vue'
 import ListItemSkeleton from '@/shared/components/skeleton/ListItemSkeleton.vue'
 import SkeletonRegion from '@/shared/components/skeleton/SkeletonRegion.vue'
 import type { RecipeSummaryResponse } from '@/shared/cookbook/types'
@@ -55,6 +57,8 @@ const greeting = computed(() => {
 })
 
 const home = ref<HomeResponse | null>(null)
+const quickActions = ref<InstanceType<typeof RecipeQuickActions> | null>(null)
+const cookedToday = ref<string[]>([])
 const loading = ref(true)
 // How many placeholder cards a recipe row shows while the page loads.
 const SKELETON_CARDS = 4
@@ -208,7 +212,10 @@ onMounted(() => {
           :key="recipe.id"
           :recipe="recipe"
           :max-tags="2"
+          menu
+          :cooked-today="cookedToday.includes(recipe.id)"
           @toggle-favourite="toggleFavourite"
+          @action="(action, chosen) => quickActions?.run(action, chosen)"
         />
       </div>
       <p v-else class="hint">{{ t('home.sections.newestEmpty') }}</p>
@@ -224,7 +231,10 @@ onMounted(() => {
           :key="recipe.id"
           :recipe="recipe"
           :max-tags="2"
+          menu
+          :cooked-today="cookedToday.includes(recipe.id)"
           @toggle-favourite="toggleFavourite"
+          @action="(action, chosen) => quickActions?.run(action, chosen)"
         />
       </div>
       <RouterLink :to="{ name: 'recipes', query: { season: '1' } }" class="section-more">
@@ -246,11 +256,20 @@ onMounted(() => {
           :key="recipe.id"
           :recipe="recipe"
           :max-tags="2"
+          menu
+          :cooked-today="cookedToday.includes(recipe.id)"
           @toggle-favourite="toggleFavourite"
+          @action="(action, chosen) => quickActions?.run(action, chosen)"
         />
       </div>
       <p v-else class="hint">{{ t('home.sections.favouritesEmpty') }}</p>
     </section>
+
+    <RecipeQuickActions
+      ref="quickActions"
+      v-model:cooked-today="cookedToday"
+      @toggle-favourite="toggleFavourite"
+    />
   </div>
 </template>
 

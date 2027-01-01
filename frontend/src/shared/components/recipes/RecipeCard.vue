@@ -9,8 +9,14 @@
  * instance its author and source. The card sizes itself
  * from the space its container gives it (a container query), so the same
  * card works in the browse grid, on the home page and in a picker.
+ *
+ * With `menu`, a right click or a long press opens a menu of quick actions
+ * (cook, shopping list, meal plan, favourite, "I cooked it"). The card only
+ * emits the chosen action; the page showing it carries it out. A long press
+ * never opens the recipe and keeps the browser's own link menu away.
  */
-import { computed } from 'vue'
+import type { MenuItem } from 'openvue/menuitem'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { Schemas } from '@/core/api/generated'
@@ -18,6 +24,11 @@ import { imageUrl } from '@/shared/components/recipes/recipeImage'
 import RecipeDuration from '@/shared/components/recipes/RecipeDuration.vue'
 import UserAvatar from '@/shared/components/UserAvatar.vue'
 import { cardDiet } from '@/shared/components/recipes/dietBadge'
+import {
+  LONG_PRESS_MS,
+  LONG_PRESS_TOLERANCE,
+  type RecipeCardAction,
+} from '@/shared/components/recipes/recipeCardActions'
 
 type RecipeSummary = Schemas['RecipeSummaryResponse']
 
@@ -28,10 +39,17 @@ const props = withDefaults(
     maxTags?: number
     /** Query the card's link carries, such as the chosen dinner guests. */
     linkQuery?: Record<string, string | string[]>
+    /** Offers the quick actions menu; off in pickers and for readers who are not signed in. */
+    menu?: boolean
+    /** The reader already logged the recipe today, so "I cooked it" is not offered again. */
+    cookedToday?: boolean
   }>(),
-  { showFavourite: true, maxTags: 3, linkQuery: () => ({}) },
+  { showFavourite: true, maxTags: 3, linkQuery: () => ({}), menu: false, cookedToday: false },
 )
-const emit = defineEmits<{ toggleFavourite: [recipe: RecipeSummary] }>()
+const emit = defineEmits<{
+  toggleFavourite: [recipe: RecipeSummary]
+  action: [action: RecipeCardAction, recipe: RecipeSummary]
+}>()
 
 const { t } = useI18n()
 
@@ -62,14 +80,121 @@ const owner = computed(() => (props.recipe.mirror ? null : props.recipe.owner))
 const rating = computed(() =>
   props.recipe.rating_average === null ? null : props.recipe.rating_average.toFixed(1),
 )
+
+const menuItems = computed<MenuItem[]>(() => {
+  const item = (action: RecipeCardAction, label: string, icon: string, disabled = false): MenuItem => ({
+    label,
+    icon,
+    disabled,
+    command: () => emit('action', action, props.recipe),
+  })
+  const favourite = props.recipe.is_favourite
+  return [
+    item('cook', t('recipes.card.menu.cookNow'), 'mdi mdi-play'),
+    item('shoppingList', t('recipes.card.menu.shoppingList'), 'mdi mdi-cart-plus'),
+    item('mealPlan', t('recipes.card.menu.mealPlan'), 'mdi mdi-calendar-plus'),
+    item(
+      'favourite',
+      favourite ? t('recipes.card.unfavourite') : t('recipes.card.favourite'),
+      favourite ? 'mdi mdi-heart-off-outline' : 'mdi mdi-heart-outline',
+    ),
+    item(
+      'cooked',
+      props.cookedToday ? t('recipes.card.menu.cookedToday') : t('recipes.card.menu.cooked'),
+      props.cookedToday ? 'mdi mdi-check-circle' : 'mdi mdi-check-circle-outline',
+      props.cookedToday,
+    ),
+  ]
+})
+
+// What the context menu reads of the event that opens it: where to appear.
+type MenuAnchor = Pick<MouseEvent, 'pageX' | 'pageY' | 'preventDefault' | 'stopPropagation'>
+
+const link = ref<{ $el: HTMLElement } | null>(null)
+const contextMenu = ref<{ show: (event: MenuAnchor) => void } | null>(null)
+
+// A finger resting on the card, and whether its long press opened the menu.
+let press: { x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null
+let pressed = false
+
+function openMenu(event: MenuAnchor) {
+  contextMenu.value?.show(event)
+}
+
+function cancelPress() {
+  if (press) clearTimeout(press.timer)
+  press = null
+}
+
+function onPointerDown(event: PointerEvent) {
+  pressed = false
+  if (!props.menu || event.pointerType === 'mouse') return
+  cancelPress()
+  const { pageX, pageY } = event
+  press = {
+    x: event.clientX,
+    y: event.clientY,
+    timer: setTimeout(() => {
+      press = null
+      pressed = true
+      openMenu({ pageX, pageY, preventDefault: () => undefined, stopPropagation: () => undefined })
+    }, LONG_PRESS_MS),
+  }
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (!press) return
+  if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > LONG_PRESS_TOLERANCE) cancelPress()
+}
+
+// Android opens a link's own menu on a long press through this event, and
+// a mouse or the keyboard's menu key ask for the card's menu through it.
+function onContextMenu(event: MouseEvent) {
+  if (!props.menu) return
+  event.preventDefault()
+  if (pressed) return
+  if (press) pressed = true
+  cancelPress()
+  openMenu(event)
+}
+
+// Ending the touch of a long press would otherwise click the link, open the
+// recipe and close the menu that just opened.
+function onTouchEnd(event: TouchEvent) {
+  if (pressed) event.preventDefault()
+}
+
+function onClick(event: MouseEvent) {
+  if (!pressed) return
+  pressed = false
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+function onMenuHide() {
+  pressed = false
+  link.value?.$el.focus({ preventScroll: true })
+}
+
+onBeforeUnmount(cancelPress)
 </script>
 
 <template>
   <article class="recipe-card-frame">
     <RouterLink
+      ref="link"
       class="recipe-card"
+      :class="{ 'recipe-card--menu': menu }"
       :to="{ name: 'recipe', params: { id: recipe.id }, query: linkQuery }"
       :data-testid="`recipe-card-${recipe.id}`"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="cancelPress"
+      @pointercancel="cancelPress"
+      @pointerleave="cancelPress"
+      @contextmenu="onContextMenu"
+      @touchend="onTouchEnd"
+      @click.capture="onClick"
     >
       <div class="recipe-card-cover" :class="{ 'recipe-card-cover--empty': !cover }">
         <img v-if="cover" :src="cover" alt="" loading="lazy" />
@@ -149,6 +274,13 @@ const rating = computed(() =>
         aria-hidden="true"
       />
     </button>
+    <ContextMenu
+      v-if="menu"
+      ref="contextMenu"
+      :model="menuItems"
+      :aria-label="t('recipes.card.menu.label', { title: recipe.title })"
+      @hide="onMenuHide"
+    />
   </article>
 </template>
 
@@ -180,6 +312,13 @@ const rating = computed(() =>
     outline: var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color);
     outline-offset: 2px;
   }
+}
+
+// A card with a menu opens it on a long press, so the press must neither
+// select text nor bring up the browser's link preview.
+.recipe-card--menu {
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 @media (hover: hover) {

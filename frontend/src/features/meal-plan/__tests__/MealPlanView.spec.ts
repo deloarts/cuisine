@@ -8,7 +8,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { i18n } from '@/core/i18n'
 import type { MealPlanRequest, MealPlanSuggestion, SuggestionQuery } from '@/features/meal-plan/api/mealPlan'
-import EntryDialog from '@/features/meal-plan/components/EntryDialog.vue'
+import MealPlanEntryDialog from '@/shared/cookbook/MealPlanEntryDialog.vue'
 import { SUGGESTION_TYPE } from '@/features/meal-plan/suggestionDrag'
 import MealPlanView from '@/features/meal-plan/views/MealPlanView.vue'
 import { resetHousehold } from '@/shared/household/useHousehold'
@@ -107,7 +107,7 @@ describe('MealPlanView suggestions', () => {
     await flushPromises()
     // The dialog fills its fields when its opening transition ends, which
     // jsdom never runs, so the spec reads what the view handed it.
-    const dialog = wrapper.findComponent(EntryDialog)
+    const dialog = wrapper.findComponent(MealPlanEntryDialog)
     expect(dialog.props('visible')).toBe(true)
     expect(dialog.props('editing')).toBeNull()
     expect(dialog.props('preset')).toEqual({ recipeId: 'r1', recipeTitle: 'Gulasch', servings: 4 })

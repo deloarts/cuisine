@@ -49,10 +49,10 @@ import {
   type VariationResponse,
   type VariationViewResponse,
 } from '@/features/recipes/api/recipes'
-import AddToListDialog from '@/features/recipes/components/AddToListDialog.vue'
+import AddToListDialog from '@/shared/cookbook/AddToListDialog.vue'
 import AdoptVariationDialog from '@/features/recipes/components/AdoptVariationDialog.vue'
 import CoEditorsDialog from '@/features/recipes/components/CoEditorsDialog.vue'
-import CookedDialog from '@/features/recipes/components/CookedDialog.vue'
+import CookedDialog from '@/shared/cookbook/CookedDialog.vue'
 import VariationChangeSummary from '@/features/recipes/components/VariationChangeSummary.vue'
 import VariationSwitch from '@/features/recipes/components/VariationSwitch.vue'
 import {
