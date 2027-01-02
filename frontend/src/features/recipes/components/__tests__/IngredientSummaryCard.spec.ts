@@ -15,7 +15,14 @@ import {
   type EditorStepIngredient,
 } from '@/features/recipes/composables/recipeEditorState'
 import { useIngredientWeights } from '@/features/recipes/composables/useIngredientWeights'
+import { useSubRecipeYields } from '@/features/recipes/composables/useSubRecipeYields'
 import type { UnitResponse } from '@/shared/cookbook/types'
+
+const getSubRecipe = vi.fn<(id: string) => Promise<unknown>>()
+vi.mock('@/features/recipes/api/editorSupport', async (original) => ({
+  ...(await original<typeof import('@/features/recipes/api/editorSupport')>()),
+  getSubRecipe: (id: string) => getSubRecipe(id),
+}))
 
 vi.mock('@/features/recipes/api/recipes', () => ({
   searchIngredients: () => Promise.resolve({ items: [] }),
@@ -141,5 +148,33 @@ describe('IngredientSummaryCard', () => {
     const wrapper = await mountCard(form)
     await wrapper.get('[aria-label="Remove Salt"]').trigger('click')
     expect(form.ingredients).toEqual([])
+  })
+
+  it('warns when a sub-recipe line counts as one batch for lack of a yield', async () => {
+    useSubRecipeYields().reset()
+    getSubRecipe.mockImplementation((id) =>
+      Promise.resolve(
+        id === 'dough'
+          ? { yield_amount: null, yield_unit: null }
+          : { yield_amount: 800, yield_unit: { id: 'g' } },
+      ),
+    )
+    const sub = (id: string, amount: number, unitId: string | null) => ({
+      ...newStepIngredient({ id, name: id, kind: 'recipe' }),
+      amount,
+      unit_id: unitId,
+    })
+    const form = formWith([sub('dough', 400, 'g'), sub('sauce', 400, 'g')], [[]])
+    const wrapper = await mountCard(form)
+    const hints = () =>
+      wrapper
+        .findAll('[data-testid="summary-line"]')
+        .map((li) => li.find('[data-testid="sub-recipe-yield-hint"]').exists())
+    expect(hints()).toEqual([true, false])
+    expect(wrapper.text()).toContain('Counts as one whole batch')
+    // Without a unit the amount counts servings, which needs no yield.
+    form.ingredients[0]!.unit_id = null
+    await flushPromises()
+    expect(hints()).toEqual([false, false])
   })
 })

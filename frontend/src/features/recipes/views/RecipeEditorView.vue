@@ -48,6 +48,7 @@ import {
   type MentionProblem,
 } from '@/features/recipes/composables/recipeEditorState'
 import { useEditorDraft } from '@/features/recipes/composables/useEditorDraft'
+import { useSubRecipeYields } from '@/features/recipes/composables/useSubRecipeYields'
 import { errorCode, errorStatus } from '@/core/utils/errors'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
@@ -68,6 +69,8 @@ const toast = useAppToast()
 const currentUser = useCurrentUserStore()
 const resources = useCookbookResources()
 const confirm = useConfirm()
+// Read anew per visit: the cook may just have given a sub-recipe its yield.
+useSubRecipeYields().reset()
 
 const recipeId = computed(() => (route.params.id ? String(route.params.id) : null))
 const isNew = computed(() => recipeId.value === null)

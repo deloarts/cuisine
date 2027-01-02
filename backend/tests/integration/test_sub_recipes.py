@@ -306,3 +306,25 @@ async def test_agent_links_a_sub_recipe(
     assert result["isError"] is False, result
     detail = (await client.get(f"{WEB}/recipes/{result['structuredContent']['id']}")).json()
     assert detail["needs"][0]["batches"] == 1.0
+
+
+async def test_a_weight_without_a_yield_buys_one_batch(cook: httpx.AsyncClient) -> None:
+    g = await unit_id(cook, "g")
+    flour = await make_ingredient(cook, "Mehl", kcal=350)
+    dough = await make_recipe(
+        cook, "Teig", [("Kneten", [{"ingredient_id": flour["id"], "amount": 400, "unit_id": g}])]
+    )
+    filled = await make_recipe(
+        cook, "Gefüllt", [("Füllen", [{"sub_recipe_id": dough["id"], "amount": 400, "unit_id": g}])]
+    )
+    detail = (await cook.get(f"{WEB}/recipes/{filled['id']}")).json()
+    assert detail["needs"][0]["batches"] == 1.0
+    target = (await cook.post(f"{WEB}/shopping-lists", headers=CSRF, json={"name": "T"})).json()
+    added = await cook.post(
+        f"{WEB}/shopping-lists/{target['id']}/recipes",
+        headers=CSRF,
+        json={"recipe_id": filled["id"]},
+    )
+    assert added.status_code == 200, added.text
+    items = (await cook.get(f"{WEB}/shopping-lists/{target['id']}")).json()["items"]
+    assert [(i["name"], i["amount"]) for i in items] == [("Mehl", 400)]

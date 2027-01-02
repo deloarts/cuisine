@@ -388,6 +388,7 @@ export default {
       yield: 'Ergibt',
       yieldUnit: 'Einheit',
       yieldHint: 'Optional, z. B. 500 g oder 12 Stück. Rezepte, die dieses verwenden, skalieren es mit dieser Menge.',
+      subRecipeNoYield: 'Zählt als das ganze Rezept, weil dort keine passende Menge bei „Ergibt“ steht. Trag sie dort ein, z. B. 500 g.',
       lessVisibleTitle: 'Manche Teilrezepte sind weniger sichtbar',
       lessVisible: 'Nicht alle, die dieses Rezept lesen dürfen, dürfen auch {names} lesen. Sie sehen stattdessen „ein Rezept, auf das du keinen Zugriff hast“.',
       publishAnyway: 'Trotzdem veröffentlichen',

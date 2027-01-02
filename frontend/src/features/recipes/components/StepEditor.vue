@@ -28,6 +28,7 @@ import {
 } from '@/features/recipes/composables/recipeEditorState'
 import { useAmountFormat } from '@/features/recipes/composables/useAmountFormat'
 import { useIngredientWeights } from '@/features/recipes/composables/useIngredientWeights'
+import { useSubRecipeYields } from '@/features/recipes/composables/useSubRecipeYields'
 import { equipmentNames, matchEquipment } from '@/features/recipes/utils/equipment'
 import {
   amountLabel,
@@ -66,6 +67,8 @@ const prefix = computed(() => `step-${step.value.key}`)
 
 // Each line's unit picker says whether its ingredient can be weighed in a unit.
 const weights = useIngredientWeights()
+// A sub-recipe's line says when its amount cannot be turned into batches.
+const yields = useSubRecipeYields()
 
 function addIngredient(target: LineTarget) {
   if (target.ingredient) weights.remember(target.id, target.ingredient)
@@ -287,6 +290,14 @@ const mentionSource: MentionSource = {
             :aria-label="t('recipes.editor.removeIngredient', { name: row.ingredient_name })"
             @click="removeIngredient(i)"
           />
+          <small
+            v-if="yields.needsYield(row, units)"
+            class="ingredient-row-yield"
+            data-testid="sub-recipe-yield-hint"
+          >
+            <span class="mdi mdi-alert-outline" aria-hidden="true" />
+            {{ t('recipes.editor.subRecipeNoYield') }}
+          </small>
         </li>
       </ul>
       <label :for="`${prefix}-add`" class="visually-hidden">{{ t('recipes.editor.addIngredient') }}</label>
@@ -457,6 +468,19 @@ const mentionSource: MentionSource = {
 
 .ingredient-row-remove {
   grid-area: remove;
+}
+
+// A row of its own below the line's fields.
+.ingredient-row-yield {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--p-orange-700);
+}
+
+.p-dark .ingredient-row-yield {
+  color: var(--p-orange-300);
 }
 
 .equipment-row {
