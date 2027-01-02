@@ -14,7 +14,7 @@ import { useAmountFormat } from '@/features/recipes/composables/useAmountFormat'
 import type { CookStepView } from '@/features/recipes/composables/useCookSteps'
 import { lineResolver } from '@/features/recipes/utils/mentionResolver'
 import { contentLocaleOf } from '@/shared/cookbook/contentLocale'
-import { imageUrl } from '@/shared/components/recipes/recipeImage'
+import ProgressiveImage from '@/shared/components/ProgressiveImage.vue'
 import RichText from '@/shared/components/richText/RichText.vue'
 
 const props = withDefaults(
@@ -60,7 +60,7 @@ const { style: amountStyle } = useAmountFormat()
         })
       "
     />
-    <img v-if="props.view.step.image_id" :src="imageUrl(props.view.step.image_id, 'original')" alt="" class="cook-image" />
+    <ProgressiveImage v-if="props.view.step.image_id" :file-id="props.view.step.image_id" full class="cook-image" />
     <div v-if="props.view.step.duration_minutes && !props.timing" class="cook-timer-start">
       <Button
         :label="t('recipes.cookMode.startTimer', { m: props.view.step.duration_minutes })"
@@ -123,7 +123,6 @@ button.cook-step-number {
 .cook-image {
   width: 100%;
   max-height: 40vh;
-  object-fit: cover;
   border-radius: var(--p-border-radius-lg);
 }
 

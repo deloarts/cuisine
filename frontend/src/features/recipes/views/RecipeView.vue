@@ -80,6 +80,7 @@ import { imageUrl } from '@/shared/components/recipes/recipeImage'
 import { useWideScreen } from '@/shared/composables/useWideScreen'
 import RecipeDuration from '@/shared/components/recipes/RecipeDuration.vue'
 import RichText from '@/shared/components/richText/RichText.vue'
+import ProgressiveImage from '@/shared/components/ProgressiveImage.vue'
 import UserAvatar from '@/shared/components/UserAvatar.vue'
 import ScrollFade from '@/shared/components/ScrollFade.vue'
 import { downloadBlob } from '@/shared/composables/fileTransfer'
@@ -347,9 +348,7 @@ const missingCount = computed(
 const warnIds = computed(() =>
   (recipe.value?.warnings ?? []).flatMap((w) => (w.ingredient_id ? [w.ingredient_id] : [])),
 )
-const cover = computed(() =>
-  recipe.value?.cover_image_id ? imageUrl(recipe.value.cover_image_id, 'original') : null,
-)
+const cover = computed(() => recipe.value?.cover_image_id ?? null)
 async function toggleFavourite() {
   if (!recipe.value) return
   const next = !recipe.value.is_favourite
@@ -606,7 +605,7 @@ const cards = computed(() => {
   <div v-if="recipe" class="recipe">
     <header class="recipe-hero" :class="{ 'recipe-hero--plain': !cover }">
       <div v-if="cover" class="recipe-cover">
-        <img :src="cover" alt="" />
+        <ProgressiveImage :file-id="cover" full fill />
       </div>
       <div class="recipe-intro">
         <div class="recipe-badges screen-only">
@@ -1081,13 +1080,7 @@ const cards = computed(() => {
                   <span class="mdi mdi-timer-outline" aria-hidden="true" />
                   <RecipeDuration :minutes="step.duration_minutes" :icon="false" />
                 </p>
-                <img
-                  v-if="step.image_id"
-                  :src="imageUrl(step.image_id, 'original')"
-                  alt=""
-                  class="step-image"
-                  loading="lazy"
-                />
+                <ProgressiveImage v-if="step.image_id" :file-id="step.image_id" full lazy class="step-image" />
                 <details
                   v-for="difference in differences[s] ?? []"
                   :key="difference.variation.id"
@@ -1362,13 +1355,6 @@ const cards = computed(() => {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--p-surface-100);
-
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
 }
 
 .p-dark .recipe-cover {
