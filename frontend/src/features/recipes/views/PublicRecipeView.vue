@@ -25,6 +25,7 @@ import { formatAmount } from '@/features/recipes/utils/scaling'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import RecipeDuration from '@/shared/components/recipes/RecipeDuration.vue'
 import RichText from '@/shared/components/richText/RichText.vue'
+import ProgressiveImage from '@/shared/components/ProgressiveImage.vue'
 import UserAvatar from '@/shared/components/UserAvatar.vue'
 import type { MentionResolver } from '@/shared/components/richText/markdown'
 import { contentLocaleOf } from '@/shared/cookbook/contentLocale'
@@ -77,9 +78,7 @@ watch(servings, (value, before) => {
 })
 watch([id, contentLocale], () => void load(), { immediate: true })
 
-const cover = computed(() =>
-  recipe.value?.cover_image_id ? publicImageUrl(recipe.value.id, recipe.value.cover_image_id) : null,
-)
+const cover = computed(() => recipe.value?.cover_image_id ?? null)
 const seasonText = computed(() =>
   recipe.value?.season_months.length
     ? formatSeason(recipe.value.season_months, (m) => monthName(m, contentLocale.value))
@@ -134,7 +133,7 @@ const resolveMention: MentionResolver = (ref) =>
           {{ t('recipes.public.limited') }}
         </Message>
         <div v-if="cover" class="public-cover">
-          <img :src="cover" :alt="recipe.title" />
+          <ProgressiveImage :file-id="cover" :src="publicImageUrl(recipe.id, cover)" :alt="recipe.title" class="public-cover-image" />
         </div>
         <header class="public-head">
           <h1 class="public-title">{{ recipe.title }}</h1>
@@ -223,11 +222,11 @@ const resolveMention: MentionResolver = (ref) =>
                     <p v-if="step.duration_minutes" class="public-step-time">
                       <RecipeDuration :minutes="step.duration_minutes" />
                     </p>
-                    <img
+                    <ProgressiveImage
                       v-if="step.image_id"
+                      :file-id="step.image_id"
                       :src="publicImageUrl(recipe.id, step.image_id)"
-                      alt=""
-                      loading="lazy"
+                      lazy
                       class="public-step-image"
                     />
                   </div>
@@ -279,11 +278,9 @@ const resolveMention: MentionResolver = (ref) =>
   gap: var(--space-4);
 }
 
-.public-cover img {
-  display: block;
+.public-cover-image {
   width: 100%;
   max-height: 24rem;
-  object-fit: cover;
   border-radius: var(--p-border-radius-lg);
 }
 

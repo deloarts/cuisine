@@ -20,7 +20,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { Schemas } from '@/core/api/generated'
-import { imageUrl } from '@/shared/components/recipes/recipeImage'
+import ProgressiveImage from '@/shared/components/ProgressiveImage.vue'
 import RecipeDuration from '@/shared/components/recipes/RecipeDuration.vue'
 import UserAvatar from '@/shared/components/UserAvatar.vue'
 import { cardDiet } from '@/shared/components/recipes/dietBadge'
@@ -53,9 +53,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-const cover = computed(() =>
-  props.recipe.cover_image_id ? imageUrl(props.recipe.cover_image_id) : null,
-)
+const cover = computed(() => props.recipe.cover_image_id ?? null)
 const tags = computed(() => props.recipe.tags.slice(0, props.maxTags))
 const diet = computed(() => cardDiet(props.recipe.diets))
 // "Needs a stand mixer", or "… and 2 more"; null before the kitchen is set up.
@@ -197,7 +195,7 @@ onBeforeUnmount(cancelPress)
       @click.capture="onClick"
     >
       <div class="recipe-card-cover" :class="{ 'recipe-card-cover--empty': !cover }">
-        <img v-if="cover" :src="cover" alt="" loading="lazy" />
+        <ProgressiveImage v-if="cover" :file-id="cover" lazy fill />
         <span v-else class="mdi mdi-silverware-fork-knife" aria-hidden="true" />
         <span class="recipe-card-badges">
           <span v-if="recipe.status === 'draft'" class="recipe-card-badge">
@@ -342,23 +340,14 @@ onBeforeUnmount(cancelPress)
   color: var(--p-orange-400);
 }
 
-// The cover is always 4:3. The image sits out of the flow, because an
-// in-flow image's own height would otherwise stretch the box past its
+// The cover is always 4:3. The image fills it from out of the flow, because
+// an in-flow image's own height would otherwise stretch the box past its
 // aspect ratio (a square photo made its card taller than the others).
 .recipe-card-cover {
   position: relative;
   overflow: hidden;
   aspect-ratio: 4 / 3;
   background: var(--p-surface-100);
-
-  img {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
 }
 
 .recipe-card-cover--empty {

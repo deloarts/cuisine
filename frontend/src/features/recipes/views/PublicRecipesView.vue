@@ -18,6 +18,7 @@ import {
 } from '@/features/recipes/api/publicRecipes'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
+import ProgressiveImage from '@/shared/components/ProgressiveImage.vue'
 import UserAvatar from '@/shared/components/UserAvatar.vue'
 import { DIETS, cardDiet } from '@/shared/components/recipes/dietBadge'
 import RecipeCardSkeleton from '@/shared/components/recipes/RecipeCardSkeleton.vue'
@@ -144,11 +145,12 @@ onMounted(() => {
         :data-testid="`public-recipe-${recipe.id}`"
       >
         <div class="public-card-cover" :class="{ 'public-card-cover--empty': !recipe.cover_image_id }">
-          <img
+          <ProgressiveImage
             v-if="recipe.cover_image_id"
+            :file-id="recipe.cover_image_id"
             :src="publicImageUrl(recipe.id, recipe.cover_image_id)"
-            alt=""
-            loading="lazy"
+            lazy
+            fill
           />
           <span v-else class="mdi mdi-silverware-fork-knife" aria-hidden="true" />
         </div>
@@ -262,13 +264,6 @@ onMounted(() => {
 .public-card-cover {
   aspect-ratio: 4 / 3;
   background: var(--p-surface-100);
-
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
 }
 
 .p-dark .public-card-cover {
