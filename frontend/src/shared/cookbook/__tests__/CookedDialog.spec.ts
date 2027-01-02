@@ -5,11 +5,11 @@ import ToastService from 'openvue/toastservice'
 import { describe, expect, it, vi } from 'vitest'
 
 import { i18n } from '@/core/i18n'
-import CookedDialog from '@/features/recipes/components/CookedDialog.vue'
+import CookedDialog from '@/shared/cookbook/CookedDialog.vue'
 
 const logCookEvent = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 
-vi.mock('@/features/recipes/api/recipes', () => ({
+vi.mock('@/shared/api/recipeActions', () => ({
   logCookEvent: (...args: unknown[]) => logCookEvent(...args),
 }))
 

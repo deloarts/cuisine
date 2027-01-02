@@ -10,8 +10,8 @@ import { useI18n } from 'vue-i18n'
 
 import { useAppToast } from '@/core/composables/useAppToast'
 import { errorCode } from '@/core/utils/errors'
-import { logCookEvent, type CookEventResponse } from '@/features/recipes/api/recipes'
-import { isoDay } from '@/features/recipes/utils/dates'
+import { logCookEvent, type CookEventResponse } from '@/shared/api/recipeActions'
+import { isoDate } from '@/shared/cookbook/dates'
 
 const visible = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{ recipeId: string; servings: number; variationId?: string | null }>()
@@ -44,7 +44,7 @@ async function save() {
   try {
     const event = await logCookEvent(
       props.recipeId,
-      isoDay(day.value),
+      isoDate(day.value),
       servings.value,
       note.value.trim(),
       props.variationId ?? null,

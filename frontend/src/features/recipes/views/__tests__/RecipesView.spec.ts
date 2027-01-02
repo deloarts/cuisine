@@ -2,12 +2,15 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import OpenVue from 'openvue/config'
 import ToastService from 'openvue/toastservice'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { i18n } from '@/core/i18n'
 import type { RecipeListQuery, RecipeSummaryResponse } from '@/features/recipes/api/recipes'
 import RecipesView from '@/features/recipes/views/RecipesView.vue'
+import { useCurrentUserStore } from '@/core/stores/currentUserStore'
+import { isoDate } from '@/shared/cookbook/dates'
+import MealPlanEntryDialog from '@/shared/cookbook/MealPlanEntryDialog.vue'
 
 const getMyHousehold = vi.fn<
   () => Promise<{
@@ -21,6 +24,14 @@ vi.mock('@/features/recipes/api/recipes', () => ({
   listTags: () => Promise.resolve([]),
   setFavourite: vi.fn<() => void>(),
   getMyHousehold: () => getMyHousehold(),
+}))
+
+const listCookEventsOn = vi.fn<() => Promise<unknown[]>>()
+
+// The cards' quick actions read the reader's meals of today.
+vi.mock('@/shared/api/recipeActions', () => ({
+  listCookEventsOn: () => listCookEventsOn(),
+  planMeal: vi.fn<() => void>(),
 }))
 
 function summary(overrides: Partial<RecipeSummaryResponse> = {}): RecipeSummaryResponse {
@@ -235,5 +246,51 @@ describe('RecipesView kitchen flags', () => {
     const { wrapper } = await mountAt('/recipes?kitchen=1')
     expect(listRecipes).toHaveBeenLastCalledWith(expect.objectContaining({ only_kitchen_ready: true }))
     expect(chip(wrapper)?.attributes('aria-pressed')).toBe('true')
+  })
+})
+
+describe('RecipesView card menu', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    i18n.global.locale.value = 'enGB'
+    listRecipes.mockResolvedValue({ items: [summary({ unsuitable_for_guests: false })], total: 1 })
+    getMyHousehold.mockResolvedValue({ household: null })
+    listCookEventsOn.mockResolvedValue([])
+  })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  async function choose(wrapper: Awaited<ReturnType<typeof mountAt>>['wrapper'], label: string) {
+    wrapper.get('[data-testid="recipe-card-r1"]').element.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+    )
+    await flushPromises()
+    const item = document.body.querySelector<HTMLElement>(`[role="menuitem"][aria-label="${label}"]`)!
+    item.querySelector<HTMLElement>('a, div')!.click()
+    await flushPromises()
+    return item
+  }
+
+  it('keeps the heart in step with a favourite set from the menu', async () => {
+    const { wrapper } = await mountAt('/recipes')
+    await choose(wrapper, 'Add to favourites')
+    expect(wrapper.get('.recipe-card-heart').attributes('aria-pressed')).toBe('true')
+  })
+
+  it('opens the meal dialog with the recipe filled in', async () => {
+    const { wrapper } = await mountAt('/recipes')
+    await choose(wrapper, 'Add to meal plan')
+    const dialog = wrapper.findComponent(MealPlanEntryDialog)
+    expect(dialog.props('visible')).toBe(true)
+    expect(dialog.props('preset')).toEqual({ recipeId: 'r1', recipeTitle: 'Lentil soup', servings: 4 })
+  })
+
+  it('offers no second meal of a recipe the reader already logged today', async () => {
+    useCurrentUserStore().user = { id: 'me', is_systemuser: false, effective_permissions: [] } as never
+    listCookEventsOn.mockResolvedValue([{ id: 'e1', cooked_on: isoDate(new Date()), recipe: { id: 'r1', title: '' } }])
+    const { wrapper } = await mountAt('/recipes')
+    const item = await choose(wrapper, 'Cooked today')
+    expect(item.getAttribute('aria-disabled')).toBe('true')
   })
 })

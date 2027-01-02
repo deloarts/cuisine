@@ -9,7 +9,7 @@ import { useI18n } from 'vue-i18n'
 
 import RecipePicker from '@/shared/cookbook/RecipePicker.vue'
 import type { MealSlot, RecipeSummaryResponse } from '@/shared/cookbook/types'
-import { SLOTS } from '@/features/meal-plan/week'
+import { MEAL_SLOTS } from '@/shared/cookbook/mealSlots'
 
 export interface EntryForm {
   plan_date: string
@@ -42,7 +42,7 @@ const modeOptions = computed(() => [
   { value: 'recipe', label: t('mealPlan.fromRecipe') },
   { value: 'text', label: t('mealPlan.freeText') },
 ])
-const slotOptions = computed(() => SLOTS.map((s) => ({ value: s, label: t(`mealPlan.slots.${s}`) })))
+const slotOptions = computed(() => MEAL_SLOTS.map((s) => ({ value: s, label: t(`mealPlan.slots.${s}`) })))
 
 watch(recipe, (r) => {
   if (r && typeof r === 'object') servings.value = r.base_servings

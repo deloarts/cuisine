@@ -29,7 +29,7 @@ import {
   updateEntry,
   type MealPlanEntry as Entry,
 } from '@/features/meal-plan/api/mealPlan'
-import EntryDialog, { type EntryForm } from '@/features/meal-plan/components/EntryDialog.vue'
+import MealPlanEntryDialog, { type EntryForm } from '@/shared/cookbook/MealPlanEntryDialog.vue'
 import SuggestionsPanel from '@/features/meal-plan/components/SuggestionsPanel.vue'
 import { carriesSuggestion, readSuggestion } from '@/features/meal-plan/suggestionDrag'
 import ToListDialog, { type ToListValue } from '@/features/meal-plan/components/ToListDialog.vue'
@@ -373,7 +373,7 @@ onMounted(() => {
       @plan="openSuggestion"
     />
 
-    <EntryDialog
+    <MealPlanEntryDialog
       v-model:visible="dialog"
       :date="dialogDate"
       :meal-slot="dialogSlot"

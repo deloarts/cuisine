@@ -2,7 +2,7 @@
 /**
  * Browsing the cookbook: a photo grid with search and filter chips. The
  * filters live in the URL, so going back from a recipe lands on the same
- * list.
+ * list. A right click or a long press on a card opens its quick actions.
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -25,6 +25,7 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import RecipeCard from '@/shared/components/recipes/RecipeCard.vue'
 import RecipeCardSkeleton from '@/shared/components/recipes/RecipeCardSkeleton.vue'
+import RecipeQuickActions from '@/shared/components/recipes/RecipeQuickActions.vue'
 import SkeletonRegion from '@/shared/components/skeleton/SkeletonRegion.vue'
 import DietGuestFilters from '@/features/recipes/components/DietGuestFilters.vue'
 import ContentCard from '@/shared/components/ContentCard.vue'
@@ -83,6 +84,8 @@ const cardQuery = computed(() => {
 })
 
 const recipes = ref<RecipeSummaryResponse[]>([])
+const quickActions = ref<InstanceType<typeof RecipeQuickActions> | null>(null)
+const cookedToday = ref<string[]>([])
 const total = ref(0)
 // True from the start: the first load waits for the household preselection,
 // and the skeleton grid stands in until it answers.
@@ -408,7 +411,10 @@ onMounted(async () => {
         :key="recipe.id"
         :recipe="recipe"
         :link-query="cardQuery"
+        menu
+        :cooked-today="cookedToday.includes(recipe.id)"
         @toggle-favourite="toggleFavourite"
+        @action="(action, chosen) => quickActions?.run(action, chosen)"
       />
     </div>
     <SkeletonRegion v-else-if="loading" class="recipe-grid" testid="recipes-skeleton">
@@ -437,6 +443,12 @@ onMounted(async () => {
         @click="load(true)"
       />
     </div>
+
+    <RecipeQuickActions
+      ref="quickActions"
+      v-model:cooked-today="cookedToday"
+      @toggle-favourite="toggleFavourite"
+    />
   </section>
 </template>
 
