@@ -12,6 +12,8 @@ from PIL import Image
 from src.bootstrap.webhook_worker import deliver_once
 from src.platform.adapters.inbound.api import deps
 from src.platform.adapters.outbound.external.webhook.target_guard import WebhookTargetGuard
+from src.platform.application.use_cases.admin.release import ReleaseCache
+from src.platform.const import VERSION
 from src.platform.ports.outbound.webhook_sender import WebhookSendResult
 from tests.integration.conftest import CSRF
 from tests.integration.conftest import MakeUser
@@ -73,12 +75,40 @@ async def test_host_readings(admin: httpx.AsyncClient, monkeypatch: pytest.Monke
     assert services["redis"]["version"] == "7.4.0"
 
 
+@pytest.mark.parametrize(("latest", "update"), [("999.0.0", True), (VERSION, False), (None, None)])
+async def test_release_status(
+    admin: httpx.AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+    latest: str | None,
+    update: bool | None,
+) -> None:
+    class FakeSource:
+        async def latest(self) -> str | None:
+            return latest
+
+    cache = ReleaseCache(FakeSource())
+    monkeypatch.setattr(deps, "release_cache", lambda: cache)
+    answer = await admin.get(f"{WEB}/admin/host/release")
+    assert answer.status_code == 200
+    assert answer.json() == {
+        "current_version": VERSION,
+        "latest_version": latest,
+        "update_available": update,
+    }
+
+
 async def test_admin_readings_need_read_settings(
     make_user: MakeUser, other_client: httpx.AsyncClient
 ) -> None:
     await make_user("cook")
     await login(other_client, "cook@example.com", "cook-password-1")
-    for path in ("/admin/host", "/admin/storage", "/admin/webhooks", "/admin/notices"):
+    for path in (
+        "/admin/host",
+        "/admin/host/release",
+        "/admin/storage",
+        "/admin/webhooks",
+        "/admin/notices",
+    ):
         assert (await other_client.get(f"{WEB}{path}")).status_code == 403
 
 

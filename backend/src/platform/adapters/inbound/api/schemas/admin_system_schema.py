@@ -37,6 +37,13 @@ class HostStatusResponse(ResponseSchema):
     services: list[ServiceReadingResponse]
 
 
+class ReleaseStatusResponse(ResponseSchema):
+    current_version: str
+    # Both None while the newest release cannot be told.
+    latest_version: str | None
+    update_available: bool | None
+
+
 class TableSizeResponse(ResponseSchema):
     name: str
     bytes: int

@@ -1,15 +1,17 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import OpenVue from 'openvue/config'
 import ToastService from 'openvue/toastservice'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { i18n } from '@/core/i18n'
 import AdminHostTab from '@/features/admin-settings/components/AdminHostTab.vue'
-import type { HostStatus } from '@/features/admin-settings/api/system'
+import type { HostStatus, ReleaseStatus } from '@/features/admin-settings/api/system'
 
 let answer: (status: HostStatus) => void = () => {}
+const getReleaseStatus = vi.hoisted(() => vi.fn<() => Promise<ReleaseStatus>>())
 vi.mock('@/features/admin-settings/api/system', () => ({
   getHostStatus: () => new Promise<HostStatus>((resolve) => (answer = resolve)),
+  getReleaseStatus,
 }))
 
 const status = {
@@ -32,7 +34,23 @@ const status = {
   services: [{ name: 'database', status: 'ok', version: '16', latency_ms: 2, detail: null }],
 } as unknown as HostStatus
 
+const unknown: ReleaseStatus = { current_version: '1.2.3', latest_version: null, update_available: null }
+
+async function versionReading() {
+  i18n.global.locale.value = 'enGB'
+  const wrapper = mount(AdminHostTab, { global: { plugins: [i18n, OpenVue, ToastService] } })
+  answer(status)
+  await flushPromises()
+  const text = wrapper.find('.app-version').text()
+  wrapper.unmount()
+  return text
+}
+
 describe('AdminHostTab', () => {
+  beforeEach(() => {
+    getReleaseStatus.mockReset().mockResolvedValue(unknown)
+  })
+
   it('shows skeletons in place of the readings until they arrive', async () => {
     i18n.global.locale.value = 'enGB'
     const wrapper = mount(AdminHostTab, { global: { plugins: [i18n, OpenVue, ToastService] } })
@@ -46,5 +64,21 @@ describe('AdminHostTab', () => {
     expect(wrapper.text()).toContain('1.2.3')
     expect(wrapper.findAll('[data-pc-name="progressbar"]')).toHaveLength(3)
     wrapper.unmount()
+  })
+
+  it('names the newer release beside the version', async () => {
+    getReleaseStatus.mockResolvedValue({ ...unknown, latest_version: '1.3.0', update_available: true })
+    expect(await versionReading()).toMatch(/^1\.2\.3\s*1\.3\.0 available$/)
+  })
+
+  it('says when the running version is the latest', async () => {
+    getReleaseStatus.mockResolvedValue({ ...unknown, latest_version: '1.2.3', update_available: false })
+    expect(await versionReading()).toMatch(/^1\.2\.3\s*Latest$/)
+  })
+
+  it('shows no tag while the newest release is unknown or the check fails', async () => {
+    expect(await versionReading()).toBe('1.2.3')
+    getReleaseStatus.mockRejectedValue(new Error('offline'))
+    expect(await versionReading()).toBe('1.2.3')
   })
 })

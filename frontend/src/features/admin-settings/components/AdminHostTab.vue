@@ -4,18 +4,20 @@
  * every refresh and never stored: versions, uptime, CPU, memory, disk, and
  * whether the database and Redis answer. Until the first readings arrive the
  * section shows its whole structure with a skeleton in place of each value.
+ * A tag beside the version says whether a newer release is published.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { contentLocaleOf } from '@/shared/cookbook/contentLocale'
-import { getHostStatus, type HostStatus } from '@/features/admin-settings/api/system'
+import { getHostStatus, getReleaseStatus, type HostStatus, type ReleaseStatus } from '@/features/admin-settings/api/system'
 import { formatBytes, formatUptime } from '@/features/admin-settings/format'
 import { useAppToast } from '@/core/composables/useAppToast'
 
 const { t, locale } = useI18n()
 const toast = useAppToast()
 const host = ref<HostStatus | null>(null)
+const release = ref<ReleaseStatus | null>(null)
 const loading = ref(false)
 const tag = computed(() => contentLocaleOf(locale.value))
 
@@ -30,15 +32,31 @@ async function load() {
   }
 }
 
+// Without an answer the tab shows no tag: the release check needs the internet,
+// and a host without it is no error worth a message.
+async function loadRelease() {
+  try {
+    release.value = await getReleaseStatus()
+  } catch {
+    release.value = null
+  }
+}
+
+function refresh() {
+  void load()
+  void loadRelease()
+}
+
 function serviceSeverity(status: string): 'success' | 'warn' | 'danger' {
   if (status === 'ok') return 'success'
   return status === 'degraded' ? 'warn' : 'danger'
 }
 
-// The readings are live, so they refresh every ten seconds while the tab is open.
+// The readings are live, so they refresh every ten seconds while the tab is
+// open. A release is rare, so the timer leaves that check out.
 let timer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
-  void load()
+  refresh()
   timer = setInterval(() => void load(), 10_000)
 })
 onBeforeUnmount(() => clearInterval(timer))
@@ -49,14 +67,22 @@ onBeforeUnmount(() => clearInterval(timer))
     <div class="section-head">
       <h2 class="panel-title">{{ t('adminArea.host.title') }}</h2>
       <div class="section-actions">
-        <Button :label="t('adminArea.refresh')" icon="mdi mdi-refresh" text @click="load" />
+        <Button :label="t('adminArea.refresh')" icon="mdi mdi-refresh" text @click="refresh" />
       </div>
     </div>
     <dl class="readings">
       <div class="reading">
         <dt>{{ t('adminArea.host.app') }}</dt>
-        <dd>
-          <template v-if="host">{{ host.app_version }}</template>
+        <dd class="app-version">
+          <template v-if="host">
+            {{ host.app_version }}
+            <Tag
+              v-if="release?.update_available"
+              :value="t('adminArea.host.updateAvailable', { version: release.latest_version })"
+              severity="warn"
+            />
+            <Tag v-else-if="release?.update_available === false" :value="t('adminArea.host.latest')" severity="success" />
+          </template>
           <Skeleton v-else width="5rem" height="1rem" class="reading-skeleton" />
         </dd>
       </div>
@@ -162,6 +188,13 @@ onBeforeUnmount(() => clearInterval(timer))
     margin: 0;
     font-weight: 700;
   }
+}
+
+.app-version {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .meters {

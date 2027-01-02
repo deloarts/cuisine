@@ -31,6 +31,7 @@ from src.platform.adapters.outbound.external.pillow_image_processor import Pillo
 from src.platform.adapters.outbound.external.replay_guard import RedisReplayGuard
 from src.platform.adapters.outbound.external.request_rate_limiter import RedisRequestRateLimiter
 from src.platform.adapters.outbound.external.smtp_mail_service import SmtpMailService
+from src.platform.adapters.outbound.external.system.github_releases import GitHubReleaseSource
 from src.platform.adapters.outbound.external.system.psutil_host import PsutilHostReader
 from src.platform.adapters.outbound.external.system.service_probe import ServiceProbe
 from src.platform.adapters.outbound.external.webhook.httpx_sender import HttpxWebhookSender
@@ -169,6 +170,8 @@ from src.platform.application.use_cases.admin.notices import OwnNotices
 from src.platform.application.use_cases.admin.operations import PurgeExpired
 from src.platform.application.use_cases.admin.operations import Purger
 from src.platform.application.use_cases.admin.operations import RunNightlyChecks
+from src.platform.application.use_cases.admin.release import ReadReleaseStatus
+from src.platform.application.use_cases.admin.release import ReleaseCache
 from src.platform.application.use_cases.admin.security_events import ListSecurityEvents
 from src.platform.application.use_cases.admin.settings import FeaturesSavedHook
 from src.platform.application.use_cases.admin.settings import ManageSettings
@@ -742,6 +745,15 @@ def get_read_host_status(p: Platform = Depends(get_platform)) -> ReadHostStatus:
         settings_repo=p.settings,
         uow=p.uow,
     )
+
+
+@cache
+def release_cache() -> ReleaseCache:
+    return ReleaseCache(GitHubReleaseSource())
+
+
+def get_read_release_status() -> ReadReleaseStatus:
+    return ReadReleaseStatus(releases=release_cache(), app_version=VERSION)
 
 
 def read_storage_status(p: Platform) -> ReadStorageStatus:
