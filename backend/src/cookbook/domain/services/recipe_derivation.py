@@ -17,6 +17,7 @@ from collections.abc import Iterable
 from collections.abc import Mapping
 from dataclasses import dataclass
 from dataclasses import field
+from dataclasses import replace
 
 from src.cookbook.domain.entities.ingredient import Ingredient
 from src.cookbook.domain.entities.recipe import Recipe
@@ -260,15 +261,26 @@ def _merge_ingredient(
     return lines
 
 
-def _summed_sub_recipe(lines: list[StepIngredient]) -> list[tuple[float | None, int | None]]:
-    """One side's lines of a sub-recipe summed per unit, so a sub-recipe that
-    several steps use is needed once. Lines without an amount count only when
-    no line measures it, and then as a single line, like a "to taste"
-    ingredient."""
+def _summed_sub_recipe(
+    sub_recipe_id: int, lines: list[StepIngredient], units: Mapping[int, Unit]
+) -> list[MergedLine]:
+    """One side's lines of a sub-recipe summed, so a sub-recipe that several
+    steps use is needed once. Units of one kind add up in the first of them.
+    Lines without an amount count only when no line measures it, and then as
+    a single line, like a "to taste" ingredient."""
     per_unit = _per_unit((line.amount, line.unit_id) for line in lines)
     if not per_unit:
-        return [(None, lines[0].unit_id)]
-    return [(amount, unit_id) for unit_id, amount in per_unit.items()]
+        return [MergedLine(None, sub_recipe_id, None, lines[0].unit_id)]
+    by_class: dict[tuple[object, ...], dict[int | None, float]] = {}
+    for unit_id, amount in per_unit.items():
+        by_class.setdefault(_unit_class(unit_id, units), {})[unit_id] = amount
+    result: list[MergedLine] = []
+    for part in by_class.values():
+        unit_id, amount = next(iter(part.items()))
+        if len(part) > 1:
+            amount = _in_base(part, units) / _in_base({unit_id: 1.0}, units)
+        result.append(MergedLine(None, sub_recipe_id, amount, unit_id))
+    return result
 
 
 def merged_lines(
@@ -288,8 +300,7 @@ def merged_lines(
     a single unit), where the side with more keeps its lines. A "to taste"
     line remains only when neither side measures the ingredient. Per
     sub-recipe the side needing more batches keeps its lines, summed per
-    unit the same way. Without a
-    declared list this is exactly the steps' list."""
+    kind of unit (`_summed_sub_recipe`). Without a declared list this is exactly the steps' list."""
     gram = _gram_unit(units)
     declared: dict[tuple[str, int], list[StepIngredient]] = {}
     used: dict[tuple[str, int], list[StepIngredient]] = {}
@@ -313,16 +324,17 @@ def merged_lines(
         have = declared.get((kind, ref), [])
         need = used.get((kind, ref), [])
         if kind == "recipe":
-            winner = need or have
+            winner = _summed_sub_recipe(ref, need or have, units)
             sub = recipes.get(ref)
             if have and need and sub is not None:
-                have_batches = sum(sub_recipe_factor(line, sub) for line in have)
-                need_batches = sum(sub_recipe_factor(line, sub) for line in need)
-                winner = have if have_batches > need_batches else need
+                listed = _summed_sub_recipe(ref, have, units)
+                have_batches = sum(sub_recipe_factor(line, sub, units) for line in listed)
+                need_batches = sum(sub_recipe_factor(line, sub, units) for line in winner)
+                if have_batches > need_batches:
+                    winner = listed
             notes = merged_notes(have, need)
             result.extend(
-                MergedLine(None, ref, amount, unit_id, notes if i == 0 else {})
-                for i, (amount, unit_id) in enumerate(_summed_sub_recipe(winner))
+                replace(line, notes=notes if i == 0 else {}) for i, line in enumerate(winner)
             )
             continue
         # An ingredient split over units of different kinds carries its
@@ -359,7 +371,7 @@ def shopping_lines(
     are not expanded; the caller adds them as one item each."""
     by_path: dict[tuple[int, ...], list[LeafLine]] = {}
     lines_of = merged_lines_of(ingredients, units, recipes)
-    for leaf in leaves(recipe, recipes, lines_of, factor, skip=bought):
+    for leaf in leaves(recipe, recipes, lines_of, units, factor, skip=bought):
         by_path.setdefault(leaf.path, []).append(leaf)
     result: list[tuple[IngredientLine, tuple[int, ...]]] = []
     for path, found in by_path.items():
@@ -392,7 +404,7 @@ def derive(
     extended_gaps: set[str] = set()
     unweighable = False
     lines_of = merged_lines_of(ingredients, units, tree)
-    for leaf in leaves(recipe, tree, lines_of):
+    for leaf in leaves(recipe, tree, lines_of, units):
         ingredient = ingredients.get(leaf.ingredient_id)
         if ingredient is None:
             complete = False
@@ -432,7 +444,7 @@ def derive(
                 recipe_id=sub.id,
                 amount=line.amount * factor if line.amount is not None else None,
                 unit_id=line.unit_id,
-                batches=sub_recipe_factor(line, sub) * factor,
+                batches=sub_recipe_factor(line, sub, units) * factor,
             )
         )
     servings_base = max(recipe.base_servings, 1)
@@ -475,6 +487,6 @@ def recipe_diets(
     """The diets a recipe and its sub-recipes fit, without deriving the rest."""
     return diets_of(
         ingredients[leaf.ingredient_id]
-        for leaf in leaves(recipe, recipes, named_lines)
+        for leaf in leaves(recipe, recipes, named_lines, {})
         if leaf.ingredient_id in ingredients
     )

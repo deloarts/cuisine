@@ -19,6 +19,7 @@ import {
   type LineTarget,
 } from '@/features/recipes/composables/recipeEditorState'
 import { useIngredientWeights } from '@/features/recipes/composables/useIngredientWeights'
+import { useSubRecipeYields } from '@/features/recipes/composables/useSubRecipeYields'
 import {
   amountLabel,
   lineKey,
@@ -44,6 +45,7 @@ const props = defineProps<{
 
 const { t, locale: uiLocale } = useI18n()
 const weights = useIngredientWeights()
+const yields = useSubRecipeYields()
 const numberLocale = () => contentLocaleOf(uiLocale.value)
 const { style: amountStyle } = useAmountFormat()
 
@@ -193,6 +195,14 @@ function removeLine(index: number) {
           />
           {{ usageText(usages[i]!) }}
         </small>
+        <small
+          v-if="yields.needsYield(row, units)"
+          class="summary-yield"
+          data-testid="sub-recipe-yield-hint"
+        >
+          <span class="mdi mdi-alert-outline" aria-hidden="true" />
+          {{ t('recipes.editor.subRecipeNoYield') }}
+        </small>
       </li>
       <li v-for="line in stepOnly" :key="line.key" class="summary-only" data-testid="summary-step-only">
         <span class="summary-row-name">
@@ -315,6 +325,19 @@ function removeLine(index: number) {
 }
 
 .p-dark .summary-usage--warn {
+  color: var(--p-orange-300);
+}
+
+// A row of its own below the line's fields.
+.summary-yield {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--p-orange-700);
+}
+
+.p-dark .summary-yield {
   color: var(--p-orange-300);
 }
 

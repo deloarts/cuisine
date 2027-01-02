@@ -472,7 +472,8 @@ class StepIngredientInput(BaseModel):
     sub_recipe_id: str | None = Field(
         default=None,
         description="A recipe id from search_recipes to use as a sub-recipe, such as homemade "
-        "pasta in a lasagna; its amount is in the sub-recipe's yield unit or in its servings.",
+        "pasta in a lasagna; its amount is in a unit that converts to the sub-recipe's yield "
+        "unit, or in its servings when unit is null.",
     )
     name: str | None = Field(
         default=None,

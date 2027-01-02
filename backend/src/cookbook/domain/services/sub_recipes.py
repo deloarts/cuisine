@@ -17,8 +17,10 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from src.cookbook.domain.entities.recipe import Recipe
+from src.cookbook.domain.entities.resources import Unit
 from src.cookbook.domain.exceptions import SubRecipeCycleError
 from src.cookbook.domain.exceptions import SubRecipeTooDeepError
+from src.cookbook.domain.value_objects.enums import UnitKind
 
 # A recipe, its sub-recipes, theirs and theirs: three levels below the top.
 MAX_DEPTH = 3
@@ -52,14 +54,39 @@ def named_lines(recipe: Recipe) -> Iterable[Line]:
     return recipe.all_lines
 
 
-def sub_recipe_factor(line: Line, sub: Recipe) -> float:
-    """How many batches of `sub` the line needs. In the sub-recipe's yield
-    unit it is amount / yield; otherwise the amount counts servings of the
-    sub-recipe; without an amount the line needs one batch."""
+def _per_yield_unit(
+    unit_id: int | None, yield_unit_id: int | None, units: Mapping[int, Unit]
+) -> float | None:
+    """How many yield units one of the line's unit is: 1 for the same unit,
+    the ratio of their factors for two units of one kind (1000 for kg and a
+    yield in g), None when they do not compare."""
+    if unit_id is None or yield_unit_id is None:
+        return None
+    if unit_id == yield_unit_id:
+        return 1.0
+    unit, yield_unit = units.get(unit_id), units.get(yield_unit_id)
+    if unit is None or yield_unit is None or unit.kind is not yield_unit.kind:
+        return None
+    if not unit.to_base or not yield_unit.to_base:
+        return None
+    return unit.to_base / yield_unit.to_base
+
+
+def sub_recipe_factor(line: Line, sub: Recipe, units: Mapping[int, Unit]) -> float:
+    """How many batches of `sub` the line needs. In a unit that converts to
+    the sub-recipe's yield unit it is amount / yield. Without a unit, or in
+    one that is neither a weight nor a volume, the amount counts servings of
+    the sub-recipe. A weight or volume the yield cannot measure says nothing
+    about servings, so it needs one batch, as does a line without an amount."""
     if line.amount is None:
         return 1.0
-    if sub.yield_amount and sub.yield_unit_id is not None and line.unit_id == sub.yield_unit_id:
-        return line.amount / sub.yield_amount
+    ratio = _per_yield_unit(line.unit_id, sub.yield_unit_id, units)
+    if sub.yield_amount and ratio is not None:
+        return line.amount * ratio / sub.yield_amount
+    if line.unit_id is not None:
+        unit = units.get(line.unit_id)
+        if unit is None or unit.kind in (UnitKind.MASS, UnitKind.VOLUME):
+            return 1.0
     return line.amount / max(sub.base_servings, 1)
 
 
@@ -78,6 +105,7 @@ def leaves(
     recipe: Recipe,
     recipes: Mapping[int, Recipe],
     lines_of: LinesOf,
+    units: Mapping[int, Unit],
     factor: float = 1.0,
     path: tuple[int, ...] = (),
     skip: frozenset[int] = frozenset(),
@@ -103,7 +131,8 @@ def leaves(
                 sub,
                 recipes,
                 lines_of,
-                factor * sub_recipe_factor(line, sub),
+                units,
+                factor * sub_recipe_factor(line, sub, units),
                 (*path, sub.id),
                 skip,
             )
@@ -113,6 +142,7 @@ def batches(
     recipe: Recipe,
     recipes: Mapping[int, Recipe],
     lines_of: LinesOf,
+    units: Mapping[int, Unit],
     factor: float = 1.0,
     path: tuple[int, ...] = (),
     skip: frozenset[int] = frozenset(),
@@ -134,14 +164,15 @@ def batches(
             sub,
             recipes,
             lines_of,
-            factor * sub_recipe_factor(line, sub),
+            units,
+            factor * sub_recipe_factor(line, sub, units),
             (*path, sub.id),
             skip,
         )
 
 
 def all_ingredient_ids(recipe: Recipe, recipes: Mapping[int, Recipe]) -> list[int]:
-    return sorted({leaf.ingredient_id for leaf in leaves(recipe, recipes, named_lines)})
+    return sorted({leaf.ingredient_id for leaf in leaves(recipe, recipes, named_lines, {})})
 
 
 def depth_below(recipe_id: int, recipes: Mapping[int, Recipe], seen: tuple[int, ...] = ()) -> int:

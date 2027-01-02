@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The steam behind the sign-in card is off by default. An instance where an administrator saved the General settings keeps its choice, and the switch in the General tab turns it on.
 - The Cloudflare Tunnel runs cloudflared 2026.12.2.
 
+### Fixed
+
+- A sub-recipe used by weight or volume no longer counts that amount as servings, which put far too much on the shopping list and into the nutrition. Units of one kind convert to the sub-recipe's yield (400 g of a 0.8 kg yield is half a batch). Without a yield to measure it by, the amount counts as one batch, and the editor says so. Amounts already on a shopping list stay as they are.
+
 ## [0.5.1] - 2026-12-19
 
 - Ark is updated to 0.1.1.

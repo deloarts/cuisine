@@ -388,6 +388,7 @@ export default {
       yield: 'Makes',
       yieldUnit: 'Unit',
       yieldHint: 'Optional, e.g. 500 g or 12 pieces. Other recipes that use this one scale it by this amount.',
+      subRecipeNoYield: 'Counts as one whole batch, because that recipe has no matching amount under "Makes". Add one there, e.g. 500 g.',
       lessVisibleTitle: 'Some sub-recipes are less visible',
       lessVisible: 'Not everybody who can read this recipe can read {names}. They will see "a recipe you don\'t have access to" instead.',
       publishAnyway: 'Publish anyway',

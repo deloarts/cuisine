@@ -3,7 +3,7 @@
  * Regenerate with: npm run generate:api-types
  *
  * Source: backend/openapi/openapi.json
- * Generated: 2027-01-01T20:31:36.284Z
+ * Generated: 2027-01-02T11:04:42.850Z
  */
 export interface paths {
     "/api/v1/auth/login": {
@@ -9273,8 +9273,9 @@ export interface components {
         /**
          * StepIngredientRequest
          * @description A catalogue ingredient or a sub-recipe, exactly one. A sub-recipe's
-         *     amount is in its yield unit (scaled by amount / yield) or, without one,
-         *     in servings of the sub-recipe.
+         *     amount is a weight or volume its yield can measure (scaled by amount /
+         *     yield; one batch when the yield cannot) or, without a unit, servings of
+         *     the sub-recipe.
          */
         StepIngredientRequest: {
             /** Id */

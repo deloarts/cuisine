@@ -24,6 +24,7 @@ from src.cookbook.domain.entities.cooking import ShoppingItem
 from src.cookbook.domain.entities.cooking import ShoppingList
 from src.cookbook.domain.entities.cooking import ShoppingListNote
 from src.cookbook.domain.entities.recipe import Recipe
+from src.cookbook.domain.entities.resources import Unit
 from src.cookbook.domain.exceptions import IngredientNotFoundError
 from src.cookbook.domain.exceptions import InvalidPlanError
 from src.cookbook.domain.exceptions import NotOwnerError
@@ -401,7 +402,9 @@ class ManageShoppingLists:
             ).needs
             if n.recipe_id in bought
         ]
-        plain = await self._plain_lines(actor, recipe, lookups.recipes, factor, bought)
+        plain = await self._plain_lines(
+            actor, recipe, lookups.recipes, lookups.units, factor, bought
+        )
         items = await self._check_room(shopping_list, len(lines) + len(needs) + len(plain))
         touched = 0
         for line, path in lines:
@@ -508,6 +511,7 @@ class ManageShoppingLists:
         actor: User,
         recipe: Recipe,
         tree: Mapping[int, Recipe],
+        units: Mapping[int, Unit],
         factor: float,
         bought: frozenset[int],
     ) -> list[tuple[str, float | None, int | None, tuple[int, ...]]]:
@@ -517,18 +521,18 @@ class ManageShoppingLists:
         items: text, amount, unit id and sub-recipe path."""
         if self._mirrors is None:
             return []
-        # Only the sub-recipe lines count here, and their merge needs no units.
-        lines_of = merged_lines_of({}, {}, tree)
+        # Only the sub-recipe lines count here, so their merge needs no ingredients.
+        lines_of = merged_lines_of({}, units, tree)
         found = [
             (r, f, p)
-            for r, f, p in batches(recipe, tree, lines_of, factor, skip=bought)
+            for r, f, p in batches(recipe, tree, lines_of, units, factor, skip=bought)
             if r.is_mirror
         ]
         if not found:
             return []
         mirrors = await self._mirrors.for_recipes(sorted({r.id for r, _, _ in found}))
         locale = ui_locale(str(actor.language))
-        units: dict[str, int | None] = {}
+        unit_ids: dict[str, int | None] = {}
         result: list[tuple[str, float | None, int | None, tuple[int, ...]]] = []
         for mirror_recipe, batch, path in found:
             mirror = mirrors.get(mirror_recipe.id)
@@ -538,15 +542,15 @@ class ManageShoppingLists:
                 if not text.strip():
                     continue
                 unit_ref = line.get("unit_id")
-                if unit_ref and unit_ref not in units:
+                if unit_ref and unit_ref not in unit_ids:
                     unit = await self._units.get_by_public_id(str(unit_ref))
-                    units[unit_ref] = unit.id if unit is not None else None
+                    unit_ids[unit_ref] = unit.id if unit is not None else None
                 amount = line.get("amount")
                 result.append(
                     (
                         text.strip()[:255],
                         float(amount) * batch if isinstance(amount, int | float) else None,
-                        units.get(unit_ref) if unit_ref else None,
+                        unit_ids.get(unit_ref) if unit_ref else None,
                         path,
                     )
                 )

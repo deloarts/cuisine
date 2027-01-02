@@ -29946,7 +29946,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "StepIngredientRequest",
-        "description": "A catalogue ingredient or a sub-recipe, exactly one. A sub-recipe's\namount is in its yield unit (scaled by amount / yield) or, without one,\nin servings of the sub-recipe."
+        "description": "A catalogue ingredient or a sub-recipe, exactly one. A sub-recipe's\namount is a weight or volume its yield can measure (scaled by amount /\nyield; one batch when the yield cannot) or, without a unit, servings of\nthe sub-recipe."
       },
       "StepMarkerView": {
         "properties": {

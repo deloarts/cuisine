@@ -116,8 +116,9 @@ class NoteTextSchema(RequestSchema):
 
 class StepIngredientRequest(RequestSchema):
     """A catalogue ingredient or a sub-recipe, exactly one. A sub-recipe's
-    amount is in its yield unit (scaled by amount / yield) or, without one,
-    in servings of the sub-recipe."""
+    amount is a weight or volume its yield can measure (scaled by amount /
+    yield; one batch when the yield cannot) or, without a unit, servings of
+    the sub-recipe."""
 
     # The line's own id from the editor response; a save keeps it when the
     # recipe has this line, and gives a new or unknown line a fresh one.
