@@ -402,6 +402,8 @@ export default {
     host: {
       title: 'Host',
       app: 'Cuisine',
+      updateAvailable: '{version} verfügbar',
+      latest: 'Aktuell',
       machine: 'Rechner',
       python: 'Python',
       uptime: 'Läuft seit',

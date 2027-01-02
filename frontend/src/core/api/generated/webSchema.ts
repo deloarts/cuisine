@@ -3,7 +3,7 @@
  * Regenerate with: npm run generate:api-types
  *
  * Source: backend/openapi/openapi.json
- * Generated: 2027-01-02T11:04:42.850Z
+ * Generated: 2027-01-02T11:39:16.063Z
  */
 export interface paths {
     "/api/v1/auth/login": {
@@ -1639,6 +1639,23 @@ export interface paths {
         };
         /** Read Host */
         get: operations["read_host_api_v1_web_admin_host_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web/admin/host/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Release */
+        get: operations["read_release_api_v1_web_admin_host_release_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8615,6 +8632,15 @@ export interface components {
              */
             name: string;
         };
+        /** ReleaseStatusResponse */
+        ReleaseStatusResponse: {
+            /** Current Version */
+            current_version: string;
+            /** Latest Version */
+            latest_version: string | null;
+            /** Update Available */
+            update_available: boolean | null;
+        };
         /** RemovedLineView */
         RemovedLineView: {
             /** Change Id */
@@ -13778,6 +13804,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HostStatusResponse"];
+                };
+            };
+        };
+    };
+    read_release_api_v1_web_admin_host_release_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseStatusResponse"];
                 };
             };
         };

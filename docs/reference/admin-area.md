@@ -31,6 +31,9 @@ The backend behind the admin area's Host, General, Storage and backup and Notifi
 1. `GET /api/v1/web/admin/host` reads the machine live through psutil and probes the database and Redis on every call; nothing is stored.
 2. CPU, memory and disk are the container's view: inside Docker the disk reading is the volume the image runs on, the memory reading the host's unless the container has a limit.
 3. A service that does not answer reports `down` with a short category (the exception's class name), never the raw message.
+4. `GET /api/v1/web/admin/host/release` compares the running version with the latest GitHub release of `deloarts/cuisine` and answers `current_version`, `latest_version` and `update_available`. The backend asks GitHub, never the browser, and the request carries no token and nothing about the instance. Each worker process remembers an answer for six hours and a failed lookup for 15 minutes; nothing is stored.
+5. While the newest release is unknown (no internet access, GitHub refuses, an unreadable version), `latest_version` and `update_available` are null and the Host tab shows no tag, so it never claims to be up to date without knowing. A running version above the newest release counts as up to date.
+6. The release check is an endpoint of its own because the Host tab polls the live readings every ten seconds, and they must not wait for GitHub. The tab asks for it when it opens and on Refresh.
 
 ## 3 storage and backup
 

@@ -6,14 +6,17 @@ from fastapi import Depends
 
 from src.platform.adapters.inbound.api.auth_deps import require_permission
 from src.platform.adapters.inbound.api.deps import get_read_host_status
+from src.platform.adapters.inbound.api.deps import get_read_release_status
 from src.platform.adapters.inbound.api.deps import get_read_storage_status
 from src.platform.adapters.inbound.api.schemas.admin_system_schema import DatabaseReadingResponse
 from src.platform.adapters.inbound.api.schemas.admin_system_schema import FileKindCountResponse
 from src.platform.adapters.inbound.api.schemas.admin_system_schema import FileReadingResponse
 from src.platform.adapters.inbound.api.schemas.admin_system_schema import HostStatusResponse
+from src.platform.adapters.inbound.api.schemas.admin_system_schema import ReleaseStatusResponse
 from src.platform.adapters.inbound.api.schemas.admin_system_schema import ServiceReadingResponse
 from src.platform.adapters.inbound.api.schemas.admin_system_schema import StorageStatusResponse
 from src.platform.adapters.inbound.api.schemas.admin_system_schema import TableSizeResponse
+from src.platform.application.use_cases.admin.release import ReadReleaseStatus
 from src.platform.application.use_cases.admin.system import ReadHostStatus
 from src.platform.application.use_cases.admin.system import ReadStorageStatus
 from src.platform.domain.entities.user import User
@@ -58,6 +61,18 @@ async def read_host(
             )
             for s in status.services
         ],
+    )
+
+
+@router.get("/host/release", response_model=ReleaseStatusResponse)
+async def read_release(
+    _user: User = Depends(_read), use_case: ReadReleaseStatus = Depends(get_read_release_status)
+) -> ReleaseStatusResponse:
+    status = await use_case.run()
+    return ReleaseStatusResponse(
+        current_version=status.current_version,
+        latest_version=status.latest_version,
+        update_available=status.update_available,
     )
 
 

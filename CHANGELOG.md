@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - A loading screen: while the app loads, the instance's name writes itself in Lobster over a loading bar, in the look of the last visit. On the sign-in page the name then moves into the sign-in card, which opens around it, and the backdrop fades in behind it.
 - Without a background photo, the sign-in page shows ingredients and kitchen tools drawn in bold lines behind the card, in a new arrangement on every visit. They unfold from the middle of the screen as the page comes in and then sway gently, unless the device asks for reduced motion.
+- The Host tab shows beside the Cuisine version whether it is the latest or which newer release is available. The backend asks GitHub for the latest release when an administrator opens the tab, at most every few hours; without internet access no tag is shown.
 
 ### Changed
 

@@ -5623,6 +5623,32 @@
         ]
       }
     },
+    "/api/v1/web/admin/host/release": {
+      "get": {
+        "tags": [
+          "admin-system"
+        ],
+        "summary": "Read Release",
+        "operationId": "read_release_api_v1_web_admin_host_release_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/web/admin/storage": {
       "get": {
         "tags": [
@@ -27867,6 +27893,43 @@
           "credential"
         ],
         "title": "RegisterPasskeyRequest"
+      },
+      "ReleaseStatusResponse": {
+        "properties": {
+          "current_version": {
+            "type": "string",
+            "title": "Current Version"
+          },
+          "latest_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Version"
+          },
+          "update_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Update Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_version",
+          "latest_version",
+          "update_available"
+        ],
+        "title": "ReleaseStatusResponse"
       },
       "RemovedLineView": {
         "properties": {
